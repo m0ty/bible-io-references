@@ -1,7 +1,6 @@
-from typing import Dict, Iterable
 from ..bible_book_enums import BibleBookEnum
 
-BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
+BOOK_NAMES: dict[BibleBookEnum, tuple[str, ...]] = {
     BibleBookEnum.Genesis: ('التكوين', 'سفر التكوين'),
     BibleBookEnum.Exodus: ('الخروج', 'سفر الخروج'),
     BibleBookEnum.Leviticus: ('اللاويين', 'سفر اللاويين'),
@@ -49,9 +48,9 @@ BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
     BibleBookEnum.Malachi: ('ملاخي', 'ملاخى', 'سفر ملاخي'),
 
     BibleBookEnum.Matthew: ('متى', 'إنجيل متى'),
-    BibleBookEnum.Mark: ('مرقس', 'إنجيل مرقس'),
+    BibleBookEnum.Mark: ('مرقس', 'إنجيل مرقس', 'مر'),
     BibleBookEnum.Luke: ('لوقا', 'إنجيل لوقا'),
-    BibleBookEnum.John: ('يوحنا', 'إنجيل يوحنا'),
+    BibleBookEnum.John: ('يوحنا', 'إنجيل يوحنا', 'يو'),
 
     BibleBookEnum.Acts: ('أعمال الرسل', 'اعمال الرسل', 'سفر أعمال الرسل'),
     BibleBookEnum.Romans: ('رومية', 'الرسالة إلى أهل رومية'),
@@ -110,7 +109,7 @@ BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
     BibleBookEnum.Psalm151: ('مزمور 151',),
 }
 
-BOOK_ABBREVIATIONS: Dict[BibleBookEnum, Iterable[str]] = {
+BOOK_ABBREVIATIONS: dict[BibleBookEnum, tuple[str, ...]] = {
 
     BibleBookEnum.Genesis: ('التكوين', 'سفر التكوين', 'تك'),
     BibleBookEnum.Exodus: ('الخروج', 'خروج', 'سفر الخروج', 'خر'),
@@ -167,30 +166,34 @@ BOOK_ABBREVIATIONS: Dict[BibleBookEnum, Iterable[str]] = {
 
     BibleBookEnum.Isaiah: (
         'إشعياء', 'اشعياء', 'أشعياء',
-        'سفر إشعياء', 'إش', 'اش'
+        'سفر إشعياء', 'أش', 'إش', 'اش'
     ),
     BibleBookEnum.Jeremiah: (
         'إرميا', 'ارميا', 'أرميا',
-        'سفر إرميا', 'إر', 'ار'
+        'سفر إرميا', 'أر', 'إر', 'ار'
     ),
     BibleBookEnum.Lamentations: (
-        'مراثي إرميا', 'مراثي', 'سفر مراثي إرميا', 'مرا'
+        # ``مر`` is a documented legacy collision with Mark.
+        'مراثي إرميا', 'مراثي', 'سفر مراثي إرميا', 'مر', 'مرا'
     ),
     BibleBookEnum.Ezekiel: ('حزقيال', 'سفر حزقيال', 'حز'),
     BibleBookEnum.Daniel: ('دانيال', 'سفر دانيال', 'دا'),
 
     BibleBookEnum.Hosea: ('هوشع', 'سفر هوشع', 'هو'),
-    BibleBookEnum.Joel: ('يوئيل', 'سفر يوئيل', 'يؤ', 'يوء', 'يوئ'),
+    BibleBookEnum.Joel: (
+        # ``يو`` is a documented legacy collision with John.
+        'يوئيل', 'سفر يوئيل', 'يو', 'يؤ', 'يوء', 'يوئ'
+    ),
     BibleBookEnum.Amos: ('عاموس', 'سفر عاموس', 'عا'),
     BibleBookEnum.Obadiah: ('عوبديا', 'عوبيديا', 'سفر عوبديا', 'عو'),
     BibleBookEnum.Jonah: ('يونان', 'سفر يونان', 'يون'),
     BibleBookEnum.Micah: ('ميخا', 'سفر ميخا', 'مي', 'مى'),
     BibleBookEnum.Nahum: ('ناحوم', 'سفر ناحوم', 'نا'),
     BibleBookEnum.Habakkuk: ('حبقوق', 'سفر حبقوق', 'حب'),
-    BibleBookEnum.Zephaniah: ('صفنيا', 'سفر صفنيا', 'صف'),
+    BibleBookEnum.Zephaniah: ('صفنيا', 'سفر صفنيا', 'ص', 'صف'),
     BibleBookEnum.Haggai: ('حجي', 'حجاي', 'سفر حجي', 'سفر حجاي', 'حج'),
     BibleBookEnum.Zechariah: ('زكريا', 'سفر زكريا', 'زك'),
-    BibleBookEnum.Malachi: ('ملاخي', 'ملاخى', 'سفر ملاخي', 'ملا'),
+    BibleBookEnum.Malachi: ('ملاخي', 'ملاخى', 'سفر ملاخي', 'مل', 'ملا'),
 
     # Gospels & NT
 
@@ -235,7 +238,9 @@ BOOK_ABBREVIATIONS: Dict[BibleBookEnum, Iterable[str]] = {
         '2 كورنثوس', '2كو'
     ),
 
-    BibleBookEnum.Galatians: ('غلاطية', 'رسالة غلاطية', 'غل'),
+    BibleBookEnum.Galatians: (
+        'غلاطية', 'الرسالة إلى أهل غلاطية', 'غل', 'رسالة غلاطية'
+    ),
     BibleBookEnum.Ephesians: (
         'أفسس', 'افسس',
         'رسالة أفسس', 'الرسالة إلى أهل أفسس',
@@ -323,7 +328,7 @@ BOOK_ABBREVIATIONS: Dict[BibleBookEnum, Iterable[str]] = {
         'طوبيا', 'طوبيت', 'طوبيّا',
         'سفر طوبيا', 'سفر طوبيت', 'طو'
     ),
-    BibleBookEnum.Judith: ('يهوديت', 'سفر يهوديت',),
+    BibleBookEnum.Judith: ('يهوديت', 'سفر يهوديت', 'يهو'),
     BibleBookEnum.Wisdom: (
         'الحكمة', 'سفر الحكمة',
         'حكمة سليمان', 'حك'
@@ -340,59 +345,62 @@ BOOK_ABBREVIATIONS: Dict[BibleBookEnum, Iterable[str]] = {
     ),
 
     BibleBookEnum.FirstMaccabees: (
-        'المكابيين الأول', 'المكابين الأول',
-        'سفر المكابيين الأول',
-        '1 مكابيين', '1مك', '1مكا'
+        '1 المكابيين', 'المكابيين الأول', 'المكابين الأول',
+        'سفر المكابيين الأول', '1مك',
+        '1 مكابيين', '1مكا'
     ),
     BibleBookEnum.SecondMaccabees: (
-        'المكابيين الثاني', 'المكابين الثاني',
-        'سفر المكابيين الثاني',
-        '2 مكابيين', '2مك', '2مكا'
+        '2 المكابيين', 'المكابيين الثاني', 'المكابين الثاني',
+        'سفر المكابيين الثاني', '2مك',
+        '2 مكابيين', '2مكا'
     ),
     BibleBookEnum.ThirdMaccabees: (
-        'المكابيين الثالث', 'المكابين الثالث',
-        'سفر المكابيين الثالث',
-        '3 مكابيين', '3مك', '3مكا'
+        '3 المكابيين', 'المكابيين الثالث', 'المكابين الثالث',
+        'سفر المكابيين الثالث', '3مك',
+        '3 مكابيين', '3مكا'
     ),
     BibleBookEnum.FourthMaccabees: (
-        'المكابيين الرابع', 'المكابين الرابع',
-        'سفر المكابيين الرابع',
-        '4 مكابيين', '4مك', '4مكا'
+        '4 المكابيين', 'المكابيين الرابع', 'المكابين الرابع',
+        'سفر المكابيين الرابع', '4مك',
+        '4 مكابيين', '4مكا'
     ),
 
     BibleBookEnum.EstherAdditions: (
         'تتمة أستير', 'تتمة سفر أستير',
-        'إضافات أستير', 'أستير اليونانية',
+        'أستير (اليونانية)', 'إضافات أستير', 'أس+',
+        'أستير اليونانية',
         'تتمة أس'
     ),
 
     BibleBookEnum.DanielSongOfThree: (
         'صلاة عزريا وتسبحة الفتية الثلاثة',
         'تسبحة الفتية الثلاثة',
-        'نشيد الفتية الثلاثة'
+        'نشيد الفتية الثلاثة', 'دا+'
     ),
 
     BibleBookEnum.DanielSusanna: (
-        'سوسنة', 'قصة سوسنة'
+        'سوسنة', 'قصة سوسنة', 'سوس'
     ),
 
     BibleBookEnum.DanielBelAndTheDragon: (
-        'بيل والتنين', 'بال والتنين'
+        'بيل والتنين', 'بال والتنين', 'بيل'
     ),
 
     BibleBookEnum.FirstEsdras: (
-        'إسدراس الأول', 'إزدراس الأول',
-        '1 إسدراس', 'كتاب إسدراس الأول'
+        '1 عزرا', 'إسدراس الأول', 'إزدراس الأول',
+        'كتاب إسدراس الأول', '1عز',
+        '1 إسدراس'
     ),
 
     BibleBookEnum.SecondEsdras: (
-        'إسدراس الثاني', 'إسدراس الرابع',
-        'رؤيا إسدراس', 'كتاب إسدراس الثاني'
+        '2 عزرا', 'إسدراس الثاني', 'كتاب إسدراس الثاني',
+        'رؤيا إسدراس', '2عز',
+        'إسدراس الرابع'
     ),
 
     BibleBookEnum.PrayerOfManasseh: (
         'صلاة منسى', 'صلاة منسّى',
-        'صلاة منسى الملك'
+        'صلاة منسى الملك', 'من'
     ),
 
     BibleBookEnum.Psalm151: (

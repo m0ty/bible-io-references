@@ -2,8 +2,8 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from src.bible_io_references.bible_book_enums import BibleBookEnum
-from src.bible_io_references.references import (
+from bible_io_references.bible_book_enums import BibleBookEnum
+from bible_io_references.references import (
     AUTO_LANGUAGE_COLLISIONS,
     AUTO_LANGUAGE_PRECEDENCE,
     ParseVerseRefError,

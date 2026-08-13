@@ -1,7 +1,6 @@
-from typing import Dict, Iterable
 from ..bible_book_enums import BibleBookEnum
 
-BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
+BOOK_NAMES: dict[BibleBookEnum, tuple[str, ...]] = {
     BibleBookEnum.Genesis: ("Genèse", "Genese", "Livre de la Genèse", "Livre de la Genese"),
     BibleBookEnum.Exodus: ("Exode", "Livre de l'Exode", "Livre de l Exode"),
     BibleBookEnum.Leviticus: ("Lévitique", "Levitique", "Livre du Lévitique", "Livre du Levitique"),
@@ -135,7 +134,7 @@ BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
     BibleBookEnum.Psalm151: ("Psaume 151", "psaume 151"),
 }
 
-BOOK_ABBREVIATIONS: Dict[BibleBookEnum, Iterable[str]] = {
+BOOK_ABBREVIATIONS: dict[BibleBookEnum, tuple[str, ...]] = {
     # Pentateuch
     BibleBookEnum.Genesis: ("Gn", "gn", "Gn.", "gn.", "Gen", "gen"),
     BibleBookEnum.Exodus: ("Ex", "ex", "Ex.", "ex."),

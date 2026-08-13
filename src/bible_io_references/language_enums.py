@@ -1,4 +1,5 @@
 from enum import Enum
+import re
 
 
 class BibleLanguageEnum(Enum):
@@ -43,7 +44,7 @@ class BibleLanguageEnum(Enum):
     VIETNAMESE = ("Vietnamese", "vi", "vie")
 
     def __str__(self) -> str:
-        return self.value
+        return str(self.value)
 
     @property
     def code(self) -> str:
@@ -63,13 +64,62 @@ class BibleLanguageEnum(Enum):
             *self._aliases,
         )
 
+    @property
+    def is_parsing_supported(self) -> bool:
+        """Whether bundled book-name data is available for this language."""
+        return self in SUPPORTED_PARSING_LANGUAGES
+
+    @property
+    def is_auto(self) -> bool:
+        """Whether this member selects automatic language detection."""
+        return self is BibleLanguageEnum.AUTO
+
     @classmethod
     def from_str(cls, value: str) -> "BibleLanguageEnum":
         if not isinstance(value, str) or not value.strip():
             raise ValueError("language must be a non-empty string")
         normalized = value.strip().casefold()
-        identifier_prefix = normalized.split("-", 1)[0]
+        identifier_prefix = re.split(r"[-_]", normalized, maxsplit=1)[0]
         for lang in cls:
-            if normalized in lang.aliases or identifier_prefix in lang.aliases:
+            if normalized in lang.aliases:
+                return lang
+            locale_prefixes = {
+                lang.code.casefold(),
+                lang.identifier_prefix.casefold(),
+                *(alias.casefold() for alias in lang._aliases),
+            }
+            if (
+                identifier_prefix != normalized
+                and lang is not cls.AUTO
+                and identifier_prefix in locale_prefixes
+            ):
                 return lang
         raise ValueError(f"unknown language: {value!r}")
+
+
+SUPPORTED_PARSING_LANGUAGES: tuple[BibleLanguageEnum, ...] = (
+    BibleLanguageEnum.AUTO,
+    BibleLanguageEnum.ARABIC,
+    BibleLanguageEnum.CHINESE,
+    BibleLanguageEnum.ENGLISH,
+    BibleLanguageEnum.FRENCH,
+    BibleLanguageEnum.GERMAN,
+    BibleLanguageEnum.HEBREW,
+    BibleLanguageEnum.HINDI,
+    BibleLanguageEnum.INDONESIAN,
+    BibleLanguageEnum.KOREAN,
+    BibleLanguageEnum.PORTUGUESE,
+    BibleLanguageEnum.RUSSIAN,
+    BibleLanguageEnum.SPANISH,
+    BibleLanguageEnum.TAGALOG,
+)
+
+# Lowercase alias matching the sibling packages' registry spelling.
+supported_parsing_languages = SUPPORTED_PARSING_LANGUAGES
+
+
+__all__ = [
+    "BibleLanguageEnum",
+    "SUPPORTED_PARSING_LANGUAGES",
+    "supported_parsing_languages",
+]

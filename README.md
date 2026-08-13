@@ -1,36 +1,20 @@
 # bible-io-references-py
 
-Parse Bible verse references into structured Python objects.
+Parse, validate, format, serialize, and extract multilingual Bible references in Python.
 
-## What this package supports
+The package is dependency-free at runtime, fully typed, and supports Python 3.10+. Its data model covers 83 books: the 66-book Protestant canon plus the separately modelled Catholic and Orthodox additions used by the companion Dart and Rust packages.
 
-- Parsing a single verse reference into a `VerseRef`:
-  - `John 3:16`
-  - `jo 3:16` (enum abbreviation)
-- Parsing a verse range into a `VerseRangeRef`:
-  - `John 3:16-17`
-  - `John 3:16-4:1` (same book, different chapter)
-  - `John 3:16-Acts 1:2` (cross-book range)
-- Flexible separators and spacing:
-  - chapter/verse separator can be `:` or `.`
-  - range separator can be hyphen, en dash, or em dash
-  - extra surrounding whitespace is tolerated
-- Book name matching from:
-  - English full names (for all enum books)
-  - enum abbreviations (for all enum books)
-  - localized names and abbreviations for:
-    - Arabic (`ar`)
-    - Chinese (`zh`)
-    - French (`fr`)
-    - German (`de`)
-    - Hebrew (`he`)
-    - Hindi (`hi`)
-    - Indonesian (`id`)
-    - Korean (`ko`)
-    - Portuguese (`pt`)
-    - Russian (`ru`)
-    - Spanish (`es`)
-    - Tagalog (`tl`)
+## Features
+
+- Checked immutable verse and range values; chapter and verse numbers are limited to `1..999`, and ranges must be canonically ascending.
+- Narrow references such as `John 3:16`, `John 3:16-18`, `John 3:16-4:2`, and `John 3:16-Acts 1:2`.
+- Rich passages such as `John`, `John 3`, `John 3-4`, `John 3:16,18-20,4:1-5:2`, and semicolon-separated sequences.
+- Parsing data for English plus Arabic, Chinese, French, German, Hebrew, Hindi, Indonesian, Korean, Portuguese, Russian, Spanish, and Tagalog.
+- Unicode normalization for fullwidth forms, Arabic/Persian digits, punctuation and dash variants, Unicode spaces, bidi controls, and vocalization/combining marks.
+- Configurable aliases, language preference, ambiguity rejection, and detection metadata.
+- Localized long/short formatting, stable dictionary serialization, and complete OSIS/USFM identifiers for all 83 books.
+- Prose extraction, one-pass replacement, and Markdown linkification with exact Python string offsets.
+- A single-value and streaming batch CLI with text, JSON, OSIS, and USFM output.
 
 ## Installation
 
@@ -38,101 +22,209 @@ Parse Bible verse references into structured Python objects.
 pip install bible-io-references
 ```
 
-## Usage
+## References
 
-### Parse a single verse
-
-```python
-from bible_io_references import VerseRef
-
-ref = VerseRef.from_str("John 3:16")
-print(ref.book.full_name)  # John
-print(ref.chapter)         # 3
-print(ref.verse)           # 16
-print(str(ref))            # John 3:16
-```
-
-### Parse a verse range
-
-```python
-from bible_io_references import VerseRangeRef
-
-rng = VerseRangeRef.from_str("John 3:16-4:1")
-print(rng.start.book.full_name, rng.start.chapter, rng.start.verse)  # John 3 16
-print(rng.end.book.full_name, rng.end.chapter, rng.end.verse)        # John 4 1
-print(str(rng))                                                       # John 3:16-4:1
-```
-
-### Parse either type with one helper
+Use the checked value types when you know the expected shape, or `parse_reference` when either a verse or range is valid:
 
 ```python
 from bible_io_references import VerseRangeRef, VerseRef, parse_reference
 
-parsed = parse_reference("John 3:16-17")
+verse = VerseRef.parse("John 3:16")
+same_book = VerseRangeRef.parse("John 3:16-4:2")
+cross_book = parse_reference("John 21:25-Acts 1:2")
 
-if isinstance(parsed, VerseRangeRef):
-    print(parsed.start, parsed.end)
-elif isinstance(parsed, VerseRef):
-    print(parsed)
+assert str(verse) == "John 3:16"
+assert verse.copy_with(verse=17) == VerseRef.parse("John 3:17")
+assert VerseRef.try_parse("not a reference") is None
 ```
 
-### Parse localized references
+`from_str(...)` remains available as a compatibility alias. Direct construction is checked too:
 
 ```python
-from bible_io_references import BibleLanguageEnum, VerseRef
+from bible_io_references import Book, VerseRef
 
-print(VerseRef.from_str("Juan 3:16"))
-print(VerseRef.from_str("Mat. 5:9", language=BibleLanguageEnum.SPANISH))
-print(VerseRef.from_str("Juan 3:16", language="Spanish"))
+ref = VerseRef(Book.John, 3, 16)
+# VerseRef(Book.John, 0, 16) raises ValueError
 ```
 
-To restrict parsing to a specific language (to avoid cross-language abbreviation collisions),
-pass a language enum or string. `BibleLanguageEnum.from_str(...)` accepts full names
-like `Spanish`, short codes like `es`, and `bible-io-json` identifier prefixes like
-`spa` or `spa-rva-1602`. The default is `AUTO`, which searches all supported languages.
-
-### AUTO-mode precedence and collision diagnostics
+Invalid input raises `ParseVerseRefError`. For expected failures, use a parse result instead of exceptions:
 
 ```python
-from bible_io_references.references import AUTO_LANGUAGE_COLLISIONS, AUTO_LANGUAGE_PRECEDENCE
+from bible_io_references import ReferenceParseErrorCode, parse_reference_result
 
-print(AUTO_LANGUAGE_PRECEDENCE)
-print(AUTO_LANGUAGE_COLLISIONS.get("jn"))
+result = parse_reference_result("Acts 1:2-John 3:16")
+assert not result.is_success
+assert (
+    result.error_or_none.error_code
+    is ReferenceParseErrorCode.CROSS_BOOK_RANGE_NOT_ASCENDING
+)
 ```
 
-In `AUTO` mode, English terms are checked first. Localized terms are then resolved using
-`AUTO_LANGUAGE_PRECEDENCE` order.
+The narrow parser deliberately rejects chapter-only input such as `John 3`; use the passage API for that grammar.
 
-### Audit language term tables (maintainers)
+## Rich passages
 
 ```python
-from bible_io_references.languages import audit_language_terms
+from bible_io_references import Passage, PassageSequence, VersePassage
 
-report = audit_language_terms()
-print(report.has_blocking_issues)
-print(len(report.duplicate_terms))
+passage = Passage.parse("John 3:16,18-20,4:1-5:2")
+sequence = Passage.parse("John 3:16; Acts 2:1-4; Romans 8")
+
+assert isinstance(passage, VersePassage)
+assert isinstance(sequence, PassageSequence)
+assert Passage.from_dict(sequence.to_dict()) == sequence
 ```
 
-## Error handling
+Whole books, chapters, inclusive chapter ranges, verse selections, and sequences use `BookPassage`, `ChapterPassage`, `VersePassage`, and `PassageSequence`. In the five one-chapter books, a bare number is a verse: `Jude 3` means `Jude 1:3`. `PassageParser(single_chapter_books=...)` can replace that set.
 
-Invalid references raise `ParseVerseRefError`.
+## Languages, aliases, and ambiguity
+
+Automatic mode searches English first and then the 12 localized packs. Pass an explicit language to prevent cross-language abbreviation matches:
 
 ```python
-from bible_io_references import ParseVerseRefError, VerseRef
+from bible_io_references import Language, VerseRef
 
-try:
-    VerseRef.from_str("NotABook 3:16")
-except ParseVerseRefError as exc:
-    print(str(exc))      # invalid verse reference
-    print(exc.code)      # machine-readable reason code
-    print(exc.details)   # optional detail text
-    print(exc.to_dict()) # {'code': '...', 'details': '...'}
+assert VerseRef.parse("Juan 3:16", language="es") == VerseRef.parse("John 3:16")
+assert VerseRef.parse("约翰福音3:16", language=Language.CHINESE).chapter == 3
 ```
 
-## Core types
+Language strings accept display names, short codes, canonical identifiers, and valid identifier/locale suffixes such as `spa-rva-1602` and `es-MX`. Reserved enum languages without a bundled term pack report `is_parsing_supported == False`; formatting them falls back to English.
 
-- `BibleBookEnum`: canonical Bible books (including Protestant, Catholic deuterocanonical, and Eastern Orthodox additions in the enum)
-- `BibleLanguageEnum`: language strategy enum (`Auto`, `Spanish`, `Hebrew`, etc., with code aliases like `es` and `he`)
-- `VerseRef`: single verse (`book`, `chapter`, `verse`)
-- `VerseRangeRef`: range with `start` and `end` `VerseRef`s
-- `ParseVerseRefError`: parse failure exception with structured diagnostics (`code`, `details`)
+For application aliases and deterministic collision handling, reuse a `ReferenceParser`:
+
+```python
+from bible_io_references import (
+    Book,
+    ReferenceAmbiguityPolicy,
+    ReferenceParser,
+)
+
+parser = ReferenceParser(
+    aliases={"favorite": Book.John},
+    preferred_languages=["es"],
+    ambiguity_policy=ReferenceAmbiguityPolicy.REJECT,
+)
+
+parsed = parser.parse_result("favorite 3:16")
+assert parsed.is_success
+assert parsed.metadata_or_none.book_matches[0].selected.is_custom
+```
+
+Custom global aliases outrank bundled terms. Language-specific aliases can be supplied with `aliases_by_language`. Parser inputs are copied into immutable mappings, so a configured parser is safe to reuse.
+
+## Unicode input and source spans
+
+Normalization is applied before reference and passage parsing:
+
+```python
+from bible_io_references import VerseRef, normalize_reference_input_detailed
+
+assert VerseRef.parse("Ｊｏｈｎ٣：١٦") == VerseRef.parse("John 3:16")
+
+normalized = normalize_reference_input_detailed("A\u200fＢ")
+assert normalized.normalized_text == "AB"
+assert normalized.map_normalized_span(1, 2).text_from(normalized.original_text) == "Ｂ"
+```
+
+Offsets and spans use native Python string indices (Unicode code points), not UTF-16 code units.
+
+## Localized formatting
+
+```python
+from bible_io_references import BookNameStyle, ReferenceFormatter, VerseRef
+
+ref = VerseRef.parse("John 3:16")
+spanish = ReferenceFormatter.for_language("es")
+short = spanish.with_book_name_style(BookNameStyle.SHORT)
+
+assert spanish.format(ref) == "Juan 3:16"
+assert short.format(ref) == "Jn 3:16"
+```
+
+Ranges are compact by default. Use `with_compact_ranges(False)` to repeat the localized book name at both endpoints.
+
+## JSON-shaped dictionaries and identifiers
+
+Values serialize to stable, JSON-compatible dictionaries:
+
+```python
+from bible_io_references import VerseRef, reference_from_dict
+
+ref = VerseRef.parse("John 3:16")
+assert ref.to_dict() == {
+    "type": "verse", "book": "jo", "chapter": 3, "verse": 16
+}
+assert reference_from_dict(ref.to_dict()) == ref
+```
+
+OSIS and USFM helpers are strict and case-sensitive:
+
+```python
+from bible_io_references import (
+    Passage,
+    osis_identifier,
+    reference_from_osis_identifier,
+    reference_from_usfm_identifier,
+    usfm_identifier,
+)
+
+assert osis_identifier(Passage.parse("John 3:16-18")) == "John.3.16-John.3.18"
+assert usfm_identifier(Passage.parse("John 3:16,18-20")) == "JHN 3:16,18-20"
+assert str(reference_from_osis_identifier("John.3.16")) == "John 3:16"
+assert str(reference_from_usfm_identifier("JHN 3:16-4:2")) == "John 3:16-4:2"
+```
+
+Cross-book USFM ranges use the companion packages' reversible extension, for example `JHN-ACT 21:25-1:2`.
+
+## Extract and linkify references in prose
+
+```python
+from bible_io_references import ReferenceExtractor
+
+text = "Study John 3:16,18-20; Acts 2:1-4 today."
+extractor = ReferenceExtractor()
+match = extractor.extract(text)[0]
+
+assert match.source_text == "John 3:16,18-20; Acts 2:1-4"
+assert text[match.start:match.end] == match.source_text
+
+linked = extractor.linkify_markdown(
+    text,
+    lambda item: f"/passage?osis={item.passage.osis_identifier}",
+)
+```
+
+Extraction returns the longest deterministic non-overlapping matches and never rescans replacements. Bare-book matching is opt-in. Conservative automatic-mode filters suppress common prose words and lowercase short aliases; use an explicit language when such an alias is intentional.
+
+## Command line
+
+```bash
+bible-io-references "John 3:16"
+bible-io-references --language es --format json "Juan 3:16"
+bible-io-references --format osis "John 3:16-18"
+bible-io-references --format usfm "John 3:16,18-20"
+bible-io-references --format json --batch < references.txt
+bible-io-references --format json --input references.txt
+```
+
+Batch mode reads strict UTF-8, skips blank lines, preserves source line numbers, continues after parse failures, and writes JSON Lines for JSON output. Exit codes are `0` for success, `64` for usage errors, `65` when any item fails to parse, and `66` for unreadable or non-UTF-8 input.
+
+## Supported parsing languages
+
+`SUPPORTED_PARSING_LANGUAGES` contains `AUTO`, English, and the 12 localized packs. Every localized pack covers all 83 books. `AUTO_LANGUAGE_PRECEDENCE` and `AUTO_LANGUAGE_COLLISIONS` expose default legacy resolution for applications that need to audit ambiguous short terms.
+
+```python
+from bible_io_references import SUPPORTED_PARSING_LANGUAGES
+
+print([language.code for language in SUPPORTED_PARSING_LANGUAGES])
+```
+
+## Scope
+
+Validation is intentionally edition-neutral. The library checks syntax, positive `1..999` coordinates, and canonical ordering; it does not validate chapter counts, verse counts, or whether a book belongs to a particular canon or Bible edition. Unicode normalization is syntax-oriented rather than a general transliteration system, and extraction uses bounded lookaround windows to keep prose scanning predictable.
+
+See [UPSTREAM.md](UPSTREAM.md) for the cross-language parity contract and [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+## License
+
+GNU Affero General Public License v3.0 only (`AGPL-3.0-only`).

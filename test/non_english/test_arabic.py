@@ -1,8 +1,13 @@
 import pytest
-from src.bible_io_references.references import VerseRef
-from src.bible_io_references.language_enums import BibleLanguageEnum
-from src.bible_io_references.bible_book_enums import BibleBookEnum
-from src.bible_io_references.languages import arabic
+from bible_io_references.references import VerseRef
+from bible_io_references.language_enums import BibleLanguageEnum
+from bible_io_references.bible_book_enums import BibleBookEnum
+from bible_io_references.languages import (
+    DOCUMENTED_LANGUAGE_TERM_COLLISIONS,
+    arabic,
+)
+from bible_io_references.parser import ReferenceAmbiguityPolicy, ReferenceParser
+from bible_io_references.references import ReferenceParseErrorCode
 
 LANGUAGE = BibleLanguageEnum.ARABIC
 
@@ -39,5 +44,43 @@ def test_parse_arabic_book_abbreviations(expected_book):
 
     for abbreviation in abbreviations:
         ref = VerseRef.from_str(f"{abbreviation} 1:1", language=LANGUAGE)
+        documented_books = DOCUMENTED_LANGUAGE_TERM_COLLISIONS.get(
+            (LANGUAGE.code, abbreviation)
+        )
+        if documented_books is None:
+            assert (ref.book, ref.chapter, ref.verse) == (expected_book, 1, 1)
+        else:
+            assert ref.book in documented_books
+            assert (ref.chapter, ref.verse) == (1, 1)
 
-        assert (ref.book, ref.chapter, ref.verse) == (expected_book, 1, 1)
+
+@pytest.mark.parametrize(
+    "alias, expected_books",
+    [
+        ("مر", {BibleBookEnum.Lamentations, BibleBookEnum.Mark}),
+        ("يو", {BibleBookEnum.Joel, BibleBookEnum.John}),
+    ],
+)
+def test_documented_arabic_ambiguities_are_visible_in_metadata(
+    alias, expected_books
+):
+    parsed = ReferenceParser().parse_verse_detailed(
+        f"{alias} 1:1", language=LANGUAGE
+    )
+
+    match = parsed.metadata.book_matches[0]
+    assert {match.selected.book, *(item.book for item in match.alternatives)} == (
+        expected_books
+    )
+    assert match.is_ambiguous
+
+
+@pytest.mark.parametrize("alias", ["مر", "يو"])
+def test_documented_arabic_ambiguities_can_be_rejected(alias):
+    result = ReferenceParser(
+        ambiguity_policy=ReferenceAmbiguityPolicy.REJECT
+    ).parse_verse_result(f"{alias} 1:1", language=LANGUAGE)
+
+    assert not result.is_success
+    assert result.error_or_none is not None
+    assert result.error_or_none.error_code is ReferenceParseErrorCode.AMBIGUOUS_BOOK

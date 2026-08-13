@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import Dict
 
 
 class ParseBibleBookError(ValueError):
@@ -114,13 +113,18 @@ class BibleBookEnum(Enum):
         """
         return self.value[1]
 
+    @property
+    def abbreviation(self) -> str:
+        """Return the package's compact wire abbreviation."""
+        return self.value[0]
+
     def as_str(self) -> str:
         """Return the compact abbreviation for the Bible book.
 
         Returns:
             str: The short abbreviation (e.g., "gn", "jdt", "ps151").
         """
-        return self.value[0]
+        return self.abbreviation
 
     def __str__(self) -> str:
         """Return the abbreviation string representation.
@@ -151,6 +155,55 @@ class BibleBookEnum(Enum):
         except KeyError as e:
             raise ParseBibleBookError() from e
 
+    @classmethod
+    def parse(cls, value: str) -> "BibleBookEnum":
+        """Parse a compact code, English name, enum name, OSIS, or USFM code.
+
+        Compact package codes take precedence, so ``"JUD"`` resolves to
+        Judges; strict USFM lookup remains available separately and resolves
+        that identifier to Jude.
+        """
+        if not isinstance(value, str) or not value.strip():
+            raise ParseBibleBookError()
+        value = value.strip()
+        try:
+            return cls.from_str(value)
+        except ParseBibleBookError:
+            pass
+        folded = value.casefold()
+        for book in cls:
+            if folded in {book.full_name.casefold(), book.name.casefold()}:
+                return book
+        try:
+            from .identifiers import (
+                book_from_osis_identifier,
+                book_from_usfm_identifier,
+            )
+
+            try:
+                return book_from_osis_identifier(value)
+            except ValueError:
+                return book_from_usfm_identifier(value)
+        except (ImportError, ValueError) as error:
+            raise ParseBibleBookError() from error
+
+    @property
+    def osis_identifier(self) -> str:
+        """Return the strict OSIS book identifier."""
+        from .identifiers import osis_book_identifier
+
+        return osis_book_identifier(self)
+
+    @property
+    def usfm_identifier(self) -> str:
+        """Return the strict USFM book identifier."""
+        from .identifiers import usfm_book_identifier
+
+        return usfm_book_identifier(self)
+
 
 # Build a fast lookup (once) after the Enum is defined
-_ABBR_TO_BOOK: Dict[str, BibleBookEnum] = {b.as_str(): b for b in BibleBookEnum}
+_ABBR_TO_BOOK: dict[str, BibleBookEnum] = {b.as_str(): b for b in BibleBookEnum}
+
+
+__all__ = ["BibleBookEnum", "ParseBibleBookError"]

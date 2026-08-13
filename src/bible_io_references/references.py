@@ -1,586 +1,439 @@
-import re
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import Dict, Iterable, TypeVar
+"""Immutable verse-reference values and compatibility parsing helpers.
+
+The configurable parser lives in :mod:`bible_io_references.parser`.  Imports
+from that module are intentionally local so the value types remain small and
+can be constructed without initializing the language registries.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from enum import Enum
+from functools import total_ordering
+from typing import TYPE_CHECKING, Mapping, TypeAlias
 
 from .bible_book_enums import BibleBookEnum
 from .language_enums import BibleLanguageEnum
-from .languages import BOOK_ABBREVIATIONS_BY_LANGUAGE, BOOK_NAMES_BY_LANGUAGE
 
-ReferenceT = TypeVar("ReferenceT", bound="BaseReference")
+if TYPE_CHECKING:
+    from .parser import (
+        AUTO_LANGUAGE_COLLISIONS,
+        AUTO_LANGUAGE_PRECEDENCE,
+        ParseResult,
+    )
+
+
+MAX_CHAPTER_NUMBER = 999
+"""Broad, edition-neutral upper bound for chapter coordinates."""
+
+MAX_VERSE_NUMBER = 999
+"""Broad, edition-neutral upper bound for verse coordinates."""
+
+
+class ReferenceParseErrorCode(str, Enum):
+    """Stable machine-readable classifications for reference parse errors."""
+
+    UNKNOWN = "unknown"
+    EMPTY_REFERENCE = "empty_reference"
+    PATTERN_MISMATCH = "pattern_mismatch"
+    UNKNOWN_BOOK = "unknown_book"
+    INVALID_NUMERIC_TOKEN = "invalid_numeric_token"
+    NON_POSITIVE_NUMERIC_TOKEN = "non_positive_numeric_token"
+    NUMERIC_TOKEN_OUT_OF_RANGE = "numeric_token_out_of_range"
+    EMPTY_BOOK_TOKEN = "empty_book_token"
+    AMBIGUOUS_BOOK = "ambiguous_book"
+    UNSUPPORTED_LANGUAGE = "unsupported_language"
+    SAME_BOOK_RANGE_NOT_ASCENDING = "same_book_range_not_ascending"
+    CROSS_BOOK_RANGE_NOT_ASCENDING = "cross_book_range_not_ascending"
+    MISSING_NUMERIC_TOKEN = "missing_numeric_token"
+    INVALID_REFERENCE_TYPE = "invalid_reference_type"
+
+    def __str__(self) -> str:
+        return self.value
+
+    @classmethod
+    def from_wire_name(cls, value: str) -> "ReferenceParseErrorCode":
+        """Resolve a legacy code, falling back to :attr:`UNKNOWN`."""
+        try:
+            return cls(value)
+        except ValueError:
+            return cls.UNKNOWN
 
 
 class ParseVerseRefError(ValueError):
-    """Raised when a verse reference string cannot be parsed."""
+    """Raised when reference text cannot be parsed.
+
+    ``code`` remains a string for compatibility with version 1.0.  The
+    :attr:`error_code` property exposes the corresponding typed enum.
+    """
 
     def __init__(
         self,
+        message: str = "invalid verse reference",
         *,
-        code: str = "invalid_reference",
+        code: str | ReferenceParseErrorCode = ReferenceParseErrorCode.UNKNOWN,
         details: str | None = None,
     ) -> None:
-        self.code = code
+        self.code = code.value if isinstance(code, ReferenceParseErrorCode) else code
         self.details = details
-        super().__init__("invalid verse reference")
-
-    def __str__(self) -> str:
-        return "invalid verse reference"
-
-    def to_dict(self) -> Dict[str, str]:
-        """Return machine-readable diagnostics for callers."""
-        data = {"code": self.code}
-        if self.details is not None:
-            data["details"] = self.details
-        return data
-
-
-_VERSE_REF_PATTERN = re.compile(
-    r"^\s*(?P<book>.+?)\s+(?P<chapter>\d+)\s*[:.]\s*(?P<verse>\d+)\s*$"
-)
-
-_VERSE_RANGE_REF_PATTERN = re.compile(
-    r"^\s*(?P<start_book>.+?)\s+(?P<start_chapter>\d+)\s*[:.]\s*(?P<start_verse>\d+)\s*"
-    r"[-\u2013\u2014]\s*(?:(?P<end_book>.+?)\s+)?(?:(?P<end_chapter>\d+)\s*[:.]\s*)?"
-    r"(?P<end_verse>\d+)\s*$"
-)
-
-
-class _BookTermLookup:
-    """Resolve localized book names/abbreviations into ``BibleBookEnum`` values.
-
-    Attributes:
-        _english (dict[str, BibleBookEnum]): English-only terms.
-        _all_languages (dict[str, BibleBookEnum]): Terms merged across languages.
-        _by_language (dict[str, dict[str, BibleBookEnum]]): Terms by language code.
-    """
-
-    AUTO_LANGUAGE_PRECEDENCE: tuple[str, ...] = (
-        BibleLanguageEnum.ARABIC.code,
-        BibleLanguageEnum.CHINESE.code,
-        BibleLanguageEnum.FRENCH.code,
-        BibleLanguageEnum.GERMAN.code,
-        BibleLanguageEnum.HEBREW.code,
-        BibleLanguageEnum.HINDI.code,
-        BibleLanguageEnum.INDONESIAN.code,
-        BibleLanguageEnum.KOREAN.code,
-        BibleLanguageEnum.PORTUGUESE.code,
-        BibleLanguageEnum.RUSSIAN.code,
-        BibleLanguageEnum.SPANISH.code,
-        BibleLanguageEnum.TAGALOG.code,
-    )
-
-    def __init__(
-        self,
-        names_by_language: Dict[str, Dict[BibleBookEnum, Iterable[str]]],
-        abbreviations_by_language: Dict[str, Dict[BibleBookEnum, Iterable[str]]],
-    ) -> None:
-        """Build lookup tables for English-only, per-language, and auto-detect parsing.
-
-        Args:
-            names_by_language: Canonical names keyed by language and book.
-            abbreviations_by_language: Abbreviations keyed by language and book.
-        """
-
-        self._english = self._build_english_lookup()
-        self._all_languages: Dict[str, BibleBookEnum] = dict(self._english)
-        self._auto_collisions: Dict[str, set[BibleBookEnum]] = {}
-
-        self._register_terms_by_language(
-            self._all_languages,
-            names_by_language,
-            prefer_existing=True,
-            collisions=self._auto_collisions,
-        )
-        self._register_terms_by_language(
-            self._all_languages,
-            abbreviations_by_language,
-            prefer_existing=True,
-            collisions=self._auto_collisions,
-        )
-
-        self._by_language: Dict[str, Dict[str, BibleBookEnum]] = {}
-        language_codes = tuple(
-            code
-            for code in self.AUTO_LANGUAGE_PRECEDENCE
-            if code in names_by_language or code in abbreviations_by_language
-        )
-        unordered_codes = tuple(
-            code
-            for code in (set(names_by_language) | set(abbreviations_by_language))
-            if code not in language_codes
-        )
-
-        for code in (*language_codes, *unordered_codes):
-            table: Dict[str, BibleBookEnum] = {}
-            names = names_by_language.get(code)
-            if names is not None:
-                self._register_terms(table, names)
-            abbreviations = abbreviations_by_language.get(code)
-            if abbreviations is not None:
-                self._register_terms(table, abbreviations)
-            self._by_language[code] = table
-
-        self._by_language[BibleLanguageEnum.ENGLISH.code] = dict(self._english)
+        # Accept the positional message used by BaseException's pickle
+        # protocol.  The public string remains stable through __str__.
+        super().__init__(message)
 
     @property
-    def auto_collisions(self) -> Dict[str, tuple[BibleBookEnum, ...]]:
-        """Return ambiguous AUTO-mode terms mapped to all colliding books."""
-        return {
-            term: tuple(sorted(books, key=lambda book: book.name))
-            for term, books in self._auto_collisions.items()
-        }
+    def error_code(self) -> ReferenceParseErrorCode:
+        """Return the typed equivalent of :attr:`code`."""
+        return ReferenceParseErrorCode.from_wire_name(self.code)
 
-    @staticmethod
-    def normalize_language(
-        language: BibleLanguageEnum | str | None,
-    ) -> BibleLanguageEnum:
-        """Normalize ``language`` into a ``BibleLanguageEnum`` value.
+    def __str__(self) -> str:
+        # Preserve the concise 1.0 string representation.  Context remains
+        # available through ``code``, ``details``, and ``to_dict``.
+        return "invalid verse reference"
 
-        Args:
-            language: Language enum, language code string, or ``None``.
-
-        Returns:
-            BibleLanguageEnum: Normalized language enum.
-
-        Raises:
-            ValueError: If ``language`` is not a supported type/value.
-        """
-        if language is None:
-            return BibleLanguageEnum.AUTO
-        if isinstance(language, BibleLanguageEnum):
-            return language
-        if isinstance(language, str):
-            return BibleLanguageEnum.from_str(language)
-        raise ValueError("language must be a BibleLanguageEnum, string, or None")
-
-    def parse_book_name(self, book_text: str, language: BibleLanguageEnum) -> BibleBookEnum:
-        """Parse a raw book token using the selected language strategy.
-
-        Args:
-            book_text: Input book token from the user string.
-            language: Language strategy used for lookup.
-
-        Returns:
-            BibleBookEnum: Parsed book enum.
-
-        Raises:
-            ParseVerseRefError: If parsing fails.
-        """
-        normalized = " ".join(book_text.split()).casefold()
-        if not normalized:
-            raise ParseVerseRefError(
-                code="empty_book_token",
-                details="book token is empty after normalization",
-            )
-
-        compact = normalized.replace(".", "").replace(" ", "")
-        lookup: Dict[str, BibleBookEnum] | None
-
-        if language == BibleLanguageEnum.AUTO:
-            english_match = self._lookup_term(self._english, normalized)
-
-            if english_match is not None:
-                return english_match
-
-            lookup = self._all_languages
-        else:
-            lookup = self._by_language.get(language.code)
-
-        if lookup is None:
-            raise ParseVerseRefError(
-                code="unsupported_language",
-                details=f"unsupported language code: {language.code}",
-            )
-
-        matched = self._lookup_term(lookup, normalized)
-        if matched is not None:
-            return matched
-
-        if language == BibleLanguageEnum.AUTO:
-            try:
-                return BibleBookEnum.from_str(compact)
-            except ValueError as e:
-                raise ParseVerseRefError(
-                    code="unknown_book",
-                    details=f"book token {book_text!r} did not match known books",
-                ) from e
-
-        raise ParseVerseRefError(
-            code="unknown_book",
-            details=f"book token {book_text!r} is unknown for language {language.code}",
-        )
-
-    @staticmethod
-    def _build_english_lookup() -> Dict[str, BibleBookEnum]:
-        """Build a lookup table containing canonical and short English book names.
-
-        Returns:
-            dict[str, BibleBookEnum]: Case-folded English lookup table.
-        """
-        lookup = {book.full_name.casefold(): book for book in BibleBookEnum}
-        for book in BibleBookEnum:
-            lookup[book.as_str().casefold()] = book
-        return lookup
-
-    @staticmethod
-    def _register_terms(
-        table: Dict[str, BibleBookEnum],
-        source: Dict[BibleBookEnum, Iterable[str]],
-        *,
-        prefer_existing: bool = False,
-        collisions: Dict[str, set[BibleBookEnum]] | None = None,
-    ) -> None:
-        """Insert all terms from ``source`` into ``table`` as case-insensitive keys.
-
-        Args:
-            table: Destination lookup table to mutate.
-            source: Book-term mappings to register.
-            prefer_existing: Keep existing term mapping if already present.
-            collisions: Optional destination map for ambiguous term bookkeeping.
-        """
-        for book, terms in source.items():
-            for term in terms:
-                normalized = term.casefold()
-                existing = table.get(normalized)
-                if existing is not None and existing != book and collisions is not None:
-                    collisions.setdefault(normalized, {existing}).add(book)
-                if existing is None or not prefer_existing:
-                    table[normalized] = book
-
-    @classmethod
-    def _register_terms_by_language(
-        cls,
-        table: Dict[str, BibleBookEnum],
-        source: Dict[str, Dict[BibleBookEnum, Iterable[str]]],
-        *,
-        prefer_existing: bool = False,
-        collisions: Dict[str, set[BibleBookEnum]] | None = None,
-    ) -> None:
-        """Merge all language term maps into a single lookup table.
-
-        Args:
-            table: Destination lookup table to mutate.
-            source: Per-language term tables.
-            prefer_existing: Keep existing term mapping if already present.
-            collisions: Optional destination map for ambiguous term bookkeeping.
-        """
-        ordered_language_codes = tuple(
-            code for code in cls.AUTO_LANGUAGE_PRECEDENCE if code in source
-        )
-        unordered_language_codes = tuple(
-            code for code in source if code not in ordered_language_codes
-        )
-        for language_code in (*ordered_language_codes, *unordered_language_codes):
-            books_for_language = source[language_code]
-            cls._register_terms(
-                table,
-                books_for_language,
-                prefer_existing=prefer_existing,
-                collisions=collisions,
-            )
-
-    @staticmethod
-    def _lookup_term(
-        lookup: Dict[str, BibleBookEnum],
-        normalized: str,
-    ) -> BibleBookEnum | None:
-        """Look up a term directly, then with punctuation/space-insensitive fallbacks.
-
-        Args:
-            lookup: Normalized lookup table.
-            normalized: Normalized term key.
-
-        Returns:
-            BibleBookEnum | None: Matching book enum or ``None``.
-        """
-        direct = lookup.get(normalized)
-        if direct is not None:
-            return direct
-
-        without_periods = normalized.replace(".", "")
-        no_period_match = lookup.get(without_periods)
-        if no_period_match is not None:
-            return no_period_match
-
-        return lookup.get(without_periods.replace(" ", ""))
+    def to_dict(self) -> dict[str, str]:
+        """Return stable, JSON-compatible diagnostics."""
+        result = {"code": self.code}
+        if self.details is not None:
+            result["details"] = self.details
+        return result
 
 
-class BaseReference(ABC):
-    """Shared parsing utilities for concrete verse reference value objects.
-
-    Class Attributes:
-        _PATTERN (re.Pattern[str]): Regex for the concrete parser.
-        _BOOK_LOOKUP (_BookTermLookup): Shared localized book lookup helper.
-    """
-
-    _PATTERN: re.Pattern[str]
-
-    BOOK_LOOKUP = _BookTermLookup(
-        names_by_language=BOOK_NAMES_BY_LANGUAGE,
-        abbreviations_by_language=BOOK_ABBREVIATIONS_BY_LANGUAGE,
-    )
-
-    @classmethod
-    def from_str(
-        cls: type[ReferenceT],
-        ref: str,
-        language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
-    ) -> ReferenceT:
-        """Parse a Bible reference string into the concrete reference type.
-
-        Args:
-            ref: Bible reference text to parse.
-            language: Language enum/code/``None`` controlling book parsing.
-
-        Returns:
-            ReferenceT: Parsed reference object matching ``cls``.
-
-        Raises:
-            ParseVerseRefError: If the input is empty or invalid.
-            ValueError: If ``language`` cannot be normalized.
-        """
-        if not isinstance(ref, str):
-            raise ParseVerseRefError(
-                code="invalid_reference_type",
-                details=f"reference must be a string, got {type(ref).__name__}",
-            )
-        if not ref:
-            raise ParseVerseRefError(
-                code="empty_reference",
-                details="reference string is empty",
-            )
-
-        match = cls._PATTERN.match(ref)
-        if match is None:
-            raise ParseVerseRefError(
-                code="pattern_mismatch",
-                details=f"reference {ref!r} does not match expected format",
-            )
-
-        parsed_language = cls.BOOK_LOOKUP.normalize_language(language)
-        return cls._from_match(match, parsed_language)
-
-    @staticmethod
-    def _parse_positive_int(value: str | None) -> int:
-        """Parse ``value`` as a strictly positive integer.
-
-        Args:
-            value: Numeric string from regex capture groups.
-
-        Returns:
-            int: Parsed positive integer.
-
-        Raises:
-            ParseVerseRefError: If a value is missing, non-numeric, or non-positive.
-        """
-        if value is None:
-            raise ParseVerseRefError(
-                code="missing_numeric_token",
-                details="missing numeric component in parsed reference",
-            )
-
-        try:
-            parsed = int(value)
-        except ValueError as e:
-            raise ParseVerseRefError(
-                code="invalid_numeric_token",
-                details=f"numeric token {value!r} is not an integer",
-            ) from e
-
-        if parsed <= 0:
-            raise ParseVerseRefError(
-                code="non_positive_numeric_token",
-                details=f"numeric token {value!r} must be greater than zero",
-            )
-        return parsed
-
-    @classmethod
-    @abstractmethod
-    def _from_match(
-        cls: type[ReferenceT],
-        match: re.Match[str],
-        language: BibleLanguageEnum,
-    ) -> ReferenceT:
-        """Build a concrete reference object from a validated regex match.
-
-        Args:
-            match: Valid regex match object.
-            language: Normalized language enum for book parsing.
-
-        Returns:
-            ReferenceT: Parsed concrete reference object matching ``cls``.
-
-        Raises:
-            ParseVerseRefError: If captured values are invalid.
-            NotImplementedError: In this abstract base implementation.
-        """
-        raise NotImplementedError
+def _require_coordinate(value: int, component: str, maximum: int) -> None:
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise TypeError(f"{component} must be an integer")
+    if not 1 <= value <= maximum:
+        raise ValueError(f"{component} must be between 1 and {maximum} (got {value})")
 
 
+def _require_book(book: BibleBookEnum) -> None:
+    if not isinstance(book, BibleBookEnum):
+        raise TypeError("book must be a BibleBookEnum")
+
+
+_BOOK_ORDER = {book: index for index, book in enumerate(BibleBookEnum)}
+
+
+@total_ordering
 @dataclass(frozen=True, slots=True)
-class VerseRef(BaseReference):
-    """A single verse reference, e.g. ``John 3:16``.
-
-    Attributes:
-        book (BibleBookEnum): Parsed book enum.
-        chapter (int): Parsed chapter number.
-        verse (int): Parsed verse number.
-    """
+class VerseRef:
+    """A checked, immutable Bible verse coordinate."""
 
     book: BibleBookEnum
     chapter: int
     verse: int
 
-    _PATTERN = _VERSE_REF_PATTERN
+    def __post_init__(self) -> None:
+        _require_book(self.book)
+        _require_coordinate(self.chapter, "chapter", MAX_CHAPTER_NUMBER)
+        _require_coordinate(self.verse, "verse", MAX_VERSE_NUMBER)
+
+    @property
+    def sort_key(self) -> tuple[int, int, int]:
+        """Return the canonical comparison key."""
+        return (_BOOK_ORDER[self.book], self.chapter, self.verse)
+
+    def __lt__(self, other: object) -> bool:
+        if not isinstance(other, VerseRef):
+            return NotImplemented
+        return self.sort_key < other.sort_key
 
     def __str__(self) -> str:
-        """Serialize the verse reference in canonical ``Book C:V`` format.
-
-        Returns:
-            str: Canonical verse reference string.
-        """
         return f"{self.book.full_name} {self.chapter}:{self.verse}"
 
+    @property
+    def display_string(self) -> str:
+        """Canonical English display string."""
+        return str(self)
+
     @classmethod
-    def _from_match(cls, match: re.Match[str], language: BibleLanguageEnum) -> "VerseRef":
-        """Construct ``VerseRef`` from a regex match produced by ``_PATTERN``.
+    def parse(
+        cls,
+        ref: str,
+        language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
+    ) -> "VerseRef":
+        """Parse only a single-verse reference."""
+        from .parser import ReferenceParser
 
-        Args:
-            match: Regex match from the verse pattern.
-            language: Normalized language enum for book parsing.
+        return ReferenceParser.standard.parse_verse(ref, language=language)
 
-        Returns:
-            VerseRef: Parsed single-verse reference.
+    from_str = parse
 
-        Raises:
-            ParseVerseRefError: If captured groups are invalid.
-        """
-        chapter = cls._parse_positive_int(match.group("chapter"))
-        verse = cls._parse_positive_int(match.group("verse"))
-        book = cls.BOOK_LOOKUP.parse_book_name(match.group("book"), language)
-        return cls(book=book, chapter=chapter, verse=verse)
+    @classmethod
+    def try_parse(
+        cls,
+        ref: str,
+        language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
+    ) -> "VerseRef | None":
+        """Parse a verse, returning ``None`` for invalid input."""
+        from .parser import ReferenceParser
+
+        return ReferenceParser.standard.try_parse_verse(ref, language=language)
+
+    @classmethod
+    def parse_result(
+        cls,
+        ref: str,
+        language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
+    ) -> "ParseResult[VerseRef]":
+        """Parse a verse without throwing, retaining metadata on success."""
+        from .parser import ReferenceParser
+
+        return ReferenceParser.standard.parse_verse_result(ref, language=language)
+
+    def copy_with(
+        self,
+        *,
+        book: BibleBookEnum | None = None,
+        chapter: int | None = None,
+        verse: int | None = None,
+    ) -> "VerseRef":
+        """Return a validated copy with selected fields replaced."""
+        return replace(
+            self,
+            book=self.book if book is None else book,
+            chapter=self.chapter if chapter is None else chapter,
+            verse=self.verse if verse is None else verse,
+        )
+
+    def to_dict(self) -> dict[str, object]:
+        """Serialize to the stable Dart/Rust-compatible mapping."""
+        return {
+            "type": "verse",
+            "book": self.book.as_str(),
+            "chapter": self.chapter,
+            "verse": self.verse,
+        }
+
+    @classmethod
+    def from_dict(cls, value: Mapping[str, object]) -> "VerseRef":
+        """Restore and revalidate a verse mapping."""
+        if value.get("type", "verse") != "verse":
+            raise ValueError("reference type must be 'verse'")
+        book_value = value.get("book")
+        chapter = value.get("chapter")
+        verse = value.get("verse")
+        if not isinstance(book_value, str):
+            raise TypeError("book must be a string")
+        if not isinstance(chapter, int) or isinstance(chapter, bool):
+            raise TypeError("chapter must be an integer")
+        if not isinstance(verse, int) or isinstance(verse, bool):
+            raise TypeError("verse must be an integer")
+        return cls(
+            book=BibleBookEnum.parse(book_value),
+            chapter=chapter,
+            verse=verse,
+        )
+
+    def format(
+        self,
+        *,
+        language: BibleLanguageEnum | str = BibleLanguageEnum.ENGLISH,
+        book_name_style: str = "long",
+        compact_ranges: bool = True,
+    ) -> str:
+        """Format this verse with localized book names."""
+        from .formatting import format_reference
+
+        return format_reference(
+            self,
+            language=language,
+            book_name_style=book_name_style,
+            compact_ranges=compact_ranges,
+        )
+
+    @property
+    def osis_identifier(self) -> str:
+        from .identifiers import osis_identifier
+
+        return osis_identifier(self)
+
+    @property
+    def usfm_identifier(self) -> str:
+        from .identifiers import usfm_identifier
+
+        return usfm_identifier(self)
 
 
 @dataclass(frozen=True, slots=True)
-class VerseRangeRef(BaseReference):
-    """A verse range reference, e.g. ``John 3:16-18`` or ``John 3:16-4:2``.
-
-    Attributes:
-        start (VerseRef): Start verse of the range.
-        end (VerseRef): End verse of the range.
-    """
+class VerseRangeRef:
+    """A strictly ascending, inclusive range of Bible verses."""
 
     start: VerseRef
     end: VerseRef
 
-    _PATTERN = _VERSE_RANGE_REF_PATTERN
+    def __post_init__(self) -> None:
+        if not isinstance(self.start, VerseRef) or not isinstance(self.end, VerseRef):
+            raise TypeError("start and end must be VerseRef values")
+        if self.start >= self.end:
+            raise ValueError(f"range end {self.end} must come after start {self.start}")
 
     def __str__(self) -> str:
-        """Serialize the range using the shortest unambiguous textual form.
-
-        Returns:
-            str: Canonical verse range string.
-        """
         if self.start.book == self.end.book:
-            book_name = self.start.book.full_name
             if self.start.chapter == self.end.chapter:
-                return (
-                    f"{book_name} {self.start.chapter}:{self.start.verse}"
-                    f"-{self.end.verse}"
-                )
-            return (
-                f"{book_name} {self.start.chapter}:{self.start.verse}"
-                f"-{self.end.chapter}:{self.end.verse}"
-            )
-        return (
-            f"{self.start.book.full_name} {self.start.chapter}:{self.start.verse}"
-            f"-{self.end.book.full_name} {self.end.chapter}:{self.end.verse}"
-        )
+                return f"{self.start}-{self.end.verse}"
+            return f"{self.start}-{self.end.chapter}:{self.end.verse}"
+        return f"{self.start}-{self.end}"
+
+    @property
+    def display_string(self) -> str:
+        return str(self)
 
     @classmethod
-    def _from_match(
+    def parse(
         cls,
-        match: re.Match[str],
-        language: BibleLanguageEnum,
+        ref: str,
+        language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
     ) -> "VerseRangeRef":
-        """Construct ``VerseRangeRef`` from a regex match produced by ``_PATTERN``.
+        """Parse only a verse-range reference."""
+        from .parser import ReferenceParser
 
-        Args:
-            match: Regex match from the range pattern.
-            language: Normalized language enum for book parsing.
+        return ReferenceParser.standard.parse_range(ref, language=language)
 
-        Returns:
-            VerseRangeRef: Parsed verse range reference.
+    from_str = parse
 
-        Raises:
-            ParseVerseRefError: If captured groups are invalid.
-        """
-        start_chapter = cls._parse_positive_int(match.group("start_chapter"))
-        start_verse = cls._parse_positive_int(match.group("start_verse"))
-        end_verse = cls._parse_positive_int(match.group("end_verse"))
+    @classmethod
+    def try_parse(
+        cls,
+        ref: str,
+        language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
+    ) -> "VerseRangeRef | None":
+        from .parser import ReferenceParser
 
-        end_chapter_match = match.group("end_chapter")
-        end_chapter = (
-            cls._parse_positive_int(end_chapter_match)
-            if end_chapter_match is not None
-            else start_chapter
+        return ReferenceParser.standard.try_parse_range(ref, language=language)
+
+    @classmethod
+    def parse_result(
+        cls,
+        ref: str,
+        language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
+    ) -> "ParseResult[VerseRangeRef]":
+        from .parser import ReferenceParser
+
+        return ReferenceParser.standard.parse_range_result(ref, language=language)
+
+    def copy_with(
+        self,
+        *,
+        start: VerseRef | None = None,
+        end: VerseRef | None = None,
+    ) -> "VerseRangeRef":
+        return replace(
+            self,
+            start=self.start if start is None else start,
+            end=self.end if end is None else end,
         )
 
-        start_book = cls.BOOK_LOOKUP.parse_book_name(match.group("start_book"), language)
-        end_book_match = match.group("end_book")
-        end_book = (
-            cls.BOOK_LOOKUP.parse_book_name(end_book_match, language)
-            if end_book_match
-            else start_book
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "type": "range",
+            "start": self.start.to_dict(),
+            "end": self.end.to_dict(),
+        }
+
+    @classmethod
+    def from_dict(cls, value: Mapping[str, object]) -> "VerseRangeRef":
+        if value.get("type", "range") != "range":
+            raise ValueError("reference type must be 'range'")
+        start = value.get("start")
+        end = value.get("end")
+        if not isinstance(start, Mapping) or not isinstance(end, Mapping):
+            raise TypeError("range start and end must be mappings")
+        return cls(start=VerseRef.from_dict(start), end=VerseRef.from_dict(end))
+
+    def format(
+        self,
+        *,
+        language: BibleLanguageEnum | str = BibleLanguageEnum.ENGLISH,
+        book_name_style: str = "long",
+        compact_ranges: bool = True,
+    ) -> str:
+        from .formatting import format_reference
+
+        return format_reference(
+            self,
+            language=language,
+            book_name_style=book_name_style,
+            compact_ranges=compact_ranges,
         )
 
-        if end_book == start_book and (end_chapter, end_verse) <= (
-            start_chapter,
-            start_verse,
-        ):
-            raise ParseVerseRefError(
-                code="same_book_range_not_ascending",
-                details="end reference must come after start reference for same-book ranges",
-            )
+    @property
+    def osis_identifier(self) -> str:
+        from .identifiers import osis_identifier
 
-        return cls(
-            start=VerseRef(book=start_book, chapter=start_chapter, verse=start_verse),
-            end=VerseRef(book=end_book, chapter=end_chapter, verse=end_verse),
-        )
+        return osis_identifier(self)
+
+    @property
+    def usfm_identifier(self) -> str:
+        from .identifiers import usfm_identifier
+
+        return usfm_identifier(self)
 
 
-AUTO_LANGUAGE_PRECEDENCE: tuple[str, ...] = _BookTermLookup.AUTO_LANGUAGE_PRECEDENCE
-AUTO_LANGUAGE_COLLISIONS: Dict[str, tuple[BibleBookEnum, ...]] = BaseReference.BOOK_LOOKUP.auto_collisions
+Reference: TypeAlias = VerseRef | VerseRangeRef
 
 
-Reference = VerseRef | VerseRangeRef
+def reference_from_dict(value: Mapping[str, object]) -> Reference:
+    """Restore a reference from its stable mapping representation."""
+    kind = value.get("type")
+    if kind == "verse":
+        return VerseRef.from_dict(value)
+    if kind == "range":
+        return VerseRangeRef.from_dict(value)
+    raise ValueError(f"unknown reference type: {kind!r}")
 
 
 def parse_reference(
     ref: str,
     language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
 ) -> Reference:
-    """Parse ``ref`` into either a ``VerseRef`` or ``VerseRangeRef``.
+    """Parse a single verse or an inclusive range."""
+    from .parser import ReferenceParser
 
-    The function first attempts single-verse parsing. If the input does not
-    match the single-verse shape, it falls back to range parsing.
-
-    Args:
-        ref: Bible reference text to parse.
-        language: Language enum/code/``None`` controlling book parsing.
-
-    Returns:
-        Reference: Parsed ``VerseRef`` or ``VerseRangeRef``.
-
-    Raises:
-        ParseVerseRefError: If both parsing strategies fail.
-        ValueError: If ``language`` cannot be normalized.
-    """
-    try:
-        return VerseRef.from_str(ref, language=language)
-    except ParseVerseRefError as verse_error:
-        if verse_error.code != "pattern_mismatch":
-            raise
-    return VerseRangeRef.from_str(ref, language=language)
+    return ReferenceParser.standard.parse(ref, language=language)
 
 
+def try_parse_reference(
+    ref: str,
+    language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
+) -> Reference | None:
+    """Parse a reference, returning ``None`` for invalid input."""
+    from .parser import ReferenceParser
+
+    return ReferenceParser.standard.try_parse(ref, language=language)
+
+
+def parse_reference_result(
+    ref: str,
+    language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
+) -> "ParseResult[Reference]":
+    """Parse a reference into an explicit success or failure result."""
+    from .parser import ReferenceParser
+
+    return ReferenceParser.standard.parse_result(ref, language=language)
+
+
+def __getattr__(name: str) -> object:
+    """Lazily expose historical parser diagnostics without an import cycle."""
+
+    if name in {"AUTO_LANGUAGE_COLLISIONS", "AUTO_LANGUAGE_PRECEDENCE"}:
+        from . import parser
+
+        return getattr(parser, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+__all__ = [
+    "AUTO_LANGUAGE_COLLISIONS",
+    "AUTO_LANGUAGE_PRECEDENCE",
+    "MAX_CHAPTER_NUMBER",
+    "MAX_VERSE_NUMBER",
+    "ParseVerseRefError",
+    "Reference",
+    "ReferenceParseErrorCode",
+    "VerseRangeRef",
+    "VerseRef",
+    "parse_reference",
+    "parse_reference_result",
+    "reference_from_dict",
+    "try_parse_reference",
+]

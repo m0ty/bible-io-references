@@ -1,6 +1,6 @@
 import pytest
 
-from src.bible_io_references import (
+from bible_io_references import (
     BibleBookEnum,
     BibleLanguageEnum,
     ParseVerseRefError,

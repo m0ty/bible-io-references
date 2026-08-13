@@ -1,7 +1,6 @@
-from typing import Dict, Iterable
 from ..bible_book_enums import BibleBookEnum
 
-BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
+BOOK_NAMES: dict[BibleBookEnum, tuple[str, ...]] = {
     BibleBookEnum.Genesis: ("1. Mose", "1 Mose", "Erstes Buch Mose", "Genesis"),
     BibleBookEnum.Exodus: ("2. Mose", "2 Mose", "Zweites Buch Mose", "Exodus"),
     BibleBookEnum.Leviticus: ("3. Mose", "3 Mose", "Drittes Buch Mose", "Levitikus"),
@@ -27,7 +26,9 @@ BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
 
     BibleBookEnum.Job: ("Hiob", "Ijob", "Job"),
     BibleBookEnum.Psalms: ("Psalmen", "Psalm", "Psalter"),
-    BibleBookEnum.Proverbs: ("Sprüche", "Sprueche", "Sprichwörter", "Sprichwoerter"),
+    BibleBookEnum.Proverbs: (
+        "Sprüche", "Sprüche Salomos", "Sprueche", "Sprichwörter", "Sprichwoerter"
+    ),
     BibleBookEnum.Ecclesiastes: ("Prediger", "Kohelet", "Kohélet", "Qohelet"),
     BibleBookEnum.SongOfSolomon: ("Hohelied", "Hohes Lied", "Hoheslied", "Hohelied Salomos"),
 
@@ -56,7 +57,9 @@ BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
     BibleBookEnum.John: ("Johannes", "Evangelium nach Johannes"),
 
     BibleBookEnum.Acts: ("Apostelgeschichte", "Apostelgeschichte des Lukas"),
-    BibleBookEnum.Romans: ("Römer", "Roemer", "Brief an die Römer", "Brief an die Roemer"),
+    BibleBookEnum.Romans: (
+        "Römer", "Römerbrief", "Roemer", "Brief an die Römer", "Brief an die Roemer"
+    ),
 
     BibleBookEnum.FirstCorinthians: ("1. Korinther", "1 Korinther", "Erster Korintherbrief"),
     BibleBookEnum.SecondCorinthians: ("2. Korinther", "2 Korinther", "Zweiter Korintherbrief"),
@@ -96,8 +99,16 @@ BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
     BibleBookEnum.ThirdMaccabees: ("3. Makkabäer", "3 Makkabäer", "3 Makkabaeer"),
     BibleBookEnum.FourthMaccabees: ("4. Makkabäer", "4 Makkabäer", "4 Makkabaeer"),
 
-    BibleBookEnum.EstherAdditions: ("Stücke zu Ester", "Stücke zum Buch Ester", "Zusätze zu Ester", "Esther (griechisch)", "Ester (griechisch)"),
-    BibleBookEnum.DanielSongOfThree: ("Das Gebet Asarjas im Feuerofen", "Der Gesang der drei Männer im Feuerofen", "Gesang der drei Männer im Feuerofen"),
+    BibleBookEnum.EstherAdditions: (
+        "Zusätze zu Esther", "Esther (Zusätze)",
+        "Stücke zu Ester", "Stücke zum Buch Ester", "Zusätze zu Ester",
+        "Esther (griechisch)", "Ester (griechisch)",
+    ),
+    BibleBookEnum.DanielSongOfThree: (
+        "Gebet Asarjas", "Gesang der drei Männer",
+        "Das Gebet Asarjas im Feuerofen", "Der Gesang der drei Männer im Feuerofen",
+        "Gesang der drei Männer im Feuerofen",
+    ),
     BibleBookEnum.DanielSusanna: ("Susanna", "Susanna und Daniel", "Geschichte von Susanna und Daniel"),
     BibleBookEnum.DanielBelAndTheDragon: ("Bel und Drache", "Bel und der Drache"),
 
@@ -109,7 +120,7 @@ BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
     BibleBookEnum.Psalm151: ("Psalm 151",),
 }
 
-BOOK_ABBREVIATIONS: Dict[BibleBookEnum, Iterable[str]] = {
+BOOK_ABBREVIATIONS: dict[BibleBookEnum, tuple[str, ...]] = {
     # Pentateuch (German practice: Gen/Ex/Lev/Num/Dtn; also common 1Mo/2Mo… forms)
     BibleBookEnum.Genesis: ("Gen", "gen", "GEN", "1Mo", "1 Mo", "1.Mo", "1 Mose", "1. Mose"),
     BibleBookEnum.Exodus: ("Ex", "ex", "EXO", "2Mo", "2 Mo", "2.Mo", "2 Mose", "2. Mose"),

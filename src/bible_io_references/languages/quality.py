@@ -1,10 +1,25 @@
 from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Dict, Iterable, Mapping
+from types import MappingProxyType
 
 from ..bible_book_enums import BibleBookEnum
 
 LanguageTermTables = Mapping[str, Mapping[BibleBookEnum, Iterable[str]]]
+
+
+# These short forms are retained for compatibility with historical Arabic
+# reference data. They are real ambiguities, not data mistakes: callers that
+# cannot accept deterministic canonical-order selection can use the parser's
+# rejecting ambiguity policy.
+DOCUMENTED_LANGUAGE_TERM_COLLISIONS: Mapping[
+    tuple[str, str], tuple[BibleBookEnum, ...]
+] = MappingProxyType(
+    {
+        ("ar", "مر"): (BibleBookEnum.Lamentations, BibleBookEnum.Mark),
+        ("ar", "يو"): (BibleBookEnum.Joel, BibleBookEnum.John),
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +78,7 @@ class LanguageTermAuditReport:
 
     duplicate_terms: tuple[DuplicateLanguageTermIssue, ...]
     collisions: tuple[LanguageTermCollisionIssue, ...]
+    documented_collisions: tuple[LanguageTermCollisionIssue, ...]
     empty_terms: tuple[EmptyLanguageTermIssue, ...]
     non_canonical_whitespace_terms: tuple[WhitespaceLanguageTermIssue, ...]
     missing_name_entries: tuple[MissingLanguageBookEntriesIssue, ...]
@@ -70,7 +86,7 @@ class LanguageTermAuditReport:
 
     @property
     def has_blocking_issues(self) -> bool:
-        """Return whether collisions/coverage/normalization errors were found."""
+        """Return whether accidental collisions or invalid table data were found."""
         return bool(
             self.collisions
             or self.empty_terms
@@ -82,14 +98,18 @@ class LanguageTermAuditReport:
     @property
     def has_any_issues(self) -> bool:
         """Return whether any issue category is non-empty."""
-        return bool(self.has_blocking_issues or self.duplicate_terms)
+        return bool(
+            self.has_blocking_issues
+            or self.duplicate_terms
+            or self.documented_collisions
+        )
 
 
 def _canonical_whitespace(term: str) -> str:
     return " ".join(term.split())
 
 
-def _lookup_forms(term: str) -> Dict[str, str]:
+def _lookup_forms(term: str) -> dict[str, str]:
     normalized = _canonical_whitespace(term).casefold()
     no_period = normalized.replace(".", "")
     return {
@@ -107,8 +127,10 @@ def audit_language_terms(
 
     Notes:
         - Duplicate terms are reported as non-blocking quality issues.
-        - Collisions, empty terms, whitespace anomalies, and missing books are
-          considered blocking issues because they can affect parser behavior.
+        - Accidental collisions, empty terms, whitespace anomalies, and missing
+          books are blocking issues because they can affect parser behavior.
+        - Known intentional collisions are reported separately and remain
+          non-blocking so callers can audit the ambiguity explicitly.
     """
     if names_by_language is None:
         from . import BOOK_NAMES_BY_LANGUAGE
@@ -121,6 +143,7 @@ def audit_language_terms(
 
     duplicate_terms: list[DuplicateLanguageTermIssue] = []
     collisions: list[LanguageTermCollisionIssue] = []
+    documented_collisions: list[LanguageTermCollisionIssue] = []
     empty_terms: list[EmptyLanguageTermIssue] = []
     whitespace_terms: list[WhitespaceLanguageTermIssue] = []
     missing_name_entries: list[MissingLanguageBookEntriesIssue] = []
@@ -162,7 +185,7 @@ def audit_language_terms(
             ("abbreviations", abbreviations_for_language),
         ):
             for book, terms in source_table.items():
-                term_counts: Dict[str, int] = defaultdict(int)
+                term_counts: dict[str, int] = defaultdict(int)
 
                 for term in terms:
                     if term == "":
@@ -201,7 +224,7 @@ def audit_language_terms(
                             )
                         )
 
-        collision_index: Dict[str, Dict[str, set[BibleBookEnum]]] = {
+        collision_index: dict[str, dict[str, set[BibleBookEnum]]] = {
             "direct": defaultdict(set),
             "no_period": defaultdict(set),
             "compact": defaultdict(set),
@@ -219,14 +242,19 @@ def audit_language_terms(
             for key, books in entries.items():
                 if len(books) <= 1:
                     continue
-                collisions.append(
-                    LanguageTermCollisionIssue(
-                        language_code=language_code,
-                        normalization=normalization,
-                        key=key,
-                        books=tuple(sorted(books, key=lambda book: book.name)),
-                    )
+                issue = LanguageTermCollisionIssue(
+                    language_code=language_code,
+                    normalization=normalization,
+                    key=key,
+                    books=tuple(sorted(books, key=lambda book: book.name)),
                 )
+                documented_books = DOCUMENTED_LANGUAGE_TERM_COLLISIONS.get(
+                    (language_code, key)
+                )
+                if documented_books is not None and set(documented_books) == books:
+                    documented_collisions.append(issue)
+                else:
+                    collisions.append(issue)
 
     duplicate_terms.sort(
         key=lambda issue: (
@@ -237,6 +265,14 @@ def audit_language_terms(
         )
     )
     collisions.sort(
+        key=lambda issue: (
+            issue.language_code,
+            issue.normalization,
+            issue.key,
+            tuple(book.name for book in issue.books),
+        )
+    )
+    documented_collisions.sort(
         key=lambda issue: (
             issue.language_code,
             issue.normalization,
@@ -265,6 +301,7 @@ def audit_language_terms(
     return LanguageTermAuditReport(
         duplicate_terms=tuple(duplicate_terms),
         collisions=tuple(collisions),
+        documented_collisions=tuple(documented_collisions),
         empty_terms=tuple(empty_terms),
         non_canonical_whitespace_terms=tuple(whitespace_terms),
         missing_name_entries=tuple(missing_name_entries),

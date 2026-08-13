@@ -1,7 +1,6 @@
-from typing import Dict, Iterable
 from ..bible_book_enums import BibleBookEnum
 
-BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
+BOOK_NAMES: dict[BibleBookEnum, tuple[str, ...]] = {
     # OT (Protestant + Catholic variants where common)
     BibleBookEnum.Genesis: ("창세기",),
     BibleBookEnum.Exodus: ("출애굽기", "탈출기"),
@@ -30,7 +29,7 @@ BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
 
     BibleBookEnum.Isaiah: ("이사야", "이사야서"),
     BibleBookEnum.Jeremiah: ("예레미야",),
-    BibleBookEnum.Lamentations: ("예레미야애가", "애가"),
+    BibleBookEnum.Lamentations: ("예레미야 애가", "예레미야애가", "애가"),
     BibleBookEnum.Ezekiel: ("에스겔",),
     BibleBookEnum.Daniel: ("다니엘", "다니엘서"),
     BibleBookEnum.Hosea: ("호세아", "호세아서"),
@@ -100,7 +99,7 @@ BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
     BibleBookEnum.FourthMaccabees: ("마카베오기 4서", "4마카베오기"),
 }
 
-BOOK_ABBREVIATIONS: Dict[BibleBookEnum, Iterable[str]] = {
+BOOK_ABBREVIATIONS: dict[BibleBookEnum, tuple[str, ...]] = {
     # OT
     BibleBookEnum.Genesis: ("창", "창세", "gen", "GEN", "Gen"),
     BibleBookEnum.Exodus: ("출", "출애", "탈출", "exo", "EXO", "Exod"),

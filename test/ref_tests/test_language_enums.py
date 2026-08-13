@@ -1,7 +1,7 @@
 import pytest
 
-from src.bible_io_references import BibleBookEnum, BibleLanguageEnum, VerseRef
-from src.bible_io_references.references import ParseVerseRefError
+from bible_io_references import BibleBookEnum, BibleLanguageEnum, VerseRef
+from bible_io_references.references import ParseVerseRefError
 
 
 def test_language_enum_uses_human_readable_string_values():

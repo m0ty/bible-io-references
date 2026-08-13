@@ -1,7 +1,6 @@
-from typing import Dict, Iterable
 from ..bible_book_enums import BibleBookEnum
 
-BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
+BOOK_NAMES: dict[BibleBookEnum, tuple[str, ...]] = {
     # Perjanjian Lama (TB / TB-ecosystem common naming)
     BibleBookEnum.Genesis: ("Kejadian",),
     BibleBookEnum.Exodus: ("Keluaran",),
@@ -119,7 +118,7 @@ BOOK_NAMES: Dict[BibleBookEnum, Iterable[str]] = {
     BibleBookEnum.Psalm151: ("Mazmur 151",),
 }
 
-BOOK_ABBREVIATIONS: Dict[BibleBookEnum, Iterable[str]] = {
+BOOK_ABBREVIATIONS: dict[BibleBookEnum, tuple[str, ...]] = {
     # OT (baseline: Alkitab.mobi/SABDA; plus common alternates like Ul/Ula, 1Sam/1Sa)
     BibleBookEnum.Genesis: ("Kej", "Kej.", "kej"),
     BibleBookEnum.Exodus: ("Kel", "Kel.", "kel"),
