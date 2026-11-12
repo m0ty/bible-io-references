@@ -1,0 +1,11 @@
+**/.dart_tool/
+**/build/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/target/
+**/dist/
+*.log
+.migration/
+*.egg-info/
