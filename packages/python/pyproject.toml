@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bible-io-references"
+version = "1.1.0"
+description = "Parse, format, serialize, and extract multilingual Bible references and passages."
+readme = "README.md"
+license = "AGPL-3.0-only"
+requires-python = ">=3.10"
+dependencies = []
+keywords = [
+    "bible",
+    "scripture",
+    "reference",
+    "verse",
+    "parser",
+    "localization",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/m0ty/bible-io-references-py"
+Repository = "https://github.com/m0ty/bible-io-references-py"
+Issues = "https://github.com/m0ty/bible-io-references-py/issues"
+Changelog = "https://github.com/m0ty/bible-io-references-py/blob/main/CHANGELOG.md"
+
+[project.scripts]
+bible-io-references = "bible_io_references.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0.2",
+    "mypy>=1.11",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "mypy>=1.11",
+    "build>=1.4.0",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bible_io_references"]
