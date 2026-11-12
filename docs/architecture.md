@@ -1,0 +1,34 @@
+# Architecture
+
+The root coordinates development; packages/dart, packages/python and
+packages/rust remain native packages with their original internal layouts and
+registry identities. There is no heavyweight monorepo framework, root runtime
+package, cross-language runtime bridge, or dependency between implementations.
+
+The behavioral contract lives in spec/, versioned independently from package
+releases. compatibility.json declares each package's supported contract version.
+Shared fixtures under tests/ describe public behavior; native adapters invoke
+the real parsers, models, formatters, identifiers and extractor and normalize
+only wire representation or documented native error conventions.
+
+data/reference-data.json is the canonical book/alias source. Explicit native
+alias overrides preserve preexisting supersets. tools/generate_data.py emits
+native enums, identifier tables and localized constants/arrays into packages;
+CI detects drift. Consumers use those embedded structures directly.
+
+Native tests cover each language's contracts and platform semantics. Shared
+fixtures cover cross-language behavior. tools/verify_packages.py inspects built
+artifacts and exercises installs outside the source tree, including both Python
+distribution formats and Rust's default and serde builds.
+
+Root GitHub Actions are authoritative. CI deliberately always runs shared,
+Dart, Python, Rust and MSRV jobs for every change; no path filters can miss a
+shared change or leave required checks pending. This modest project favors
+correctness over conditional change detection. Required checks aggregates all
+results. Publishing workflows call CI, verify namespaced tags, and build only
+their selected package for publication. Registry OIDC identities, explicit
+enable variables and protected environments are configured separately.
+
+All original commits remain ancestors through nonsquashed subtree imports.
+Historical package workflows and documentation remain available for attribution
+and audit, but do not control root CI or releases.

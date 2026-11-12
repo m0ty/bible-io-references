@@ -1,0 +1,45 @@
+name: Release Python
+on:
+  push:
+    tags: ['python-v*']
+permissions:
+  contents: read
+concurrency:
+  group: publish-python
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  prepare:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Verify package tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python tools/check_release.py python "$RELEASE_TAG"
+      - run: python -m pip install build hatchling
+      - run: python -m build --no-isolation packages/python
+      - run: python tools/verify_packages.py python
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: packages/python/dist/*
+          if-no-files-found: error
+  publish:
+    if: vars.ENABLE_PYTHON_PUBLISH == 'true'
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

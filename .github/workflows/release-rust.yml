@@ -1,0 +1,48 @@
+name: Release Rust
+on:
+  push:
+    tags: ['rust-v*']
+permissions:
+  contents: read
+concurrency:
+  group: publish-rust
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  prepare:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify package tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python tools/check_release.py rust "$RELEASE_TAG"
+      - run: cargo package --manifest-path packages/rust/Cargo.toml --locked
+      - run: python tools/verify_packages.py rust
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-crate
+          path: packages/rust/target/package/*.crate
+          if-no-files-found: error
+  publish:
+    if: vars.ENABLE_RUST_PUBLISH == 'true'
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: crates-io
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - id: auth
+        uses: rust-lang/crates-io-auth-action@v1
+      - run: cargo publish --manifest-path packages/rust/Cargo.toml --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

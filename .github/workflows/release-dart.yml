@@ -1,0 +1,36 @@
+name: Release Dart
+on:
+  push:
+    tags: ['dart-v*']
+permissions:
+  contents: read
+concurrency:
+  group: publish-dart
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  prepare:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Verify package tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python tools/check_release.py dart "$RELEASE_TAG"
+  publish:
+    if: vars.ENABLE_DART_PUBLISH == 'true'
+    needs: prepare
+    permissions:
+      contents: read
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      working-directory: packages/dart
+      environment: pub-dev
+      use-flutter: false
+      sdk: stable

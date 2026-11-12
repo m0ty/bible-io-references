@@ -1,0 +1,43 @@
+# Development
+
+Install Python 3.14 for repository tooling, Dart SDK 3.11.4 for reproducible
+formatting/testing, and stable Rust with rustfmt/clippy. Python runtime support
+remains >=3.10 and Rust MSRV remains 1.85. Dart runtime metadata remains >=3.0;
+the current development test/lint lockfile requires >=3.11. CI covers Python
+3.10–3.14 and Linux/Windows, Dart on Linux/Windows and Rust on Linux/Windows plus
+the MSRV. Local verification versions are recorded separately.
+
+From the repository root:
+
+```sh
+python -m venv .venv
+# Activate .venv (Windows PowerShell: .venv/Scripts/Activate.ps1).
+# POSIX shells: source .venv/bin/activate
+python -m pip install -r tools/requirements.txt
+python -m pip install -e './packages/python[dev]' build hatchling
+```
+
+In packages/dart run `dart pub get --enforce-lockfile`; Cargo resolves locked
+development dependencies during tests. Each package also works with its native
+tools from its own directory. Python's existing uv.lock is retained; pip is the
+documented common setup and CI path. No global Git configuration is required.
+If Git reports sandbox ownership differences, use a command-local
+`git -c safe.directory=<absolute-checkout-path> ...` for your known checkout.
+
+Run the commands in [testing](testing.md). To change behavior, inspect every
+equivalent implementation and the specification, add shared expected cases,
+port the behavior using native APIs, and run all affected native suites.
+Keep constructors, imports, registry names, old wire shapes and language-specific
+aliases compatible. Breaking changes require a deliberate versioned contract.
+
+For data changes edit data/reference-data.json (or a justified native override),
+run `python tools/generate_data.py`, then validate and run all three suites.
+Do not edit generated language maps or enum/identifier regions manually.
+The generator requires the SDK/formatter versions stated above. Use
+`python tools/generate_data.py --check` before committing.
+
+To add an implementation, first obtain explicit scope authorization, preserve
+its native package layout and history, implement every relevant fixture operation
+with its native test framework, add independent CI/build/install verification,
+declare spec compatibility, and document any capability gaps. Do not hide gaps
+with fixture allowlists. See AGENTS.md for the mandatory maintenance workflow.

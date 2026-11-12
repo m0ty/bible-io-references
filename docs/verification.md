@@ -1,0 +1,98 @@
+# Final local verification
+
+Verified 2026-11-12 on Windows with Dart 3.11.4, Python 3.14.0, stable
+Rust/Cargo 1.99.0 and Rust 1.85.0. Python tooling used pytest 9.2.0, mypy 2.4.1
+and Ruff 0.17.5. CI's other Python versions and Linux runners are configured,
+but their hosted runs have not occurred locally.
+
+## Tests and static checks
+
+| Working directory | Command | Result |
+| --- | --- | --- |
+| packages/dart | `dart pub get --enforce-lockfile` | Passed |
+| packages/dart | `dart format --output=none --set-exit-if-changed .` | 69 files, no changes |
+| packages/dart | `dart analyze --fatal-infos` | No issues |
+| packages/dart | `dart test --reporter expanded` | **3,126 passed**, including all **515 shared cases** |
+| root | `python -m pytest packages/python/test -q` with workspace temporary/cache paths below | **3,234 passed**, including all **515 shared cases** |
+| root | `python -m mypy --strict packages/python/src` | 27 source files, no issues |
+| root | `python -m ruff format --check tools packages/python` | 64 files already formatted |
+| packages/rust | `cargo fmt --all -- --check` | Passed |
+| packages/rust | `cargo clippy --all-targets --all-features --locked -- -D warnings` | Passed |
+| packages/rust | `cargo test --all-features --locked` | **111 native harness tests passed**, including one adapter executing all **515 shared cases** |
+| packages/rust | `cargo test --no-default-features --locked` | **102 passed**; serde-based shared adapter intentionally absent |
+| packages/rust | `cargo doc --all-features --no-deps --locked` | Passed with `RUSTDOCFLAGS='-D warnings -D missing_docs'` |
+| packages/rust | `cargo +1.85.0 check --all-targets --all-features --locked` | MSRV passed |
+| root | `python tools/validate_shared.py` | 515 unique cases, schema/declarations/data valid |
+| root | `python tools/generate_data.py --check` | 30 embedded data files verified |
+| root | `python -m unittest discover -s tools -p 'test_*.py'` | 3 tooling regression tests passed |
+| root | `.migration/actionlint.exe -color` | actionlint 1.7.12: all four root workflows valid |
+
+The final pytest command used these additional arguments to avoid a sandbox
+account's inaccessible preexisting user temporary/cache directories:
+
+```text
+--basetemp=.migration/pytest-c0e2c7fb3c324c849ff6b875dfe7d472
+-o cache_dir=.migration/pytest-cache-77c8fc12be794cb0b67dafdf81d8aafb
+```
+
+Local `dart` commands used the installed SDK executable directly at
+`C:/FlutterSDK/flutter/bin/cache/dart-sdk/bin/dart.exe`, avoiding Flutter's
+Windows bootstrap wrapper. Raw final test logs are retained locally under the
+ignored .migration/logs/ directory. Initial baselines are in assessment.md.
+
+The Rust all-feature breakdown is 81 library tests, 11 CLI tests, 13 integration
+tests and 6 doctests. Its single shared integration test executes 515 fixture
+cases internally; these are not reported as 515 additional native test functions.
+
+## Distributables and independent installs
+
+| Command | Result |
+| --- | --- |
+| `python -m build --no-isolation packages/python` | Wheel and sdist built, including building the wheel from the sdist |
+| `python tools/verify_packages.py python` | Both artifacts inspected, independently installed in fresh environments outside the checkout, and exercised with isolated imports, all localized packs, subdivisions, identifiers, labels, extraction and CLI JSON |
+| `cargo package --manifest-path packages/rust/Cargo.toml --locked --offline` | Clean committed crate packaged and build-verified; 48 files, about 111 KiB compressed |
+| `python tools/verify_packages.py rust` | Crate unpacked outside checkout, default-feature CLI JSON verified and serde feature compiled |
+| `dart compile exe bin/bible_io_references.dart -o build/bible-io-references.exe` (packages/dart) | Standalone executable built |
+| `dart pub publish --dry-run` (packages/dart) | **0 warnings**, approximately 115 KiB publication archive; nothing uploaded |
+| `python tools/verify_packages.py dart` | Local package snapshot archived/unpacked outside checkout; external consumer installed it and exercised subdivisions/VerseLabel and every localized pack |
+
+Python artifacts are under packages/python/dist/; the Rust crate is under
+packages/rust/target/package/; the local Dart install-test archive is under
+.migration/dist/. These generated outputs are ignored. The Dart snapshot
+utility checks installation/assets; pub's own dry run independently validates
+actual publication contents.
+
+## Migration and compatibility audit
+
+All three imported source HEADs remain ancestors of the monorepo HEAD, retaining
+82 original commits (12 Dart, 65 Python, 5 Rust). All eight original release tag
+objects match their namespaced legacy refs exactly. Original licenses match
+byte-for-byte. All original native test files remain: 34 Dart, 26 Python and 15
+Rust files, including test documentation/initializers. Dart/Rust test files match
+their original contents; Python test syntax trees match after formatting.
+Source worktrees remain clean. See history-imports.json for complete source
+hashes, commit counts and tags.
+
+No known compatibility defect remains in the shared cases. Python/Rust now
+support Dart 1.2 subdivisions and source labels throughout the reference APIs.
+Expanded extraction fixtures verify malformed-label rejection, cross-book
+continuations, sentence periods, Unicode/CJK prose and complete source text.
+Intentional native span units, alias supersets, legacy helper conventions and
+optional Rust serde are documented in spec/compatibility.md. Existing plain
+wire shapes and Python's numeric sort_key shape remain compatible; value
+comparisons include subdivisions.
+
+## Acceptance and external follow-up
+
+All accessible implementations are consolidated with preserved histories,
+APIs, licenses, versions and native tests. Shared specifications, fixtures,
+adapters, canonical data, generation, CI, prepared independent releases, agent
+instructions and development/architecture/testing/migration/release docs exist
+and have the local evidence above.
+
+No remote push, GitHub release, registry publication, credential setup or source
+repository archival was performed. Before releases, choose new Python/Rust
+versions, review/push the monorepo with authorization, run the hosted CI matrix,
+and configure registry trusted publishers, protected environments and explicit
+publish-enable variables as described in releasing.md. Those external actions
+are the remaining adoption steps, not locally verified outcomes.

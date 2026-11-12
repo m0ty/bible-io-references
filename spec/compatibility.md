@@ -21,6 +21,10 @@ serde. Dart legacy helpers retain their older grammar. These conventions are
 intentional. Pre-migration Python/Rust do not support Dart 1.2 subdivisions or
 VerseLabel; the migration ports those capabilities without changing old calls.
 
+Python retains its historical three-component numeric `sort_key` property.
+Comparing VerseRef values directly includes the optional subdivision, preserving
+old property shapes while giving new values their correct ordering.
+
 Installed packages contain their generated data. Consumers never need data/
 or tests/ from the monorepo. Shared tests run in a checkout; ordinary native
 package tests remain usable in standalone distributables.
