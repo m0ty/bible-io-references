@@ -47,6 +47,10 @@ in docs/testing.md. For packaging changes, build and run tools/verify_packages.p
 Inspect unintended changes, metadata, generated drift and fixture IDs. Keep
 commits focused and report limitations honestly.
 
+Keep temporary command logs in the ignored `.migration/logs/` directory or a
+system temporary directory. Do not write logs into the repository root. Remove
+temporary logs after recording useful results in documentation.
+
 Package versions advance independently; update spec compatibility separately.
 Do not publish packages, push remotely, create releases, archive source
 repositories, or delete original histories without explicit authorization.
