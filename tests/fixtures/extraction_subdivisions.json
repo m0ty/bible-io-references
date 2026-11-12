@@ -1,0 +1,476 @@
+[
+  {
+    "id": "extract_malformed_0",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5abc today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_1",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5a2 today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_2",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5_a today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_3",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1.5abc today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_4",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1 . 5abc today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_5",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1 : 5a2 today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_6",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5a-6abc today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_7",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5a - 6a2 today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_8",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5a-Acts 1:1abc today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_9",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5a - Acts 1 : 1a2 today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_10",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:999999999999999999999999a today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_11",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5a-Acts 1:999999999999999999999999a today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_12",
+    "operation": "extract",
+    "input": {
+      "text": "Read Jude 5abc today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_malformed_13",
+    "operation": "extract",
+    "input": {
+      "text": "Read Jude 5a2 today."
+    },
+    "expected": []
+  },
+  {
+    "id": "extract_subdivision_uppercase",
+    "operation": "extract",
+    "input": {
+      "text": "Read (John 1:5A), then John 1:5b!"
+    },
+    "expected": [
+      {
+        "source": "John 1:5A",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "jo",
+              "chapter": 1,
+              "verse": 5,
+              "subdivision": "a"
+            }
+          ]
+        }
+      },
+      {
+        "source": "John 1:5b",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "jo",
+              "chapter": 1,
+              "verse": 5,
+              "subdivision": "b"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_subdivision_complete",
+    "operation": "extract",
+    "input": {
+      "text": "Study John 1:3-4,5a-5b,6b-2:1a; Jude 5a today."
+    },
+    "expected": [
+      {
+        "source": "John 1:3-4,5a-5b,6b-2:1a; Jude 5a",
+        "value": {
+          "type": "sequence",
+          "passages": [
+            {
+              "type": "verses",
+              "selections": [
+                {
+                  "type": "range",
+                  "start": {
+                    "type": "verse",
+                    "book": "jo",
+                    "chapter": 1,
+                    "verse": 3
+                  },
+                  "end": {
+                    "type": "verse",
+                    "book": "jo",
+                    "chapter": 1,
+                    "verse": 4
+                  }
+                },
+                {
+                  "type": "range",
+                  "start": {
+                    "type": "verse",
+                    "book": "jo",
+                    "chapter": 1,
+                    "verse": 5,
+                    "subdivision": "a"
+                  },
+                  "end": {
+                    "type": "verse",
+                    "book": "jo",
+                    "chapter": 1,
+                    "verse": 5,
+                    "subdivision": "b"
+                  }
+                },
+                {
+                  "type": "range",
+                  "start": {
+                    "type": "verse",
+                    "book": "jo",
+                    "chapter": 1,
+                    "verse": 6,
+                    "subdivision": "b"
+                  },
+                  "end": {
+                    "type": "verse",
+                    "book": "jo",
+                    "chapter": 2,
+                    "verse": 1,
+                    "subdivision": "a"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "verses",
+              "selections": [
+                {
+                  "type": "verse",
+                  "book": "jd",
+                  "chapter": 1,
+                  "verse": 5,
+                  "subdivision": "a"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_subdivision_cross_book",
+    "operation": "extract",
+    "input": {
+      "text": "See John 21:25b-Acts 1:1a."
+    },
+    "expected": [
+      {
+        "source": "John 21:25b-Acts 1:1a",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "range",
+              "start": {
+                "type": "verse",
+                "book": "jo",
+                "chapter": 21,
+                "verse": 25,
+                "subdivision": "b"
+              },
+              "end": {
+                "type": "verse",
+                "book": "act",
+                "chapter": 1,
+                "verse": 1,
+                "subdivision": "a"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_subdivision_unicode",
+    "operation": "extract",
+    "input": {
+      "text": "📖 Read ‏Jo‏hn ١:５Ａ‏ today."
+    },
+    "expected": [
+      {
+        "source": "Jo‏hn ١:５Ａ",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "jo",
+              "chapter": 1,
+              "verse": 5,
+              "subdivision": "a"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_subdivision_cjk",
+    "operation": "extract",
+    "input": {
+      "text": "请读约翰福音1:5a谢谢"
+    },
+    "expected": [
+      {
+        "source": "约翰福音1:5a",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "jo",
+              "chapter": 1,
+              "verse": 5,
+              "subdivision": "a"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_subdivision_following_invalid",
+    "operation": "extract",
+    "input": {
+      "text": "Ignore John 1:5abc; read Acts 2:1b."
+    },
+    "expected": [
+      {
+        "source": "Acts 2:1b",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "act",
+              "chapter": 2,
+              "verse": 1,
+              "subdivision": "b"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_subdivision_sentence",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5a. 2 people cited Acts 2:1."
+    },
+    "expected": [
+      {
+        "source": "John 1:5a",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "jo",
+              "chapter": 1,
+              "verse": 5,
+              "subdivision": "a"
+            }
+          ]
+        }
+      },
+      {
+        "source": "Acts 2:1",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "act",
+              "chapter": 2,
+              "verse": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_subdivision_spaced",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1 . 5a - Acts 1 : 1b now."
+    },
+    "expected": [
+      {
+        "source": "John 1 . 5a - Acts 1 : 1b",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "range",
+              "start": {
+                "type": "verse",
+                "book": "jo",
+                "chapter": 1,
+                "verse": 5,
+                "subdivision": "a"
+              },
+              "end": {
+                "type": "verse",
+                "book": "act",
+                "chapter": 1,
+                "verse": 1,
+                "subdivision": "b"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_subdivision_dash_prose",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5a - compare Acts 2:1b next."
+    },
+    "expected": [
+      {
+        "source": "John 1:5a",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "jo",
+              "chapter": 1,
+              "verse": 5,
+              "subdivision": "a"
+            }
+          ]
+        }
+      },
+      {
+        "source": "Acts 2:1b",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "act",
+              "chapter": 2,
+              "verse": 1,
+              "subdivision": "b"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_subdivision_article",
+    "operation": "extract",
+    "input": {
+      "text": "Read John 1:5 a second time."
+    },
+    "expected": [
+      {
+        "source": "John 1:5",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "jo",
+              "chapter": 1,
+              "verse": 5
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

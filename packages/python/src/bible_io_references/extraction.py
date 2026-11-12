@@ -7,6 +7,7 @@ then mapped back to the exact original source slice before it is returned.
 
 from __future__ import annotations
 
+import re
 from bisect import bisect_right
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -532,6 +533,16 @@ class ReferenceExtractor:
             return False
         passage = parsed.value
         metadata = parsed.metadata
+        last = passage.passages[-1] if isinstance(passage, PassageSequence) else passage
+        if _can_numeric_end_at(search_text, end) and (
+            _has_numeric_continuation(
+                search_text, end, isinstance(last, ChapterPassage)
+            )
+            or self._has_cross_book_continuation(
+                search_text, end, language, parse_cache
+            )
+        ):
+            return False
         if not self._include_bare_books and (
             _contains_bare_book(passage)
             or not _contains_reference_number(normalized_candidate)
@@ -567,6 +578,22 @@ class ReferenceExtractor:
             metadata=metadata,
         )
         return True
+
+    def _has_cross_book_continuation(
+        self,
+        source: str,
+        end: int,
+        language: Language,
+        parse_cache: dict[str, Parsed[Passage] | None],
+    ) -> bool:
+        match = re.match(
+            r"^\s*-\s*(.+?)\s*[0-9]+\s*[:.]\s*[0-9]",
+            source[end : end + self._max_lookahead],
+        )
+        if match is None:
+            return False
+        parsed = self._parse_candidate(match[1], language, parse_cache=parse_cache)
+        return parsed is not None and isinstance(parsed.value, BookPassage)
 
     def _parse_candidate(
         self,
@@ -669,17 +696,21 @@ def _has_safe_outer_boundaries(source: str, start: int, end: int) -> bool:
     if start > 0 and _forms_word_continuation(source[start - 1], source[start]):
         return False
     if end < len(source):
-        remaining = source[end:].lstrip()
-        if (
-            remaining
-            and remaining[0] in ":.-,"
-            and remaining[1:].lstrip()
-            and _is_ascii_digit(remaining[1:].lstrip()[0])
-        ):
+        if _has_numeric_continuation(source, end, False):
             return False
         if _forms_word_continuation(source[end - 1], source[end]):
             return False
     return True
+
+
+def _has_numeric_continuation(source: str, end: int, allow_spaced_period: bool) -> bool:
+    remaining = source[end:].lstrip()
+    if not remaining or remaining[0] not in ":.-,":
+        return False
+    after = remaining[1:]
+    if remaining[0] == "." and not allow_spaced_period and after and after[0].isspace():
+        return False
+    return bool(after.lstrip()) and _is_ascii_digit(after.lstrip()[0])
 
 
 def _trim_bidi_controls(source: str, span: SourceSpan) -> SourceSpan:

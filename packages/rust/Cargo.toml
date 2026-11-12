@@ -31,7 +31,7 @@ path = "src/bin/bible_io_references.rs"
 all-features = true
 
 [package.metadata.dart-parity]
-repository = "https://github.com/m0ty/bible-io-references/tree/main/packages/dart"
+repository = "https://github.com/m0ty/bible-io-references"
 branch = "main"
 commit = "9a3ac68cdf65ffcfc3ed52a707df0dd93d16b5a4"
 version = "1.2.0"

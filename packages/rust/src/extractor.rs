@@ -632,6 +632,43 @@ impl ReferenceExtractor {
         }
     }
 
+    fn has_cross_book_continuation(
+        &self,
+        source: &str,
+        end: usize,
+        language: Option<Language>,
+    ) -> bool {
+        let maximum = previous_char_boundary(
+            source,
+            end.saturating_add(self.max_lookahead).min(source.len()),
+        );
+        let Some(tail) = source[end..maximum].trim_start().strip_prefix('-') else {
+            return false;
+        };
+        let tail = tail.trim_start();
+        let Some((separator, _)) = tail.char_indices().find(|(_, c)| matches!(c, ':' | '.')) else {
+            return false;
+        };
+        if !tail[separator + 1..]
+            .trim_start()
+            .starts_with(|c: char| c.is_ascii_digit())
+        {
+            return false;
+        }
+        let left = tail[..separator].trim_end();
+        let Some(chapter_start) = left
+            .char_indices()
+            .rev()
+            .take_while(|(_, c)| c.is_ascii_digit())
+            .last()
+            .map(|(i, _)| i)
+        else {
+            return false;
+        };
+        self.parse_candidate(left[..chapter_start].trim(), language)
+            .is_some_and(|parsed| matches!(parsed.value(), Passage::Book(_)))
+    }
+
     fn try_candidate(
         &self,
         search_text: &str,
@@ -648,6 +685,16 @@ impl ReferenceExtractor {
             return false;
         };
         let (mut passage, mut metadata) = parsed.into_parts();
+        let last = match &passage {
+            Passage::Sequence(sequence) => sequence.passages().last().expect("nonempty sequence"),
+            other => other,
+        };
+        if can_numeric_end_at(search_text, end)
+            && (has_numeric_continuation(search_text, end, matches!(last, Passage::Chapter(_)))
+                || self.has_cross_book_continuation(search_text, end, language))
+        {
+            return false;
+        }
         if !self.include_bare_books
             && (contains_bare_book(&passage) || !contains_reference_number(normalized_candidate))
         {
@@ -840,15 +887,8 @@ fn has_safe_outer_boundaries(source: &str, start: usize, end: usize) -> bool {
         }
     }
     if end < source.len() {
-        let remaining = source[end..].trim_start();
-        if let Some(punctuation) = remaining.chars().next() {
-            if matches!(punctuation, ':' | '.' | '-' | ',')
-                && remaining[punctuation.len_utf8()..]
-                    .trim_start()
-                    .starts_with(|character: char| character.is_ascii_digit())
-            {
-                return false;
-            }
+        if has_numeric_continuation(source, end, false) {
+            return false;
         }
         let previous = source[..end]
             .chars()
@@ -863,6 +903,29 @@ fn has_safe_outer_boundaries(source: &str, start: usize, end: usize) -> bool {
         }
     }
     true
+}
+
+fn can_numeric_end_at(source: &str, end: usize) -> bool {
+    let mut previous = source[..end].chars().rev();
+    previous.next().is_some_and(|last| {
+        last.is_ascii_digit()
+            || (last.is_ascii_alphabetic() && previous.next().is_some_and(|c| c.is_ascii_digit()))
+    })
+}
+
+fn has_numeric_continuation(source: &str, end: usize, allow_spaced_period: bool) -> bool {
+    let remaining = source[end..].trim_start();
+    let Some(punctuation) = remaining.chars().next() else {
+        return false;
+    };
+    if !matches!(punctuation, ':' | '.' | '-' | ',') {
+        return false;
+    }
+    let after = &remaining[punctuation.len_utf8()..];
+    if punctuation == '.' && !allow_spaced_period && after.starts_with(char::is_whitespace) {
+        return false;
+    }
+    after.trim_start().starts_with(|c: char| c.is_ascii_digit())
 }
 
 fn trim_bidi_controls(source: &str, span: SourceSpan) -> SourceSpan {
