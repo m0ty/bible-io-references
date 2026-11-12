@@ -575,7 +575,13 @@ impl ReferenceExtractor {
                     .char_indices()
                     .filter_map(|(index, character)| {
                         let end = required_end_after + index + character.len_utf8();
-                        character.is_ascii_digit().then_some(end)
+                        (character.is_ascii_digit()
+                            || (character.is_ascii_alphabetic()
+                                && search_text[..end - character.len_utf8()]
+                                    .chars()
+                                    .next_back()
+                                    .is_some_and(|c| c.is_ascii_digit())))
+                        .then_some(end)
                     }),
             );
         }

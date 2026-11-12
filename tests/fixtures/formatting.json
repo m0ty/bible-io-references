@@ -1,0 +1,129 @@
+[
+  {
+    "id": "format_ar",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "ar"
+    },
+    "expected": "يوحنا 3:16a-16b"
+  },
+  {
+    "id": "format_zh",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "zh"
+    },
+    "expected": "约翰福音 3:16a-16b"
+  },
+  {
+    "id": "format_he",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "he"
+    },
+    "expected": "יוחנן 3:16a-16b"
+  },
+  {
+    "id": "format_hi",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "hi"
+    },
+    "expected": "यूहन्ना 3:16a-16b"
+  },
+  {
+    "id": "format_id",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "id"
+    },
+    "expected": "Yohanes 3:16a-16b"
+  },
+  {
+    "id": "format_ko",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "ko"
+    },
+    "expected": "요한복음 3:16a-16b"
+  },
+  {
+    "id": "format_tl",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "tl"
+    },
+    "expected": "Juan 3:16a-16b"
+  },
+  {
+    "id": "format_es",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "es"
+    },
+    "expected": "Juan 3:16a-16b"
+  },
+  {
+    "id": "format_fr",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "fr"
+    },
+    "expected": "Jean 3:16a-16b"
+  },
+  {
+    "id": "format_de",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "de"
+    },
+    "expected": "Johannes 3:16a-16b"
+  },
+  {
+    "id": "format_ru",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "ru"
+    },
+    "expected": "Иоанна 3:16a-16b"
+  },
+  {
+    "id": "format_pt",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "output_language": "pt"
+    },
+    "expected": "João 3:16a-16b"
+  },
+  {
+    "id": "uncompact_range",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a-16b",
+      "compact": false
+    },
+    "expected": "John 3:16a-John 3:16b"
+  },
+  {
+    "id": "short_spanish",
+    "operation": "format_reference",
+    "input": {
+      "text": "John 3:16a",
+      "output_language": "es",
+      "style": "short"
+    },
+    "expected": "Jn 3:16a"
+  }
+]

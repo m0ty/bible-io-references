@@ -70,26 +70,18 @@ class ReferenceFormatter:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "language", _language(self.language))
-        object.__setattr__(
-            self, "book_name_style", BookNameStyle(self.book_name_style)
-        )
+        object.__setattr__(self, "book_name_style", BookNameStyle(self.book_name_style))
         if not isinstance(self.compact_ranges, bool):
             raise TypeError("compact_ranges must be a bool")
 
     @classmethod
-    def for_language(
-        cls, language: BibleLanguageEnum | str
-    ) -> "ReferenceFormatter":
+    def for_language(cls, language: BibleLanguageEnum | str) -> "ReferenceFormatter":
         return cls(language=_language(language))
 
-    def with_language(
-        self, language: BibleLanguageEnum | str
-    ) -> "ReferenceFormatter":
+    def with_language(self, language: BibleLanguageEnum | str) -> "ReferenceFormatter":
         return replace(self, language=_language(language))
 
-    def with_book_name_style(
-        self, style: BookNameStyle | str
-    ) -> "ReferenceFormatter":
+    def with_book_name_style(self, style: BookNameStyle | str) -> "ReferenceFormatter":
         return replace(self, book_name_style=BookNameStyle(style))
 
     def with_compact_ranges(self, compact: bool) -> "ReferenceFormatter":
@@ -104,10 +96,14 @@ class ReferenceFormatter:
         )
         if canonical_override is not None:
             return canonical_override
-        if self.language not in (
-            BibleLanguageEnum.AUTO,
-            BibleLanguageEnum.ENGLISH,
-        ) and self.language.is_parsing_supported:
+        if (
+            self.language
+            not in (
+                BibleLanguageEnum.AUTO,
+                BibleLanguageEnum.ENGLISH,
+            )
+            and self.language.is_parsing_supported
+        ):
             table = (
                 BOOK_NAMES_BY_LANGUAGE
                 if self.book_name_style is BookNameStyle.LONG
@@ -136,8 +132,7 @@ class ReferenceFormatter:
 
     def _format_verse(self, verse: VerseRef) -> str:
         return (
-            f"{self.format_book_name(verse.book)} "
-            f"{verse.chapter}:{verse.verse}"
+            f"{self.format_book_name(verse.book)} {verse.chapter}:{verse.verse_label}"
         )
 
     def format_reference(self, reference: Reference) -> str:
@@ -151,8 +146,8 @@ class ReferenceFormatter:
             return f"{self._format_verse(start)}-{self._format_verse(end)}"
         start_text = self._format_verse(start)
         if start.chapter == end.chapter:
-            return f"{start_text}-{end.verse}"
-        return f"{start_text}-{end.chapter}:{end.verse}"
+            return f"{start_text}-{end.verse_label}"
+        return f"{start_text}-{end.chapter}:{end.verse_label}"
 
     format = format_reference
 

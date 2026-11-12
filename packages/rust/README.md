@@ -1,3 +1,6 @@
+> This package now lives in the [BibleIO References monorepo](https://github.com/m0ty/bible-io-references).
+> Use the root [development](../../docs/development.md), [testing](../../docs/testing.md) and [release](../../docs/releasing.md) instructions. Registry versions remain unchanged; migrated source changes are unreleased.
+
 # bible-io-references
 
 A Rust library for parsing, formatting, serializing, and extracting multilingual

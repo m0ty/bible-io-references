@@ -194,17 +194,13 @@ def test_process_entrypoint_reconfigures_locale_streams_to_utf8(monkeypatch):
     stdout.flush()
 
     assert stdout.encoding == "utf-8"
-    assert stdout_bytes.getvalue().decode("utf-8").splitlines() == [
-        "يوحنا 3:16"
-    ]
+    assert stdout_bytes.getvalue().decode("utf-8").splitlines() == ["يوحنا 3:16"]
 
 
 def test_input_file_supports_utf8_and_reports_file_errors(tmp_path):
     input_path = tmp_path / "references.txt"
     input_path.write_text("Juan 3:16\n", encoding="utf-8")
-    code, stdout, stderr = invoke(
-        ["--input", str(input_path), "--language=es"]
-    )
+    code, stdout, stderr = invoke(["--input", str(input_path), "--language=es"])
     assert (code, stdout, stderr) == (SUCCESS, "Juan 3:16\n", "")
 
     malformed_path = tmp_path / "malformed.txt"

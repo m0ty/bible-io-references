@@ -201,7 +201,7 @@ impl ReferenceFormatter {
             "{} {}:{}",
             self.book_name(verse.book()),
             verse.chapter(),
-            verse.verse()
+            verse.verse_label()
         )
     }
 
@@ -217,9 +217,9 @@ impl ReferenceFormatter {
 
         self.write_verse(output, start)?;
         if start.chapter() == end.chapter() {
-            write!(output, "-{}", end.verse())
+            write!(output, "-{}", end.verse_label())
         } else {
-            write!(output, "-{}:{}", end.chapter(), end.verse())
+            write!(output, "-{}:{}", end.chapter(), end.verse_label())
         }
     }
 
@@ -295,9 +295,9 @@ impl ReferenceFormatter {
             return self.write_verse(output, verse);
         }
         if verse.chapter() == anchor.chapter() {
-            write!(output, "{}", verse.verse())
+            write!(output, "{}", verse.verse_label())
         } else {
-            write!(output, "{}:{}", verse.chapter(), verse.verse())
+            write!(output, "{}:{}", verse.chapter(), verse.verse_label())
         }
     }
 
@@ -314,15 +314,15 @@ impl ReferenceFormatter {
         }
 
         if start.chapter() == anchor.chapter() {
-            write!(output, "{}", start.verse())?;
+            write!(output, "{}", start.verse_label())?;
         } else {
-            write!(output, "{}:{}", start.chapter(), start.verse())?;
+            write!(output, "{}:{}", start.chapter(), start.verse_label())?;
         }
         output.write_str("-")?;
         if start.chapter() == end.chapter() {
-            write!(output, "{}", end.verse())
+            write!(output, "{}", end.verse_label())
         } else {
-            write!(output, "{}:{}", end.chapter(), end.verse())
+            write!(output, "{}:{}", end.chapter(), end.verse_label())
         }
     }
 

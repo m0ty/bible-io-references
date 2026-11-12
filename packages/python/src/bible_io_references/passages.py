@@ -34,13 +34,11 @@ MAX_REFERENCE_NUMBER = 999
 
 _RANGE_SEPARATOR = r"[-\u2013\u2014\u2015]"
 _CHAPTER_PATTERN = re.compile(r"^(\d+)$")
-_CHAPTER_RANGE_PATTERN = re.compile(
-    rf"^(\d+)\s*{_RANGE_SEPARATOR}\s*(\d+)$"
-)
+_CHAPTER_RANGE_PATTERN = re.compile(rf"^(\d+)\s*{_RANGE_SEPARATOR}\s*(\d+)$")
 _VERSE_LIST_PATTERN = re.compile(r"^(\d+)\s*[:.]\s*(.+)$")
 _VERSE_SELECTION_PATTERN = re.compile(
-    rf"^(?:(\d+)\s*[:.]\s*)?(\d+)"
-    rf"(?:\s*{_RANGE_SEPARATOR}\s*(?:(\d+)\s*[:.]\s*)?(\d+))?$"
+    rf"^(?:(\d+)\s*[:.]\s*)?(\d+[a-zA-Z]?)"
+    rf"(?:\s*{_RANGE_SEPARATOR}\s*(?:(\d+)\s*[:.]\s*)?(\d+[a-zA-Z]?))?$"
 )
 _BODY_START_PATTERN = re.compile(r"^\d")
 _BOOK_ORDER = {book: index for index, book in enumerate(BibleBookEnum)}
@@ -150,13 +148,11 @@ def _validate_number(value: int, component: str) -> None:
     if not isinstance(value, int) or isinstance(value, bool):
         raise TypeError(f"{component} must be an integer")
     if not 1 <= value <= MAX_REFERENCE_NUMBER:
-        raise ValueError(
-            f"{component} must be between 1 and {MAX_REFERENCE_NUMBER}"
-        )
+        raise ValueError(f"{component} must be between 1 and {MAX_REFERENCE_NUMBER}")
 
 
-def _reference_key(value: VerseRef) -> tuple[int, int, int]:
-    return (_BOOK_ORDER[value.book], value.chapter, value.verse)
+def _reference_key(value: VerseRef) -> tuple[int, int, int, str]:
+    return (*value.sort_key, value.subdivision or "")
 
 
 def _validate_reference(value: Reference) -> None:
@@ -184,19 +180,19 @@ def _compact_selection(value: Reference, anchor: VerseRef) -> str:
         return str(value)
 
     prefix = (
-        str(start.verse)
+        start.verse_label
         if start.chapter == anchor.chapter
-        else f"{start.chapter}:{start.verse}"
+        else f"{start.chapter}:{start.verse_label}"
     )
     if isinstance(value, VerseRef):
         return prefix
 
     end = value.end
     if end.book != start.book:
-        return f"{prefix}-{end.book.full_name} {end.chapter}:{end.verse}"
+        return f"{prefix}-{end.book.full_name} {end.chapter}:{end.verse_label}"
     if end.chapter == start.chapter:
-        return f"{prefix}-{end.verse}"
-    return f"{prefix}-{end.chapter}:{end.verse}"
+        return f"{prefix}-{end.verse_label}"
+    return f"{prefix}-{end.chapter}:{end.verse_label}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -484,6 +480,12 @@ class PassageParser:
             resolved_book.metadata.book_matches,
         )
 
+        if book in self.single_chapter_books and ":" not in body and "." not in body:
+            return Parsed(
+                VersePassage((self._parse_verse_selection(body, book, 1),)),
+                book_metadata,
+            )
+
         chapter_match = _CHAPTER_PATTERN.fullmatch(body)
         if chapter_match is not None:
             number = self._parse_number(
@@ -500,7 +502,9 @@ class PassageParser:
         chapter_range_match = _CHAPTER_RANGE_PATTERN.fullmatch(body)
         if chapter_range_match is not None:
             component = "verse" if book in self.single_chapter_books else "chapter"
-            start = self._parse_number(chapter_range_match.group(1), f"start {component}")
+            start = self._parse_number(
+                chapter_range_match.group(1), f"start {component}"
+            )
             end = self._parse_number(chapter_range_match.group(2), f"end {component}")
             if end <= start:
                 raise ParseVerseRefError(
@@ -575,10 +579,16 @@ class PassageParser:
             if match.group(1) is None
             else self._parse_number(match.group(1), "start chapter")
         )
+        from .parser import _parse_verse_token
+
+        start_verse, start_subdivision = _parse_verse_token(
+            match.group(2), "start verse"
+        )
         start = VerseRef(
             book,
             start_chapter,
-            self._parse_number(match.group(2), "start verse"),
+            start_verse,
+            start_subdivision,
         )
         if match.group(4) is None:
             return start
@@ -588,10 +598,12 @@ class PassageParser:
             if match.group(3) is None
             else self._parse_number(match.group(3), "end chapter")
         )
+        end_verse, end_subdivision = _parse_verse_token(match.group(4), "end verse")
         end = VerseRef(
             book,
             end_chapter,
-            self._parse_number(match.group(4), "end verse"),
+            end_verse,
+            end_subdivision,
         )
         if _reference_key(start) >= _reference_key(end):
             raise ParseVerseRefError(
@@ -617,7 +629,9 @@ class PassageParser:
         language: BibleLanguageEnum | str | None,
     ) -> tuple[str, str, Parsed[BibleBookEnum]]:
         last_error: ParseVerseRefError | None = None
-        positions = [match.start() for match in re.finditer(r"\d", value) if match.start()]
+        positions = [
+            match.start() for match in re.finditer(r"\d", value) if match.start()
+        ]
         for position in reversed(positions):
             book_token = value[:position].strip()
             body = value[position:].strip()
@@ -728,7 +742,9 @@ class PassageParser:
                 language=language,
             )
             if not isinstance(result, ParseResult):
-                raise TypeError("reference_parser.parse_result() must return ParseResult")
+                raise TypeError(
+                    "reference_parser.parse_result() must return ParseResult"
+                )
             error = result.error_or_none
             if error is not None:
                 raise error
@@ -849,7 +865,9 @@ def format_passage(
         return formatter.format_book_name(book)
 
     def format_verse(reference: VerseRef) -> str:
-        return f"{book_name(reference.book)} {reference.chapter}:{reference.verse}"
+        return (
+            f"{book_name(reference.book)} {reference.chapter}:{reference.verse_label}"
+        )
 
     def format_reference(reference: Reference) -> str:
         if isinstance(reference, VerseRef):
@@ -859,17 +877,17 @@ def format_passage(
             return f"{format_verse(start)}-{format_verse(end)}"
         start_text = format_verse(start)
         if start.chapter == end.chapter:
-            return f"{start_text}-{end.verse}"
-        return f"{start_text}-{end.chapter}:{end.verse}"
+            return f"{start_text}-{end.verse_label}"
+        return f"{start_text}-{end.chapter}:{end.verse_label}"
 
     def format_relative(reference: Reference, anchor: VerseRef) -> str:
         start = _reference_start(reference)
         if start.book != anchor.book:
             return format_reference(reference)
         prefix = (
-            str(start.verse)
+            start.verse_label
             if start.chapter == anchor.chapter
-            else f"{start.chapter}:{start.verse}"
+            else f"{start.chapter}:{start.verse_label}"
         )
         if isinstance(reference, VerseRef):
             return prefix
@@ -879,7 +897,7 @@ def format_passage(
         suffix = (
             str(end.verse)
             if end.chapter == start.chapter
-            else f"{end.chapter}:{end.verse}"
+            else f"{end.chapter}:{end.verse_label}"
         )
         return f"{prefix}-{suffix}"
 
@@ -949,18 +967,7 @@ def _integer_from_wire(
 
 
 def _reference_to_dict(value: Reference) -> dict[str, object]:
-    if isinstance(value, VerseRef):
-        return {
-            "type": "verse",
-            "book": value.book.as_str(),
-            "chapter": value.chapter,
-            "verse": value.verse,
-        }
-    return {
-        "type": "range",
-        "start": _reference_to_dict(value.start),
-        "end": _reference_to_dict(value.end),
-    }
+    return value.to_dict()
 
 
 def _reference_from_dict(value: object) -> Reference:
@@ -968,10 +975,14 @@ def _reference_from_dict(value: object) -> Reference:
         raise TypeError("reference data must be a mapping")
     reference_type = value.get("type")
     if reference_type == "verse":
+        subdivision = value.get("subdivision")
+        if subdivision is not None and not isinstance(subdivision, str):
+            raise TypeError("subdivision must be a string")
         verse_reference = VerseRef(
             _book_from_wire(value.get("book")),
             _integer_from_wire(value, "chapter", "chapter"),
             _integer_from_wire(value, "verse", "verse"),
+            subdivision,
         )
         _validate_reference(verse_reference)
         return verse_reference

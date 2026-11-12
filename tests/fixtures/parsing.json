@@ -1,0 +1,2408 @@
+[
+  {
+    "id": "verse_gn",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Genesis 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "gn",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Genesis 1:1",
+      "osis": "Gen.1.1",
+      "usfm": "GEN 1:1"
+    }
+  },
+  {
+    "id": "verse_ex",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Exodus 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ex",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Exodus 1:1",
+      "osis": "Exod.1.1",
+      "usfm": "EXO 1:1"
+    }
+  },
+  {
+    "id": "verse_lv",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Leviticus 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "lv",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Leviticus 1:1",
+      "osis": "Lev.1.1",
+      "usfm": "LEV 1:1"
+    }
+  },
+  {
+    "id": "verse_nm",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Numbers 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "nm",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Numbers 1:1",
+      "osis": "Num.1.1",
+      "usfm": "NUM 1:1"
+    }
+  },
+  {
+    "id": "verse_dt",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Deuteronomy 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "dt",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Deuteronomy 1:1",
+      "osis": "Deut.1.1",
+      "usfm": "DEU 1:1"
+    }
+  },
+  {
+    "id": "verse_js",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Joshua 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "js",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Joshua 1:1",
+      "osis": "Josh.1.1",
+      "usfm": "JOS 1:1"
+    }
+  },
+  {
+    "id": "verse_jud",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Judges 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jud",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Judges 1:1",
+      "osis": "Judg.1.1",
+      "usfm": "JDG 1:1"
+    }
+  },
+  {
+    "id": "verse_rt",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Ruth 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "rt",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Ruth 1:1",
+      "osis": "Ruth.1.1",
+      "usfm": "RUT 1:1"
+    }
+  },
+  {
+    "id": "verse_1sm",
+    "operation": "parse_reference",
+    "input": {
+      "text": "1 Samuel 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1sm",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "1 Samuel 1:1",
+      "osis": "1Sam.1.1",
+      "usfm": "1SA 1:1"
+    }
+  },
+  {
+    "id": "verse_2sm",
+    "operation": "parse_reference",
+    "input": {
+      "text": "2 Samuel 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2sm",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "2 Samuel 1:1",
+      "osis": "2Sam.1.1",
+      "usfm": "2SA 1:1"
+    }
+  },
+  {
+    "id": "verse_1kgs",
+    "operation": "parse_reference",
+    "input": {
+      "text": "1 Kings 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1kgs",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "1 Kings 1:1",
+      "osis": "1Kgs.1.1",
+      "usfm": "1KI 1:1"
+    }
+  },
+  {
+    "id": "verse_2kgs",
+    "operation": "parse_reference",
+    "input": {
+      "text": "2 Kings 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2kgs",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "2 Kings 1:1",
+      "osis": "2Kgs.1.1",
+      "usfm": "2KI 1:1"
+    }
+  },
+  {
+    "id": "verse_1ch",
+    "operation": "parse_reference",
+    "input": {
+      "text": "1 Chronicles 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1ch",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "1 Chronicles 1:1",
+      "osis": "1Chr.1.1",
+      "usfm": "1CH 1:1"
+    }
+  },
+  {
+    "id": "verse_2ch",
+    "operation": "parse_reference",
+    "input": {
+      "text": "2 Chronicles 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2ch",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "2 Chronicles 1:1",
+      "osis": "2Chr.1.1",
+      "usfm": "2CH 1:1"
+    }
+  },
+  {
+    "id": "verse_ezr",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Ezra 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ezr",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Ezra 1:1",
+      "osis": "Ezra.1.1",
+      "usfm": "EZR 1:1"
+    }
+  },
+  {
+    "id": "verse_ne",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Nehemiah 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ne",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Nehemiah 1:1",
+      "osis": "Neh.1.1",
+      "usfm": "NEH 1:1"
+    }
+  },
+  {
+    "id": "verse_et",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Esther 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "et",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Esther 1:1",
+      "osis": "Esth.1.1",
+      "usfm": "EST 1:1"
+    }
+  },
+  {
+    "id": "verse_job",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Job 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "job",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Job 1:1",
+      "osis": "Job.1.1",
+      "usfm": "JOB 1:1"
+    }
+  },
+  {
+    "id": "verse_ps",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Psalms 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ps",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Psalms 1:1",
+      "osis": "Ps.1.1",
+      "usfm": "PSA 1:1"
+    }
+  },
+  {
+    "id": "verse_prv",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Proverbs 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "prv",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Proverbs 1:1",
+      "osis": "Prov.1.1",
+      "usfm": "PRO 1:1"
+    }
+  },
+  {
+    "id": "verse_ec",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Ecclesiastes 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ec",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Ecclesiastes 1:1",
+      "osis": "Eccl.1.1",
+      "usfm": "ECC 1:1"
+    }
+  },
+  {
+    "id": "verse_so",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Song of Solomon 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "so",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Song of Solomon 1:1",
+      "osis": "Song.1.1",
+      "usfm": "SNG 1:1"
+    }
+  },
+  {
+    "id": "verse_is",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Isaiah 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "is",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Isaiah 1:1",
+      "osis": "Isa.1.1",
+      "usfm": "ISA 1:1"
+    }
+  },
+  {
+    "id": "verse_jr",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Jeremiah 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jr",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Jeremiah 1:1",
+      "osis": "Jer.1.1",
+      "usfm": "JER 1:1"
+    }
+  },
+  {
+    "id": "verse_lm",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Lamentations 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "lm",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Lamentations 1:1",
+      "osis": "Lam.1.1",
+      "usfm": "LAM 1:1"
+    }
+  },
+  {
+    "id": "verse_ez",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Ezekiel 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ez",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Ezekiel 1:1",
+      "osis": "Ezek.1.1",
+      "usfm": "EZK 1:1"
+    }
+  },
+  {
+    "id": "verse_dn",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Daniel 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "dn",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Daniel 1:1",
+      "osis": "Dan.1.1",
+      "usfm": "DAN 1:1"
+    }
+  },
+  {
+    "id": "verse_ho",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Hosea 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ho",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Hosea 1:1",
+      "osis": "Hos.1.1",
+      "usfm": "HOS 1:1"
+    }
+  },
+  {
+    "id": "verse_jl",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Joel 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jl",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Joel 1:1",
+      "osis": "Joel.1.1",
+      "usfm": "JOL 1:1"
+    }
+  },
+  {
+    "id": "verse_am",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Amos 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "am",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Amos 1:1",
+      "osis": "Amos.1.1",
+      "usfm": "AMO 1:1"
+    }
+  },
+  {
+    "id": "verse_ob",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Obadiah 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ob",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Obadiah 1:1",
+      "osis": "Obad.1.1",
+      "usfm": "OBA 1:1"
+    }
+  },
+  {
+    "id": "verse_jn",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Jonah 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jn",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Jonah 1:1",
+      "osis": "Jonah.1.1",
+      "usfm": "JON 1:1"
+    }
+  },
+  {
+    "id": "verse_mi",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Micah 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "mi",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Micah 1:1",
+      "osis": "Mic.1.1",
+      "usfm": "MIC 1:1"
+    }
+  },
+  {
+    "id": "verse_na",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Nahum 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "na",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Nahum 1:1",
+      "osis": "Nah.1.1",
+      "usfm": "NAM 1:1"
+    }
+  },
+  {
+    "id": "verse_hk",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Habakkuk 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "hk",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Habakkuk 1:1",
+      "osis": "Hab.1.1",
+      "usfm": "HAB 1:1"
+    }
+  },
+  {
+    "id": "verse_zp",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Zephaniah 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "zp",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Zephaniah 1:1",
+      "osis": "Zeph.1.1",
+      "usfm": "ZEP 1:1"
+    }
+  },
+  {
+    "id": "verse_hg",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Haggai 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "hg",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Haggai 1:1",
+      "osis": "Hag.1.1",
+      "usfm": "HAG 1:1"
+    }
+  },
+  {
+    "id": "verse_zc",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Zechariah 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "zc",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Zechariah 1:1",
+      "osis": "Zech.1.1",
+      "usfm": "ZEC 1:1"
+    }
+  },
+  {
+    "id": "verse_ml",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Malachi 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ml",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Malachi 1:1",
+      "osis": "Mal.1.1",
+      "usfm": "MAL 1:1"
+    }
+  },
+  {
+    "id": "verse_mt",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Matthew 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "mt",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Matthew 1:1",
+      "osis": "Matt.1.1",
+      "usfm": "MAT 1:1"
+    }
+  },
+  {
+    "id": "verse_mk",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Mark 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "mk",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Mark 1:1",
+      "osis": "Mark.1.1",
+      "usfm": "MRK 1:1"
+    }
+  },
+  {
+    "id": "verse_lk",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Luke 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "lk",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Luke 1:1",
+      "osis": "Luke.1.1",
+      "usfm": "LUK 1:1"
+    }
+  },
+  {
+    "id": "verse_jo",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "John 1:1",
+      "osis": "John.1.1",
+      "usfm": "JHN 1:1"
+    }
+  },
+  {
+    "id": "verse_act",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Acts 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "act",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Acts 1:1",
+      "osis": "Acts.1.1",
+      "usfm": "ACT 1:1"
+    }
+  },
+  {
+    "id": "verse_rm",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Romans 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "rm",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Romans 1:1",
+      "osis": "Rom.1.1",
+      "usfm": "ROM 1:1"
+    }
+  },
+  {
+    "id": "verse_1co",
+    "operation": "parse_reference",
+    "input": {
+      "text": "1 Corinthians 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1co",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "1 Corinthians 1:1",
+      "osis": "1Cor.1.1",
+      "usfm": "1CO 1:1"
+    }
+  },
+  {
+    "id": "verse_2co",
+    "operation": "parse_reference",
+    "input": {
+      "text": "2 Corinthians 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2co",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "2 Corinthians 1:1",
+      "osis": "2Cor.1.1",
+      "usfm": "2CO 1:1"
+    }
+  },
+  {
+    "id": "verse_gl",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Galatians 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "gl",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Galatians 1:1",
+      "osis": "Gal.1.1",
+      "usfm": "GAL 1:1"
+    }
+  },
+  {
+    "id": "verse_eph",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Ephesians 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "eph",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Ephesians 1:1",
+      "osis": "Eph.1.1",
+      "usfm": "EPH 1:1"
+    }
+  },
+  {
+    "id": "verse_ph",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Philippians 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ph",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Philippians 1:1",
+      "osis": "Phil.1.1",
+      "usfm": "PHP 1:1"
+    }
+  },
+  {
+    "id": "verse_cl",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Colossians 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "cl",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Colossians 1:1",
+      "osis": "Col.1.1",
+      "usfm": "COL 1:1"
+    }
+  },
+  {
+    "id": "verse_1ts",
+    "operation": "parse_reference",
+    "input": {
+      "text": "1 Thessalonians 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1ts",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "1 Thessalonians 1:1",
+      "osis": "1Thess.1.1",
+      "usfm": "1TH 1:1"
+    }
+  },
+  {
+    "id": "verse_2ts",
+    "operation": "parse_reference",
+    "input": {
+      "text": "2 Thessalonians 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2ts",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "2 Thessalonians 1:1",
+      "osis": "2Thess.1.1",
+      "usfm": "2TH 1:1"
+    }
+  },
+  {
+    "id": "verse_1tm",
+    "operation": "parse_reference",
+    "input": {
+      "text": "1 Timothy 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1tm",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "1 Timothy 1:1",
+      "osis": "1Tim.1.1",
+      "usfm": "1TI 1:1"
+    }
+  },
+  {
+    "id": "verse_2tm",
+    "operation": "parse_reference",
+    "input": {
+      "text": "2 Timothy 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2tm",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "2 Timothy 1:1",
+      "osis": "2Tim.1.1",
+      "usfm": "2TI 1:1"
+    }
+  },
+  {
+    "id": "verse_tt",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Titus 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "tt",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Titus 1:1",
+      "osis": "Titus.1.1",
+      "usfm": "TIT 1:1"
+    }
+  },
+  {
+    "id": "verse_phm",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Philemon 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "phm",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Philemon 1:1",
+      "osis": "Phlm.1.1",
+      "usfm": "PHM 1:1"
+    }
+  },
+  {
+    "id": "verse_hb",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Hebrews 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "hb",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Hebrews 1:1",
+      "osis": "Heb.1.1",
+      "usfm": "HEB 1:1"
+    }
+  },
+  {
+    "id": "verse_jm",
+    "operation": "parse_reference",
+    "input": {
+      "text": "James 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jm",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "James 1:1",
+      "osis": "Jas.1.1",
+      "usfm": "JAS 1:1"
+    }
+  },
+  {
+    "id": "verse_1pe",
+    "operation": "parse_reference",
+    "input": {
+      "text": "1 Peter 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1pe",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "1 Peter 1:1",
+      "osis": "1Pet.1.1",
+      "usfm": "1PE 1:1"
+    }
+  },
+  {
+    "id": "verse_2pe",
+    "operation": "parse_reference",
+    "input": {
+      "text": "2 Peter 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2pe",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "2 Peter 1:1",
+      "osis": "2Pet.1.1",
+      "usfm": "2PE 1:1"
+    }
+  },
+  {
+    "id": "verse_1jo",
+    "operation": "parse_reference",
+    "input": {
+      "text": "1 John 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1jo",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "1 John 1:1",
+      "osis": "1John.1.1",
+      "usfm": "1JN 1:1"
+    }
+  },
+  {
+    "id": "verse_2jo",
+    "operation": "parse_reference",
+    "input": {
+      "text": "2 John 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2jo",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "2 John 1:1",
+      "osis": "2John.1.1",
+      "usfm": "2JN 1:1"
+    }
+  },
+  {
+    "id": "verse_3jo",
+    "operation": "parse_reference",
+    "input": {
+      "text": "3 John 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "3jo",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "3 John 1:1",
+      "osis": "3John.1.1",
+      "usfm": "3JN 1:1"
+    }
+  },
+  {
+    "id": "verse_jd",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Jude 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jd",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Jude 1:1",
+      "osis": "Jude.1.1",
+      "usfm": "JUD 1:1"
+    }
+  },
+  {
+    "id": "verse_re",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Revelation 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "re",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Revelation 1:1",
+      "osis": "Rev.1.1",
+      "usfm": "REV 1:1"
+    }
+  },
+  {
+    "id": "verse_tb",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Tobit 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "tb",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Tobit 1:1",
+      "osis": "Tob.1.1",
+      "usfm": "TOB 1:1"
+    }
+  },
+  {
+    "id": "verse_jdt",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Judith 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jdt",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Judith 1:1",
+      "osis": "Jdt.1.1",
+      "usfm": "JDT 1:1"
+    }
+  },
+  {
+    "id": "verse_ws",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Wisdom 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ws",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Wisdom 1:1",
+      "osis": "Wis.1.1",
+      "usfm": "WIS 1:1"
+    }
+  },
+  {
+    "id": "verse_sir",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Sirach 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "sir",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Sirach 1:1",
+      "osis": "Sir.1.1",
+      "usfm": "SIR 1:1"
+    }
+  },
+  {
+    "id": "verse_bar",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Baruch 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "bar",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Baruch 1:1",
+      "osis": "Bar.1.1",
+      "usfm": "BAR 1:1"
+    }
+  },
+  {
+    "id": "verse_1mc",
+    "operation": "parse_reference",
+    "input": {
+      "text": "1 Maccabees 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1mc",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "1 Maccabees 1:1",
+      "osis": "1Macc.1.1",
+      "usfm": "1MA 1:1"
+    }
+  },
+  {
+    "id": "verse_2mc",
+    "operation": "parse_reference",
+    "input": {
+      "text": "2 Maccabees 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2mc",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "2 Maccabees 1:1",
+      "osis": "2Macc.1.1",
+      "usfm": "2MA 1:1"
+    }
+  },
+  {
+    "id": "verse_etg",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Esther (Greek) 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "etg",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Esther (Greek) 1:1",
+      "osis": "AddEsth.1.1",
+      "usfm": "ADE 1:1"
+    }
+  },
+  {
+    "id": "verse_dn3",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Daniel (Song of Three) 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "dn3",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Daniel (Song of Three) 1:1",
+      "osis": "PrAzar.1.1",
+      "usfm": "S3Y 1:1"
+    }
+  },
+  {
+    "id": "verse_dns",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Daniel (Susanna) 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "dns",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Daniel (Susanna) 1:1",
+      "osis": "Sus.1.1",
+      "usfm": "SUS 1:1"
+    }
+  },
+  {
+    "id": "verse_dnb",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Daniel (Bel and the Dragon) 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "dnb",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Daniel (Bel and the Dragon) 1:1",
+      "osis": "Bel.1.1",
+      "usfm": "BEL 1:1"
+    }
+  },
+  {
+    "id": "verse_1es",
+    "operation": "parse_reference",
+    "input": {
+      "text": "1 Esdras 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1es",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "1 Esdras 1:1",
+      "osis": "1Esd.1.1",
+      "usfm": "1ES 1:1"
+    }
+  },
+  {
+    "id": "verse_2es",
+    "operation": "parse_reference",
+    "input": {
+      "text": "2 Esdras 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2es",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "2 Esdras 1:1",
+      "osis": "2Esd.1.1",
+      "usfm": "2ES 1:1"
+    }
+  },
+  {
+    "id": "verse_pmn",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Prayer of Manasseh 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "pmn",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Prayer of Manasseh 1:1",
+      "osis": "PrMan.1.1",
+      "usfm": "MAN 1:1"
+    }
+  },
+  {
+    "id": "verse_ps151",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Psalm 151 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ps151",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Psalm 151 1:1",
+      "osis": "AddPs.1.1",
+      "usfm": "PS2 1:1"
+    }
+  },
+  {
+    "id": "verse_3mc",
+    "operation": "parse_reference",
+    "input": {
+      "text": "3 Maccabees 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "3mc",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "3 Maccabees 1:1",
+      "osis": "3Macc.1.1",
+      "usfm": "3MA 1:1"
+    }
+  },
+  {
+    "id": "verse_4mc",
+    "operation": "parse_reference",
+    "input": {
+      "text": "4 Maccabees 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "4mc",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "4 Maccabees 1:1",
+      "osis": "4Macc.1.1",
+      "usfm": "4MA 1:1"
+    }
+  },
+  {
+    "id": "localized_ar",
+    "operation": "parse_reference",
+    "input": {
+      "text": "يوحنا 3:16A",
+      "language": "ar"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_zh",
+    "operation": "parse_reference",
+    "input": {
+      "text": "约翰福音 3:16A",
+      "language": "zh"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_he",
+    "operation": "parse_reference",
+    "input": {
+      "text": "יוחנן 3:16A",
+      "language": "he"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_hi",
+    "operation": "parse_reference",
+    "input": {
+      "text": "यूहन्ना 3:16A",
+      "language": "hi"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_id",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Yohanes 3:16A",
+      "language": "id"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_ko",
+    "operation": "parse_reference",
+    "input": {
+      "text": "요한복음 3:16A",
+      "language": "ko"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_tl",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Juan 3:16A",
+      "language": "tl"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_es",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Juan 3:16A",
+      "language": "es"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_fr",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Jean 3:16A",
+      "language": "fr"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_de",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Johannes 3:16A",
+      "language": "de"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_ru",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Иоанна 3:16A",
+      "language": "ru"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "localized_pt",
+    "operation": "parse_reference",
+    "input": {
+      "text": "João 3:16A",
+      "language": "pt"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "subdivision_a",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999A"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "a"
+      },
+      "display": "John 1:999a",
+      "osis": "John.1.999!a",
+      "usfm": "JHN 1:999a"
+    }
+  },
+  {
+    "id": "subdivision_b",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999B"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "b"
+      },
+      "display": "John 1:999b",
+      "osis": "John.1.999!b",
+      "usfm": "JHN 1:999b"
+    }
+  },
+  {
+    "id": "subdivision_c",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999C"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "c"
+      },
+      "display": "John 1:999c",
+      "osis": "John.1.999!c",
+      "usfm": "JHN 1:999c"
+    }
+  },
+  {
+    "id": "subdivision_d",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999D"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "d"
+      },
+      "display": "John 1:999d",
+      "osis": "John.1.999!d",
+      "usfm": "JHN 1:999d"
+    }
+  },
+  {
+    "id": "subdivision_e",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999E"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "e"
+      },
+      "display": "John 1:999e",
+      "osis": "John.1.999!e",
+      "usfm": "JHN 1:999e"
+    }
+  },
+  {
+    "id": "subdivision_f",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999F"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "f"
+      },
+      "display": "John 1:999f",
+      "osis": "John.1.999!f",
+      "usfm": "JHN 1:999f"
+    }
+  },
+  {
+    "id": "subdivision_g",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999G"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "g"
+      },
+      "display": "John 1:999g",
+      "osis": "John.1.999!g",
+      "usfm": "JHN 1:999g"
+    }
+  },
+  {
+    "id": "subdivision_h",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999H"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "h"
+      },
+      "display": "John 1:999h",
+      "osis": "John.1.999!h",
+      "usfm": "JHN 1:999h"
+    }
+  },
+  {
+    "id": "subdivision_i",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999I"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "i"
+      },
+      "display": "John 1:999i",
+      "osis": "John.1.999!i",
+      "usfm": "JHN 1:999i"
+    }
+  },
+  {
+    "id": "subdivision_j",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999J"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "j"
+      },
+      "display": "John 1:999j",
+      "osis": "John.1.999!j",
+      "usfm": "JHN 1:999j"
+    }
+  },
+  {
+    "id": "subdivision_k",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999K"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "k"
+      },
+      "display": "John 1:999k",
+      "osis": "John.1.999!k",
+      "usfm": "JHN 1:999k"
+    }
+  },
+  {
+    "id": "subdivision_l",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999L"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "l"
+      },
+      "display": "John 1:999l",
+      "osis": "John.1.999!l",
+      "usfm": "JHN 1:999l"
+    }
+  },
+  {
+    "id": "subdivision_m",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999M"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "m"
+      },
+      "display": "John 1:999m",
+      "osis": "John.1.999!m",
+      "usfm": "JHN 1:999m"
+    }
+  },
+  {
+    "id": "subdivision_n",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999N"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "n"
+      },
+      "display": "John 1:999n",
+      "osis": "John.1.999!n",
+      "usfm": "JHN 1:999n"
+    }
+  },
+  {
+    "id": "subdivision_o",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999O"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "o"
+      },
+      "display": "John 1:999o",
+      "osis": "John.1.999!o",
+      "usfm": "JHN 1:999o"
+    }
+  },
+  {
+    "id": "subdivision_p",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999P"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "p"
+      },
+      "display": "John 1:999p",
+      "osis": "John.1.999!p",
+      "usfm": "JHN 1:999p"
+    }
+  },
+  {
+    "id": "subdivision_q",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999Q"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "q"
+      },
+      "display": "John 1:999q",
+      "osis": "John.1.999!q",
+      "usfm": "JHN 1:999q"
+    }
+  },
+  {
+    "id": "subdivision_r",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999R"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "r"
+      },
+      "display": "John 1:999r",
+      "osis": "John.1.999!r",
+      "usfm": "JHN 1:999r"
+    }
+  },
+  {
+    "id": "subdivision_s",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999S"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "s"
+      },
+      "display": "John 1:999s",
+      "osis": "John.1.999!s",
+      "usfm": "JHN 1:999s"
+    }
+  },
+  {
+    "id": "subdivision_t",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999T"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "t"
+      },
+      "display": "John 1:999t",
+      "osis": "John.1.999!t",
+      "usfm": "JHN 1:999t"
+    }
+  },
+  {
+    "id": "subdivision_u",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999U"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "u"
+      },
+      "display": "John 1:999u",
+      "osis": "John.1.999!u",
+      "usfm": "JHN 1:999u"
+    }
+  },
+  {
+    "id": "subdivision_v",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999V"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "v"
+      },
+      "display": "John 1:999v",
+      "osis": "John.1.999!v",
+      "usfm": "JHN 1:999v"
+    }
+  },
+  {
+    "id": "subdivision_w",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999W"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "w"
+      },
+      "display": "John 1:999w",
+      "osis": "John.1.999!w",
+      "usfm": "JHN 1:999w"
+    }
+  },
+  {
+    "id": "subdivision_x",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999X"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "x"
+      },
+      "display": "John 1:999x",
+      "osis": "John.1.999!x",
+      "usfm": "JHN 1:999x"
+    }
+  },
+  {
+    "id": "subdivision_y",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999Y"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "y"
+      },
+      "display": "John 1:999y",
+      "osis": "John.1.999!y",
+      "usfm": "JHN 1:999y"
+    }
+  },
+  {
+    "id": "subdivision_z",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:999Z"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 999,
+        "subdivision": "z"
+      },
+      "display": "John 1:999z",
+      "osis": "John.1.999!z",
+      "usfm": "JHN 1:999z"
+    }
+  },
+  {
+    "id": "syntax_0",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Genesis1.1"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "gn",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Genesis 1:1",
+      "osis": "Gen.1.1",
+      "usfm": "GEN 1:1"
+    }
+  },
+  {
+    "id": "syntax_1",
+    "operation": "parse_reference",
+    "input": {
+      "text": "‏John１：١٦Ａ"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 1:16a",
+      "osis": "John.1.16!a",
+      "usfm": "JHN 1:16a"
+    }
+  },
+  {
+    "id": "syntax_2",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 999:999"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 999,
+        "verse": 999
+      },
+      "display": "John 999:999",
+      "osis": "John.999.999",
+      "usfm": "JHN 999:999"
+    }
+  },
+  {
+    "id": "syntax_3",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Ps 151:1"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ps",
+        "chapter": 151,
+        "verse": 1
+      },
+      "display": "Psalms 151:1",
+      "osis": "Ps.151.1",
+      "usfm": "PSA 151:1"
+    }
+  },
+  {
+    "id": "custom_alias",
+    "operation": "parse_reference",
+    "input": {
+      "text": "favorite 3:16A",
+      "aliases": {
+        "favorite": "jo"
+      }
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16,
+        "subdivision": "a"
+      },
+      "display": "John 3:16a",
+      "osis": "John.3.16!a",
+      "usfm": "JHN 3:16a"
+    }
+  }
+]

@@ -121,24 +121,39 @@ class VerseRef:
     book: BibleBookEnum
     chapter: int
     verse: int
+    subdivision: str | None = None
 
     def __post_init__(self) -> None:
         _require_book(self.book)
         _require_coordinate(self.chapter, "chapter", MAX_CHAPTER_NUMBER)
         _require_coordinate(self.verse, "verse", MAX_VERSE_NUMBER)
+        if self.subdivision is not None and (
+            not isinstance(self.subdivision, str)
+            or len(self.subdivision) != 1
+            or not "a" <= self.subdivision <= "z"
+        ):
+            raise ValueError("subdivision must be one lowercase ASCII letter")
 
     @property
     def sort_key(self) -> tuple[int, int, int]:
-        """Return the canonical comparison key."""
+        """Return the historical numeric key; compare values to include subdivisions."""
         return (_BOOK_ORDER[self.book], self.chapter, self.verse)
 
     def __lt__(self, other: object) -> bool:
         if not isinstance(other, VerseRef):
             return NotImplemented
-        return self.sort_key < other.sort_key
+        return (*self.sort_key, self.subdivision or "") < (
+            *other.sort_key,
+            other.subdivision or "",
+        )
+
+    @property
+    def verse_label(self) -> str:
+        """The numeric verse plus its optional subdivision."""
+        return f"{self.verse}{self.subdivision or ''}"
 
     def __str__(self) -> str:
-        return f"{self.book.full_name} {self.chapter}:{self.verse}"
+        return f"{self.book.full_name} {self.chapter}:{self.verse_label}"
 
     @property
     def display_string(self) -> str:
@@ -186,6 +201,8 @@ class VerseRef:
         book: BibleBookEnum | None = None,
         chapter: int | None = None,
         verse: int | None = None,
+        subdivision: str | None = None,
+        clear_subdivision: bool = False,
     ) -> "VerseRef":
         """Return a validated copy with selected fields replaced."""
         return replace(
@@ -193,6 +210,13 @@ class VerseRef:
             book=self.book if book is None else book,
             chapter=self.chapter if chapter is None else chapter,
             verse=self.verse if verse is None else verse,
+            subdivision=(
+                None
+                if clear_subdivision
+                else self.subdivision
+                if subdivision is None
+                else subdivision
+            ),
         )
 
     def to_dict(self) -> dict[str, object]:
@@ -202,6 +226,11 @@ class VerseRef:
             "book": self.book.as_str(),
             "chapter": self.chapter,
             "verse": self.verse,
+            **(
+                {"subdivision": self.subdivision}
+                if self.subdivision is not None
+                else {}
+            ),
         }
 
     @classmethod
@@ -218,7 +247,11 @@ class VerseRef:
             raise TypeError("chapter must be an integer")
         if not isinstance(verse, int) or isinstance(verse, bool):
             raise TypeError("verse must be an integer")
+        subdivision = value.get("subdivision")
+        if subdivision is not None and not isinstance(subdivision, str):
+            raise TypeError("subdivision must be a string")
         return cls(
+            subdivision=subdivision,
             book=BibleBookEnum.parse(book_value),
             chapter=chapter,
             verse=verse,
@@ -270,8 +303,8 @@ class VerseRangeRef:
     def __str__(self) -> str:
         if self.start.book == self.end.book:
             if self.start.chapter == self.end.chapter:
-                return f"{self.start}-{self.end.verse}"
-            return f"{self.start}-{self.end.chapter}:{self.end.verse}"
+                return f"{self.start}-{self.end.verse_label}"
+            return f"{self.start}-{self.end.chapter}:{self.end.verse_label}"
         return f"{self.start}-{self.end}"
 
     @property

@@ -103,11 +103,15 @@ impl Serialize for VerseRef {
     where
         S: Serializer,
     {
-        let mut state = serializer.serialize_struct("VerseRef", 4)?;
+        let mut state = serializer
+            .serialize_struct("VerseRef", if self.subdivision().is_some() { 5 } else { 4 })?;
         state.serialize_field("type", "verse")?;
         state.serialize_field("book", &self.book())?;
         state.serialize_field("chapter", &self.chapter())?;
         state.serialize_field("verse", &self.verse())?;
+        if let Some(letter) = self.subdivision() {
+            state.serialize_field("subdivision", &letter)?;
+        }
         state.end()
     }
 }
@@ -122,7 +126,11 @@ impl<'de> Deserialize<'de> for VerseRef {
                 book,
                 chapter,
                 verse,
-            } => VerseRef::new(book, chapter, verse).map_err(D::Error::custom),
+                subdivision,
+            } => VerseRef::new(book, chapter, verse)
+                .map_err(D::Error::custom)?
+                .with_subdivision(subdivision)
+                .map_err(D::Error::custom),
             ReferenceWire::Range { .. } => {
                 Err(D::Error::custom("expected a verse object, found a range"))
             }
@@ -192,6 +200,8 @@ enum ReferenceWire {
         book: Book,
         chapter: u16,
         verse: u16,
+        #[serde(default)]
+        subdivision: Option<char>,
     },
     #[serde(rename = "range")]
     Range {
@@ -207,7 +217,11 @@ impl ReferenceWire {
                 book,
                 chapter,
                 verse,
-            } => VerseRef::new(book, chapter, verse).map_err(|error| error.to_string()),
+                subdivision,
+            } => VerseRef::new(book, chapter, verse)
+                .map_err(|error| error.to_string())?
+                .with_subdivision(subdivision)
+                .map_err(|error| error.to_string()),
             Self::Range { .. } => Err("range endpoints must be verse objects".to_owned()),
         }
     }

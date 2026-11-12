@@ -1,0 +1,1164 @@
+[
+  {
+    "id": "book_gn",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Genesis",
+      "language": "en"
+    },
+    "expected": {
+      "code": "gn",
+      "name": "Genesis",
+      "osis": "Gen",
+      "usfm": "GEN"
+    }
+  },
+  {
+    "id": "book_ex",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Exodus",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ex",
+      "name": "Exodus",
+      "osis": "Exod",
+      "usfm": "EXO"
+    }
+  },
+  {
+    "id": "book_lv",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Leviticus",
+      "language": "en"
+    },
+    "expected": {
+      "code": "lv",
+      "name": "Leviticus",
+      "osis": "Lev",
+      "usfm": "LEV"
+    }
+  },
+  {
+    "id": "book_nm",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Numbers",
+      "language": "en"
+    },
+    "expected": {
+      "code": "nm",
+      "name": "Numbers",
+      "osis": "Num",
+      "usfm": "NUM"
+    }
+  },
+  {
+    "id": "book_dt",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Deuteronomy",
+      "language": "en"
+    },
+    "expected": {
+      "code": "dt",
+      "name": "Deuteronomy",
+      "osis": "Deut",
+      "usfm": "DEU"
+    }
+  },
+  {
+    "id": "book_js",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Joshua",
+      "language": "en"
+    },
+    "expected": {
+      "code": "js",
+      "name": "Joshua",
+      "osis": "Josh",
+      "usfm": "JOS"
+    }
+  },
+  {
+    "id": "book_jud",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Judges",
+      "language": "en"
+    },
+    "expected": {
+      "code": "jud",
+      "name": "Judges",
+      "osis": "Judg",
+      "usfm": "JDG"
+    }
+  },
+  {
+    "id": "book_rt",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Ruth",
+      "language": "en"
+    },
+    "expected": {
+      "code": "rt",
+      "name": "Ruth",
+      "osis": "Ruth",
+      "usfm": "RUT"
+    }
+  },
+  {
+    "id": "book_1sm",
+    "operation": "book_lookup",
+    "input": {
+      "text": "1 Samuel",
+      "language": "en"
+    },
+    "expected": {
+      "code": "1sm",
+      "name": "1 Samuel",
+      "osis": "1Sam",
+      "usfm": "1SA"
+    }
+  },
+  {
+    "id": "book_2sm",
+    "operation": "book_lookup",
+    "input": {
+      "text": "2 Samuel",
+      "language": "en"
+    },
+    "expected": {
+      "code": "2sm",
+      "name": "2 Samuel",
+      "osis": "2Sam",
+      "usfm": "2SA"
+    }
+  },
+  {
+    "id": "book_1kgs",
+    "operation": "book_lookup",
+    "input": {
+      "text": "1 Kings",
+      "language": "en"
+    },
+    "expected": {
+      "code": "1kgs",
+      "name": "1 Kings",
+      "osis": "1Kgs",
+      "usfm": "1KI"
+    }
+  },
+  {
+    "id": "book_2kgs",
+    "operation": "book_lookup",
+    "input": {
+      "text": "2 Kings",
+      "language": "en"
+    },
+    "expected": {
+      "code": "2kgs",
+      "name": "2 Kings",
+      "osis": "2Kgs",
+      "usfm": "2KI"
+    }
+  },
+  {
+    "id": "book_1ch",
+    "operation": "book_lookup",
+    "input": {
+      "text": "1 Chronicles",
+      "language": "en"
+    },
+    "expected": {
+      "code": "1ch",
+      "name": "1 Chronicles",
+      "osis": "1Chr",
+      "usfm": "1CH"
+    }
+  },
+  {
+    "id": "book_2ch",
+    "operation": "book_lookup",
+    "input": {
+      "text": "2 Chronicles",
+      "language": "en"
+    },
+    "expected": {
+      "code": "2ch",
+      "name": "2 Chronicles",
+      "osis": "2Chr",
+      "usfm": "2CH"
+    }
+  },
+  {
+    "id": "book_ezr",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Ezra",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ezr",
+      "name": "Ezra",
+      "osis": "Ezra",
+      "usfm": "EZR"
+    }
+  },
+  {
+    "id": "book_ne",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Nehemiah",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ne",
+      "name": "Nehemiah",
+      "osis": "Neh",
+      "usfm": "NEH"
+    }
+  },
+  {
+    "id": "book_et",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Esther",
+      "language": "en"
+    },
+    "expected": {
+      "code": "et",
+      "name": "Esther",
+      "osis": "Esth",
+      "usfm": "EST"
+    }
+  },
+  {
+    "id": "book_job",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Job",
+      "language": "en"
+    },
+    "expected": {
+      "code": "job",
+      "name": "Job",
+      "osis": "Job",
+      "usfm": "JOB"
+    }
+  },
+  {
+    "id": "book_ps",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Psalms",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ps",
+      "name": "Psalms",
+      "osis": "Ps",
+      "usfm": "PSA"
+    }
+  },
+  {
+    "id": "book_prv",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Proverbs",
+      "language": "en"
+    },
+    "expected": {
+      "code": "prv",
+      "name": "Proverbs",
+      "osis": "Prov",
+      "usfm": "PRO"
+    }
+  },
+  {
+    "id": "book_ec",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Ecclesiastes",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ec",
+      "name": "Ecclesiastes",
+      "osis": "Eccl",
+      "usfm": "ECC"
+    }
+  },
+  {
+    "id": "book_so",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Song of Solomon",
+      "language": "en"
+    },
+    "expected": {
+      "code": "so",
+      "name": "Song of Solomon",
+      "osis": "Song",
+      "usfm": "SNG"
+    }
+  },
+  {
+    "id": "book_is",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Isaiah",
+      "language": "en"
+    },
+    "expected": {
+      "code": "is",
+      "name": "Isaiah",
+      "osis": "Isa",
+      "usfm": "ISA"
+    }
+  },
+  {
+    "id": "book_jr",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Jeremiah",
+      "language": "en"
+    },
+    "expected": {
+      "code": "jr",
+      "name": "Jeremiah",
+      "osis": "Jer",
+      "usfm": "JER"
+    }
+  },
+  {
+    "id": "book_lm",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Lamentations",
+      "language": "en"
+    },
+    "expected": {
+      "code": "lm",
+      "name": "Lamentations",
+      "osis": "Lam",
+      "usfm": "LAM"
+    }
+  },
+  {
+    "id": "book_ez",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Ezekiel",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ez",
+      "name": "Ezekiel",
+      "osis": "Ezek",
+      "usfm": "EZK"
+    }
+  },
+  {
+    "id": "book_dn",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Daniel",
+      "language": "en"
+    },
+    "expected": {
+      "code": "dn",
+      "name": "Daniel",
+      "osis": "Dan",
+      "usfm": "DAN"
+    }
+  },
+  {
+    "id": "book_ho",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Hosea",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ho",
+      "name": "Hosea",
+      "osis": "Hos",
+      "usfm": "HOS"
+    }
+  },
+  {
+    "id": "book_jl",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Joel",
+      "language": "en"
+    },
+    "expected": {
+      "code": "jl",
+      "name": "Joel",
+      "osis": "Joel",
+      "usfm": "JOL"
+    }
+  },
+  {
+    "id": "book_am",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Amos",
+      "language": "en"
+    },
+    "expected": {
+      "code": "am",
+      "name": "Amos",
+      "osis": "Amos",
+      "usfm": "AMO"
+    }
+  },
+  {
+    "id": "book_ob",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Obadiah",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ob",
+      "name": "Obadiah",
+      "osis": "Obad",
+      "usfm": "OBA"
+    }
+  },
+  {
+    "id": "book_jn",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Jonah",
+      "language": "en"
+    },
+    "expected": {
+      "code": "jn",
+      "name": "Jonah",
+      "osis": "Jonah",
+      "usfm": "JON"
+    }
+  },
+  {
+    "id": "book_mi",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Micah",
+      "language": "en"
+    },
+    "expected": {
+      "code": "mi",
+      "name": "Micah",
+      "osis": "Mic",
+      "usfm": "MIC"
+    }
+  },
+  {
+    "id": "book_na",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Nahum",
+      "language": "en"
+    },
+    "expected": {
+      "code": "na",
+      "name": "Nahum",
+      "osis": "Nah",
+      "usfm": "NAM"
+    }
+  },
+  {
+    "id": "book_hk",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Habakkuk",
+      "language": "en"
+    },
+    "expected": {
+      "code": "hk",
+      "name": "Habakkuk",
+      "osis": "Hab",
+      "usfm": "HAB"
+    }
+  },
+  {
+    "id": "book_zp",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Zephaniah",
+      "language": "en"
+    },
+    "expected": {
+      "code": "zp",
+      "name": "Zephaniah",
+      "osis": "Zeph",
+      "usfm": "ZEP"
+    }
+  },
+  {
+    "id": "book_hg",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Haggai",
+      "language": "en"
+    },
+    "expected": {
+      "code": "hg",
+      "name": "Haggai",
+      "osis": "Hag",
+      "usfm": "HAG"
+    }
+  },
+  {
+    "id": "book_zc",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Zechariah",
+      "language": "en"
+    },
+    "expected": {
+      "code": "zc",
+      "name": "Zechariah",
+      "osis": "Zech",
+      "usfm": "ZEC"
+    }
+  },
+  {
+    "id": "book_ml",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Malachi",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ml",
+      "name": "Malachi",
+      "osis": "Mal",
+      "usfm": "MAL"
+    }
+  },
+  {
+    "id": "book_mt",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Matthew",
+      "language": "en"
+    },
+    "expected": {
+      "code": "mt",
+      "name": "Matthew",
+      "osis": "Matt",
+      "usfm": "MAT"
+    }
+  },
+  {
+    "id": "book_mk",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Mark",
+      "language": "en"
+    },
+    "expected": {
+      "code": "mk",
+      "name": "Mark",
+      "osis": "Mark",
+      "usfm": "MRK"
+    }
+  },
+  {
+    "id": "book_lk",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Luke",
+      "language": "en"
+    },
+    "expected": {
+      "code": "lk",
+      "name": "Luke",
+      "osis": "Luke",
+      "usfm": "LUK"
+    }
+  },
+  {
+    "id": "book_jo",
+    "operation": "book_lookup",
+    "input": {
+      "text": "John",
+      "language": "en"
+    },
+    "expected": {
+      "code": "jo",
+      "name": "John",
+      "osis": "John",
+      "usfm": "JHN"
+    }
+  },
+  {
+    "id": "book_act",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Acts",
+      "language": "en"
+    },
+    "expected": {
+      "code": "act",
+      "name": "Acts",
+      "osis": "Acts",
+      "usfm": "ACT"
+    }
+  },
+  {
+    "id": "book_rm",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Romans",
+      "language": "en"
+    },
+    "expected": {
+      "code": "rm",
+      "name": "Romans",
+      "osis": "Rom",
+      "usfm": "ROM"
+    }
+  },
+  {
+    "id": "book_1co",
+    "operation": "book_lookup",
+    "input": {
+      "text": "1 Corinthians",
+      "language": "en"
+    },
+    "expected": {
+      "code": "1co",
+      "name": "1 Corinthians",
+      "osis": "1Cor",
+      "usfm": "1CO"
+    }
+  },
+  {
+    "id": "book_2co",
+    "operation": "book_lookup",
+    "input": {
+      "text": "2 Corinthians",
+      "language": "en"
+    },
+    "expected": {
+      "code": "2co",
+      "name": "2 Corinthians",
+      "osis": "2Cor",
+      "usfm": "2CO"
+    }
+  },
+  {
+    "id": "book_gl",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Galatians",
+      "language": "en"
+    },
+    "expected": {
+      "code": "gl",
+      "name": "Galatians",
+      "osis": "Gal",
+      "usfm": "GAL"
+    }
+  },
+  {
+    "id": "book_eph",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Ephesians",
+      "language": "en"
+    },
+    "expected": {
+      "code": "eph",
+      "name": "Ephesians",
+      "osis": "Eph",
+      "usfm": "EPH"
+    }
+  },
+  {
+    "id": "book_ph",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Philippians",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ph",
+      "name": "Philippians",
+      "osis": "Phil",
+      "usfm": "PHP"
+    }
+  },
+  {
+    "id": "book_cl",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Colossians",
+      "language": "en"
+    },
+    "expected": {
+      "code": "cl",
+      "name": "Colossians",
+      "osis": "Col",
+      "usfm": "COL"
+    }
+  },
+  {
+    "id": "book_1ts",
+    "operation": "book_lookup",
+    "input": {
+      "text": "1 Thessalonians",
+      "language": "en"
+    },
+    "expected": {
+      "code": "1ts",
+      "name": "1 Thessalonians",
+      "osis": "1Thess",
+      "usfm": "1TH"
+    }
+  },
+  {
+    "id": "book_2ts",
+    "operation": "book_lookup",
+    "input": {
+      "text": "2 Thessalonians",
+      "language": "en"
+    },
+    "expected": {
+      "code": "2ts",
+      "name": "2 Thessalonians",
+      "osis": "2Thess",
+      "usfm": "2TH"
+    }
+  },
+  {
+    "id": "book_1tm",
+    "operation": "book_lookup",
+    "input": {
+      "text": "1 Timothy",
+      "language": "en"
+    },
+    "expected": {
+      "code": "1tm",
+      "name": "1 Timothy",
+      "osis": "1Tim",
+      "usfm": "1TI"
+    }
+  },
+  {
+    "id": "book_2tm",
+    "operation": "book_lookup",
+    "input": {
+      "text": "2 Timothy",
+      "language": "en"
+    },
+    "expected": {
+      "code": "2tm",
+      "name": "2 Timothy",
+      "osis": "2Tim",
+      "usfm": "2TI"
+    }
+  },
+  {
+    "id": "book_tt",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Titus",
+      "language": "en"
+    },
+    "expected": {
+      "code": "tt",
+      "name": "Titus",
+      "osis": "Titus",
+      "usfm": "TIT"
+    }
+  },
+  {
+    "id": "book_phm",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Philemon",
+      "language": "en"
+    },
+    "expected": {
+      "code": "phm",
+      "name": "Philemon",
+      "osis": "Phlm",
+      "usfm": "PHM"
+    }
+  },
+  {
+    "id": "book_hb",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Hebrews",
+      "language": "en"
+    },
+    "expected": {
+      "code": "hb",
+      "name": "Hebrews",
+      "osis": "Heb",
+      "usfm": "HEB"
+    }
+  },
+  {
+    "id": "book_jm",
+    "operation": "book_lookup",
+    "input": {
+      "text": "James",
+      "language": "en"
+    },
+    "expected": {
+      "code": "jm",
+      "name": "James",
+      "osis": "Jas",
+      "usfm": "JAS"
+    }
+  },
+  {
+    "id": "book_1pe",
+    "operation": "book_lookup",
+    "input": {
+      "text": "1 Peter",
+      "language": "en"
+    },
+    "expected": {
+      "code": "1pe",
+      "name": "1 Peter",
+      "osis": "1Pet",
+      "usfm": "1PE"
+    }
+  },
+  {
+    "id": "book_2pe",
+    "operation": "book_lookup",
+    "input": {
+      "text": "2 Peter",
+      "language": "en"
+    },
+    "expected": {
+      "code": "2pe",
+      "name": "2 Peter",
+      "osis": "2Pet",
+      "usfm": "2PE"
+    }
+  },
+  {
+    "id": "book_1jo",
+    "operation": "book_lookup",
+    "input": {
+      "text": "1 John",
+      "language": "en"
+    },
+    "expected": {
+      "code": "1jo",
+      "name": "1 John",
+      "osis": "1John",
+      "usfm": "1JN"
+    }
+  },
+  {
+    "id": "book_2jo",
+    "operation": "book_lookup",
+    "input": {
+      "text": "2 John",
+      "language": "en"
+    },
+    "expected": {
+      "code": "2jo",
+      "name": "2 John",
+      "osis": "2John",
+      "usfm": "2JN"
+    }
+  },
+  {
+    "id": "book_3jo",
+    "operation": "book_lookup",
+    "input": {
+      "text": "3 John",
+      "language": "en"
+    },
+    "expected": {
+      "code": "3jo",
+      "name": "3 John",
+      "osis": "3John",
+      "usfm": "3JN"
+    }
+  },
+  {
+    "id": "book_jd",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Jude",
+      "language": "en"
+    },
+    "expected": {
+      "code": "jd",
+      "name": "Jude",
+      "osis": "Jude",
+      "usfm": "JUD"
+    }
+  },
+  {
+    "id": "book_re",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Revelation",
+      "language": "en"
+    },
+    "expected": {
+      "code": "re",
+      "name": "Revelation",
+      "osis": "Rev",
+      "usfm": "REV"
+    }
+  },
+  {
+    "id": "book_tb",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Tobit",
+      "language": "en"
+    },
+    "expected": {
+      "code": "tb",
+      "name": "Tobit",
+      "osis": "Tob",
+      "usfm": "TOB"
+    }
+  },
+  {
+    "id": "book_jdt",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Judith",
+      "language": "en"
+    },
+    "expected": {
+      "code": "jdt",
+      "name": "Judith",
+      "osis": "Jdt",
+      "usfm": "JDT"
+    }
+  },
+  {
+    "id": "book_ws",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Wisdom",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ws",
+      "name": "Wisdom",
+      "osis": "Wis",
+      "usfm": "WIS"
+    }
+  },
+  {
+    "id": "book_sir",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Sirach",
+      "language": "en"
+    },
+    "expected": {
+      "code": "sir",
+      "name": "Sirach",
+      "osis": "Sir",
+      "usfm": "SIR"
+    }
+  },
+  {
+    "id": "book_bar",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Baruch",
+      "language": "en"
+    },
+    "expected": {
+      "code": "bar",
+      "name": "Baruch",
+      "osis": "Bar",
+      "usfm": "BAR"
+    }
+  },
+  {
+    "id": "book_1mc",
+    "operation": "book_lookup",
+    "input": {
+      "text": "1 Maccabees",
+      "language": "en"
+    },
+    "expected": {
+      "code": "1mc",
+      "name": "1 Maccabees",
+      "osis": "1Macc",
+      "usfm": "1MA"
+    }
+  },
+  {
+    "id": "book_2mc",
+    "operation": "book_lookup",
+    "input": {
+      "text": "2 Maccabees",
+      "language": "en"
+    },
+    "expected": {
+      "code": "2mc",
+      "name": "2 Maccabees",
+      "osis": "2Macc",
+      "usfm": "2MA"
+    }
+  },
+  {
+    "id": "book_etg",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Esther (Greek)",
+      "language": "en"
+    },
+    "expected": {
+      "code": "etg",
+      "name": "Esther (Greek)",
+      "osis": "AddEsth",
+      "usfm": "ADE"
+    }
+  },
+  {
+    "id": "book_dn3",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Daniel (Song of Three)",
+      "language": "en"
+    },
+    "expected": {
+      "code": "dn3",
+      "name": "Daniel (Song of Three)",
+      "osis": "PrAzar",
+      "usfm": "S3Y"
+    }
+  },
+  {
+    "id": "book_dns",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Daniel (Susanna)",
+      "language": "en"
+    },
+    "expected": {
+      "code": "dns",
+      "name": "Daniel (Susanna)",
+      "osis": "Sus",
+      "usfm": "SUS"
+    }
+  },
+  {
+    "id": "book_dnb",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Daniel (Bel and the Dragon)",
+      "language": "en"
+    },
+    "expected": {
+      "code": "dnb",
+      "name": "Daniel (Bel and the Dragon)",
+      "osis": "Bel",
+      "usfm": "BEL"
+    }
+  },
+  {
+    "id": "book_1es",
+    "operation": "book_lookup",
+    "input": {
+      "text": "1 Esdras",
+      "language": "en"
+    },
+    "expected": {
+      "code": "1es",
+      "name": "1 Esdras",
+      "osis": "1Esd",
+      "usfm": "1ES"
+    }
+  },
+  {
+    "id": "book_2es",
+    "operation": "book_lookup",
+    "input": {
+      "text": "2 Esdras",
+      "language": "en"
+    },
+    "expected": {
+      "code": "2es",
+      "name": "2 Esdras",
+      "osis": "2Esd",
+      "usfm": "2ES"
+    }
+  },
+  {
+    "id": "book_pmn",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Prayer of Manasseh",
+      "language": "en"
+    },
+    "expected": {
+      "code": "pmn",
+      "name": "Prayer of Manasseh",
+      "osis": "PrMan",
+      "usfm": "MAN"
+    }
+  },
+  {
+    "id": "book_ps151",
+    "operation": "book_lookup",
+    "input": {
+      "text": "Psalm 151",
+      "language": "en"
+    },
+    "expected": {
+      "code": "ps151",
+      "name": "Psalm 151",
+      "osis": "AddPs",
+      "usfm": "PS2"
+    }
+  },
+  {
+    "id": "book_3mc",
+    "operation": "book_lookup",
+    "input": {
+      "text": "3 Maccabees",
+      "language": "en"
+    },
+    "expected": {
+      "code": "3mc",
+      "name": "3 Maccabees",
+      "osis": "3Macc",
+      "usfm": "3MA"
+    }
+  },
+  {
+    "id": "book_4mc",
+    "operation": "book_lookup",
+    "input": {
+      "text": "4 Maccabees",
+      "language": "en"
+    },
+    "expected": {
+      "code": "4mc",
+      "name": "4 Maccabees",
+      "osis": "4Macc",
+      "usfm": "4MA"
+    }
+  }
+]

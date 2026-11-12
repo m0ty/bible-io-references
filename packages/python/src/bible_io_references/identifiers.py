@@ -70,8 +70,7 @@ class IdentifierError(ValueError):
 
     def __str__(self) -> str:
         return (
-            f"{self.code} {self.format.value} identifier {self.input!r}: "
-            f"{self.details}"
+            f"{self.code} {self.format.value} identifier {self.input!r}: {self.details}"
         )
 
     def __reduce__(self) -> tuple[object, tuple[object, ...]]:
@@ -214,20 +213,20 @@ if len(_BOOKS_BY_USFM_IDENTIFIER) != len(_BOOK_IDENTIFIERS):
 _OSIS_REFERENCE_PATTERN = re.compile(
     r"(?P<start_book>[A-Za-z0-9]+)\."
     r"(?P<start_chapter>[0-9]+)\."
-    r"(?P<start_verse>[0-9]+)"
+    r"(?P<start_verse>[0-9]+(?:![a-z])?)"
     r"(?:-(?P<end_book>[A-Za-z0-9]+)\."
     r"(?P<end_chapter>[0-9]+)\."
-    r"(?P<end_verse>[0-9]+))?"
+    r"(?P<end_verse>[0-9]+(?:![a-z])?))?"
 )
 _USFM_SAME_BOOK_REFERENCE_PATTERN = re.compile(
     r"(?P<book>[A-Z1-4]{3}) "
-    r"(?P<start_chapter>[0-9]+):(?P<start_verse>[0-9]+)"
-    r"(?:-(?P<end_first>[0-9]+)(?::(?P<end_verse>[0-9]+))?)?"
+    r"(?P<start_chapter>[0-9]+):(?P<start_verse>[0-9]+[a-z]?)"
+    r"(?:-(?P<end_first>[0-9]+[a-z]?)(?::(?P<end_verse>[0-9]+[a-z]?))?)?"
 )
 _USFM_CROSS_BOOK_REFERENCE_PATTERN = re.compile(
     r"(?P<start_book>[A-Z1-4]{3})-(?P<end_book>[A-Z1-4]{3}) "
-    r"(?P<start_chapter>[0-9]+):(?P<start_verse>[0-9]+)-"
-    r"(?P<end_chapter>[0-9]+):(?P<end_verse>[0-9]+)"
+    r"(?P<start_chapter>[0-9]+):(?P<start_verse>[0-9]+[a-z]?)-"
+    r"(?P<end_chapter>[0-9]+):(?P<end_verse>[0-9]+[a-z]?)"
 )
 
 
@@ -296,16 +295,16 @@ def usfm_identifier(
             return (
                 f"{usfm_book_identifier(start.book)}-"
                 f"{usfm_book_identifier(end.book)} "
-                f"{start.chapter}:{start.verse}-{end.chapter}:{end.verse}"
+                f"{start.chapter}:{start.verse_label}-{end.chapter}:{end.verse_label}"
             )
         if start.chapter == end.chapter:
             return (
                 f"{usfm_book_identifier(start.book)} "
-                f"{start.chapter}:{start.verse}-{end.verse}"
+                f"{start.chapter}:{start.verse_label}-{end.verse_label}"
             )
         return (
             f"{usfm_book_identifier(start.book)} "
-            f"{start.chapter}:{start.verse}-{end.chapter}:{end.verse}"
+            f"{start.chapter}:{start.verse_label}-{end.chapter}:{end.verse_label}"
         )
     passage = _passage_identifier(value, IdentifierFormat.USFM)
     if passage is not None:
@@ -323,7 +322,9 @@ def _passage_identifier(value: object, format: IdentifierFormat) -> str | None:
     )
 
     book_identifier = (
-        osis_book_identifier if format is IdentifierFormat.OSIS else usfm_book_identifier
+        osis_book_identifier
+        if format is IdentifierFormat.OSIS
+        else usfm_book_identifier
     )
     reference_identifier = (
         osis_identifier if format is IdentifierFormat.OSIS else usfm_identifier
@@ -333,8 +334,10 @@ def _passage_identifier(value: object, format: IdentifierFormat) -> str | None:
     if isinstance(value, ChapterPassage):
         book = book_identifier(value.book)
         if value.end_chapter is None:
-            return f"{book}.{value.start_chapter}" if format is IdentifierFormat.OSIS else (
-                f"{book} {value.start_chapter}"
+            return (
+                f"{book}.{value.start_chapter}"
+                if format is IdentifierFormat.OSIS
+                else (f"{book} {value.start_chapter}")
             )
         if format is IdentifierFormat.OSIS:
             return f"{book}.{value.start_chapter}-{book}.{value.end_chapter}"
@@ -360,7 +363,7 @@ def _verse_passage_to_usfm(passage: "object") -> str:
         start = selection if isinstance(selection, VerseRef) else selection.start
         if isinstance(selection, VerseRef):
             if start.book is anchor.book and start.chapter == anchor.chapter:
-                output.append(str(start.verse))
+                output.append(start.verse_label)
             else:
                 output.append(usfm_identifier(selection))
             continue
@@ -372,7 +375,7 @@ def _verse_passage_to_usfm(passage: "object") -> str:
             and start.chapter == anchor.chapter
             and end.chapter == anchor.chapter
         ):
-            output.append(f"{start.verse}-{end.verse}")
+            output.append(f"{start.verse_label}-{end.verse_label}")
         else:
             output.append(usfm_identifier(selection))
     return ",".join(output)
@@ -442,7 +445,9 @@ def reference_from_usfm_identifier(identifier: str) -> VerseRef | VerseRangeRef:
     return _parse_same_book_usfm(same_book_match, identifier)
 
 
-def _parse_same_book_usfm(match: re.Match[str], source: str) -> VerseRef | VerseRangeRef:
+def _parse_same_book_usfm(
+    match: re.Match[str], source: str
+) -> VerseRef | VerseRangeRef:
     book = _lookup_book(match.group("book"), IdentifierFormat.USFM, source)
     start_chapter_token = match.group("start_chapter")
     start = _build_verse(
@@ -516,11 +521,12 @@ def _require_string(identifier: object) -> None:
 def _verse_to_osis(verse: VerseRef) -> str:
     return (
         f"{osis_book_identifier(verse.book)}.{verse.chapter}.{verse.verse}"
+        f"{'!' + verse.subdivision if verse.subdivision else ''}"
     )
 
 
 def _verse_to_usfm(verse: VerseRef) -> str:
-    return f"{usfm_book_identifier(verse.book)} {verse.chapter}:{verse.verse}"
+    return f"{usfm_book_identifier(verse.book)} {verse.chapter}:{verse.verse_label}"
 
 
 def _lookup_book(
@@ -547,8 +553,16 @@ def _build_verse(
     source: str,
 ) -> VerseRef:
     chapter = _parse_coordinate(chapter_token, "chapter", format, source)
-    verse = _parse_coordinate(verse_token, "verse", format, source)
-    return VerseRef(book=book, chapter=chapter, verse=verse)
+    pattern = (
+        r"([0-9]+)(?:!([a-z]))?"
+        if format is IdentifierFormat.OSIS
+        else r"([0-9]+)([a-z])?"
+    )
+    match = re.fullmatch(pattern, verse_token)
+    if match is None:
+        raise _invalid_syntax(format, source)
+    verse = _parse_coordinate(match[1], "verse", format, source)
+    return VerseRef(book=book, chapter=chapter, verse=verse, subdivision=match[2])
 
 
 def _parse_coordinate(
@@ -572,9 +586,7 @@ def _checked_range(
     format: IdentifierFormat,
     source: str,
 ) -> VerseRangeRef:
-    start_key = (_CANONICAL_BOOK_ORDER[start.book], start.chapter, start.verse)
-    end_key = (_CANONICAL_BOOK_ORDER[end.book], end.chapter, end.verse)
-    if end_key <= start_key:
+    if end <= start:
         raise IdentifierError(
             format,
             IdentifierErrorCode.RANGE_NOT_ASCENDING,
@@ -587,8 +599,7 @@ def _checked_range(
 def _invalid_syntax(format: IdentifierFormat, input: str) -> IdentifierError:
     if format is IdentifierFormat.OSIS:
         expected = (
-            "expected BOOK.CHAPTER.VERSE or "
-            "BOOK.CHAPTER.VERSE-BOOK.CHAPTER.VERSE"
+            "expected BOOK.CHAPTER.VERSE or BOOK.CHAPTER.VERSE-BOOK.CHAPTER.VERSE"
         )
     else:
         expected = (

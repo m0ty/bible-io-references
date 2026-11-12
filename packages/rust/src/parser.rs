@@ -663,10 +663,16 @@ impl ReferenceParser {
         let (book_token, chapter_token) = split_trailing_number(left, "chapter")?;
         let book = self.resolve_book(book_token, language, matches)?;
         let chapter = parse_number(chapter_token, "chapter", MAX_CHAPTER_NUMBER)?;
-        let verse = parse_number(verse_token, "verse", MAX_VERSE_NUMBER)?;
-        VerseRef::new(book, chapter, verse).map_err(|error| {
-            ParseError::new(ParseErrorKind::NumericTokenOutOfRange, error.to_string())
-        })
+        let (verse, subdivision) = parse_verse_token(verse_token)?;
+        VerseRef::new(book, chapter, verse)
+            .map(|value| {
+                value
+                    .with_subdivision(subdivision)
+                    .expect("validated subdivision")
+            })
+            .map_err(|error| {
+                ParseError::new(ParseErrorKind::NumericTokenOutOfRange, error.to_string())
+            })
     }
 
     fn parse_range_end(
@@ -677,11 +683,17 @@ impl ReferenceParser {
         matches: &mut Vec<BookMatch>,
     ) -> Result<VerseRef, ParseError> {
         let trimmed = input.trim();
-        if trimmed.bytes().all(|byte| byte.is_ascii_digit()) {
-            let verse = parse_number(trimmed, "end verse", MAX_VERSE_NUMBER)?;
-            return VerseRef::new(start.book(), start.chapter(), verse).map_err(|error| {
-                ParseError::new(ParseErrorKind::NumericTokenOutOfRange, error.to_string())
-            });
+        if is_verse_token(trimmed) {
+            let (verse, subdivision) = parse_verse_token(trimmed)?;
+            return VerseRef::new(start.book(), start.chapter(), verse)
+                .map(|value| {
+                    value
+                        .with_subdivision(subdivision)
+                        .expect("validated subdivision")
+                })
+                .map_err(|error| {
+                    ParseError::new(ParseErrorKind::NumericTokenOutOfRange, error.to_string())
+                });
         }
 
         let (left, verse_token) = split_coordinate(trimmed)?;
@@ -692,10 +704,16 @@ impl ReferenceParser {
             self.resolve_book(book_token, language, matches)?
         };
         let chapter = parse_number(chapter_token, "end chapter", MAX_CHAPTER_NUMBER)?;
-        let verse = parse_number(verse_token, "end verse", MAX_VERSE_NUMBER)?;
-        VerseRef::new(book, chapter, verse).map_err(|error| {
-            ParseError::new(ParseErrorKind::NumericTokenOutOfRange, error.to_string())
-        })
+        let (verse, subdivision) = parse_verse_token(verse_token)?;
+        VerseRef::new(book, chapter, verse)
+            .map(|value| {
+                value
+                    .with_subdivision(subdivision)
+                    .expect("validated subdivision")
+            })
+            .map_err(|error| {
+                ParseError::new(ParseErrorKind::NumericTokenOutOfRange, error.to_string())
+            })
     }
 
     fn resolve_book(
@@ -930,7 +948,7 @@ fn split_coordinate(input: &str) -> Result<(&str, &str), ParseError> {
             "reference is missing a verse number",
         ));
     }
-    if !right.bytes().all(|byte| byte.is_ascii_digit()) {
+    if !is_verse_token(right) {
         return Err(ParseError::new(
             ParseErrorKind::InvalidNumericToken,
             format!("verse token {right:?} is not an integer"),
@@ -1124,3 +1142,33 @@ const COMMON_ENGLISH_ALIASES: &[(&str, Book)] = &[
 #[cfg(test)]
 #[path = "../tests/unit/parser.rs"]
 mod tests;
+
+pub(crate) fn is_verse_token(token: &str) -> bool {
+    let digits = token
+        .strip_suffix(|letter: char| letter.is_ascii_alphabetic())
+        .unwrap_or(token);
+    !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+pub(crate) fn parse_verse_token(token: &str) -> Result<(u16, Option<char>), ParseError> {
+    if !is_verse_token(token) {
+        return Err(ParseError::new(
+            ParseErrorKind::PatternMismatch,
+            "invalid verse label",
+        ));
+    }
+    let subdivision = token
+        .chars()
+        .next_back()
+        .filter(char::is_ascii_alphabetic)
+        .map(|c| c.to_ascii_lowercase());
+    let digits = if subdivision.is_some() {
+        &token[..token.len() - 1]
+    } else {
+        token
+    };
+    Ok((
+        parse_number(digits, "verse", MAX_VERSE_NUMBER)?,
+        subdivision,
+    ))
+}

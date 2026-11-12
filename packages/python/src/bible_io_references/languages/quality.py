@@ -169,7 +169,9 @@ def audit_language_terms(
             )
 
         missing_abbreviations = tuple(
-            sorted(all_books - set(abbreviations_for_language), key=lambda book: book.name)
+            sorted(
+                all_books - set(abbreviations_for_language), key=lambda book: book.name
+            )
         )
         if missing_abbreviations:
             missing_abbreviation_entries.append(

@@ -48,9 +48,10 @@ def test_every_book_round_trips_through_json_and_pickle(
         assert restored == reference
         assert type(restored) is type(reference)
         assert hash(restored) == hash(reference)
-        assert pickle.loads(
-            pickle.dumps(reference, protocol=pickle.HIGHEST_PROTOCOL)
-        ) == reference
+        assert (
+            pickle.loads(pickle.dumps(reference, protocol=pickle.HIGHEST_PROTOCOL))
+            == reference
+        )
 
 
 def test_nested_passage_json_and_pickle_preserve_value_semantics() -> None:
@@ -89,9 +90,7 @@ def test_nested_passage_json_and_pickle_preserve_value_semantics() -> None:
 
 def test_reference_hashing_and_order_follow_canonical_book_order() -> None:
     verses = tuple(VerseRef(book, 1, 1) for book in ALL_BOOKS)
-    equivalent = tuple(
-        reference_from_dict(verse.to_dict()) for verse in verses
-    )
+    equivalent = tuple(reference_from_dict(verse.to_dict()) for verse in verses)
 
     assert tuple(sorted(reversed(verses))) == verses
     assert len(set(verses)) == len(ALL_BOOKS) == 83

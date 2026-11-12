@@ -211,19 +211,23 @@ def test_passage_failures_are_structured(source, code):
 def test_localized_long_short_and_expanded_formatting():
     passage = parse_passage("John 3:16,18-20,4:1")
 
-    assert format_passage(passage, BibleLanguageEnum.SPANISH) == (
-        "Juan 3:16,18-20,4:1"
+    assert format_passage(passage, BibleLanguageEnum.SPANISH) == ("Juan 3:16,18-20,4:1")
+    assert (
+        format_passage(
+            ChapterPassage(BibleBookEnum.John, 3),
+            "es",
+            book_name_style="short",
+        )
+        == "Jn 3"
     )
-    assert format_passage(
-        ChapterPassage(BibleBookEnum.John, 3),
-        "es",
-        book_name_style="short",
-    ) == "Jn 3"
-    assert format_passage(
-        passage,
-        BibleLanguageEnum.SPANISH,
-        compact_ranges=False,
-    ) == "Juan 3:16,Juan 3:18-Juan 3:20,Juan 4:1"
+    assert (
+        format_passage(
+            passage,
+            BibleLanguageEnum.SPANISH,
+            compact_ranges=False,
+        )
+        == "Juan 3:16,Juan 3:18-Juan 3:20,Juan 4:1"
+    )
 
 
 def test_localized_sequence_and_cross_book_range_format_all_books():
@@ -241,30 +245,37 @@ def test_localized_sequence_and_cross_book_range_format_all_books():
         )
     )
 
-    assert format_passage(passage, "Spanish") == (
-        "Juan; Juan 3:16-Hechos 1:2"
-    )
+    assert format_passage(passage, "Spanish") == ("Juan; Juan 3:16-Hechos 1:2")
 
 
 def test_unsupported_format_language_falls_back_to_english():
     passage = BookPassage(BibleBookEnum.John)
 
     assert format_passage(passage, BibleLanguageEnum.GREEK) == "John"
-    assert format_passage(
-        passage,
-        BibleLanguageEnum.AUTO,
-        book_name_style="short",
-    ) == "jo"
+    assert (
+        format_passage(
+            passage,
+            BibleLanguageEnum.AUTO,
+            book_name_style="short",
+        )
+        == "jo"
+    )
 
 
 def test_passage_formatting_preserves_authoritative_canonical_terms():
-    assert Passage.parse("مراثي إرميا 1:1", language="ar").format(
-        language="ar",
-        book_name_style="short",
-    ) == "مراثي 1:1"
-    assert Passage.parse("Rut 1:1", language="de").format(
-        language="de",
-    ) == "Ruth 1:1"
+    assert (
+        Passage.parse("مراثي إرميا 1:1", language="ar").format(
+            language="ar",
+            book_name_style="short",
+        )
+        == "مراثي 1:1"
+    )
+    assert (
+        Passage.parse("Rut 1:1", language="de").format(
+            language="de",
+        )
+        == "Ruth 1:1"
+    )
 
 
 def test_passage_dict_validation_rejects_bad_shapes_and_descending_ranges():

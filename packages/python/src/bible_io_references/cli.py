@@ -108,6 +108,7 @@ def run_cli(
         errors.write(f"Unable to read {source_name}: {message}.\n")
         return NO_INPUT
 
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command-line program with strict UTF-8 standard streams."""
 
@@ -230,9 +231,7 @@ def _run_single(
     if output_format == "json":
         _write_json(stdout, parsed.to_dict())
     else:
-        stdout.write(
-            f"{_render(parsed, output_format, language)}\n"
-        )
+        stdout.write(f"{_render(parsed, output_format, language)}\n")
     return SUCCESS
 
 
@@ -273,7 +272,11 @@ def _run_batch(
             continue
 
         if output_format == "json":
-            key = "reference" if isinstance(parsed, (VerseRef, VerseRangeRef)) else "passage"
+            key = (
+                "reference"
+                if isinstance(parsed, (VerseRef, VerseRangeRef))
+                else "passage"
+            )
             _write_json(
                 stdout,
                 {
@@ -328,9 +331,7 @@ def _iter_utf8_lines(stream: TextIO | BinaryIO) -> Iterator[str]:
 
 
 def _write_json(stream: TextIO, value: object) -> None:
-    stream.write(
-        json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
-    )
+    stream.write(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
 def _write_text_error(
@@ -356,7 +357,7 @@ def _write_usage(stream: TextIO) -> None:
     stream.write(
         "Usage:\n"
         "  bible-io-references [--language CODE] "
-        "[--format text|json|osis|usfm] \"John 3:16\"\n"
+        '[--format text|json|osis|usfm] "John 3:16"\n'
         "  bible-io-references [--language CODE] "
         "[--format text|json|osis|usfm] --batch\n"
         "  bible-io-references [--language CODE] "

@@ -1,3 +1,6 @@
+> This package now lives in the [BibleIO References monorepo](https://github.com/m0ty/bible-io-references).
+> Use the root [development](../../docs/development.md), [testing](../../docs/testing.md) and [release](../../docs/releasing.md) instructions. Registry versions remain unchanged; migrated source changes are unreleased.
+
 # bible-io-references-py
 
 Parse, validate, format, serialize, and extract multilingual Bible references in Python.
@@ -151,9 +154,7 @@ Values serialize to stable, JSON-compatible dictionaries:
 from bible_io_references import VerseRef, reference_from_dict
 
 ref = VerseRef.parse("John 3:16")
-assert ref.to_dict() == {
-    "type": "verse", "book": "jo", "chapter": 3, "verse": 16
-}
+assert ref.to_dict() == {"type": "verse", "book": "jo", "chapter": 3, "verse": 16}
 assert reference_from_dict(ref.to_dict()) == ref
 ```
 
@@ -186,7 +187,7 @@ extractor = ReferenceExtractor()
 match = extractor.extract(text)[0]
 
 assert match.source_text == "John 3:16,18-20; Acts 2:1-4"
-assert text[match.start:match.end] == match.source_text
+assert text[match.start : match.end] == match.source_text
 
 linked = extractor.linkify_markdown(
     text,

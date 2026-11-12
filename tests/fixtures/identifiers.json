@@ -1,0 +1,2786 @@
+[
+  {
+    "id": "osis_gn",
+    "operation": "identifier",
+    "input": {
+      "text": "Gen.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "gn",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_gn",
+    "operation": "identifier",
+    "input": {
+      "text": "GEN 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "gn",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ex",
+    "operation": "identifier",
+    "input": {
+      "text": "Exod.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ex",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ex",
+    "operation": "identifier",
+    "input": {
+      "text": "EXO 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ex",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_lv",
+    "operation": "identifier",
+    "input": {
+      "text": "Lev.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "lv",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_lv",
+    "operation": "identifier",
+    "input": {
+      "text": "LEV 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "lv",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_nm",
+    "operation": "identifier",
+    "input": {
+      "text": "Num.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "nm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_nm",
+    "operation": "identifier",
+    "input": {
+      "text": "NUM 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "nm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_dt",
+    "operation": "identifier",
+    "input": {
+      "text": "Deut.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "dt",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_dt",
+    "operation": "identifier",
+    "input": {
+      "text": "DEU 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "dt",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_js",
+    "operation": "identifier",
+    "input": {
+      "text": "Josh.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "js",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_js",
+    "operation": "identifier",
+    "input": {
+      "text": "JOS 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "js",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_jud",
+    "operation": "identifier",
+    "input": {
+      "text": "Judg.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jud",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_jud",
+    "operation": "identifier",
+    "input": {
+      "text": "JDG 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jud",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_rt",
+    "operation": "identifier",
+    "input": {
+      "text": "Ruth.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "rt",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_rt",
+    "operation": "identifier",
+    "input": {
+      "text": "RUT 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "rt",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_1sm",
+    "operation": "identifier",
+    "input": {
+      "text": "1Sam.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1sm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_1sm",
+    "operation": "identifier",
+    "input": {
+      "text": "1SA 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1sm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_2sm",
+    "operation": "identifier",
+    "input": {
+      "text": "2Sam.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2sm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_2sm",
+    "operation": "identifier",
+    "input": {
+      "text": "2SA 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2sm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_1kgs",
+    "operation": "identifier",
+    "input": {
+      "text": "1Kgs.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1kgs",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_1kgs",
+    "operation": "identifier",
+    "input": {
+      "text": "1KI 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1kgs",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_2kgs",
+    "operation": "identifier",
+    "input": {
+      "text": "2Kgs.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2kgs",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_2kgs",
+    "operation": "identifier",
+    "input": {
+      "text": "2KI 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2kgs",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_1ch",
+    "operation": "identifier",
+    "input": {
+      "text": "1Chr.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1ch",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_1ch",
+    "operation": "identifier",
+    "input": {
+      "text": "1CH 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1ch",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_2ch",
+    "operation": "identifier",
+    "input": {
+      "text": "2Chr.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2ch",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_2ch",
+    "operation": "identifier",
+    "input": {
+      "text": "2CH 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2ch",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ezr",
+    "operation": "identifier",
+    "input": {
+      "text": "Ezra.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ezr",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ezr",
+    "operation": "identifier",
+    "input": {
+      "text": "EZR 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ezr",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ne",
+    "operation": "identifier",
+    "input": {
+      "text": "Neh.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ne",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ne",
+    "operation": "identifier",
+    "input": {
+      "text": "NEH 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ne",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_et",
+    "operation": "identifier",
+    "input": {
+      "text": "Esth.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "et",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_et",
+    "operation": "identifier",
+    "input": {
+      "text": "EST 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "et",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_job",
+    "operation": "identifier",
+    "input": {
+      "text": "Job.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "job",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_job",
+    "operation": "identifier",
+    "input": {
+      "text": "JOB 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "job",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ps",
+    "operation": "identifier",
+    "input": {
+      "text": "Ps.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ps",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ps",
+    "operation": "identifier",
+    "input": {
+      "text": "PSA 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ps",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_prv",
+    "operation": "identifier",
+    "input": {
+      "text": "Prov.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "prv",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_prv",
+    "operation": "identifier",
+    "input": {
+      "text": "PRO 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "prv",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ec",
+    "operation": "identifier",
+    "input": {
+      "text": "Eccl.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ec",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ec",
+    "operation": "identifier",
+    "input": {
+      "text": "ECC 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ec",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_so",
+    "operation": "identifier",
+    "input": {
+      "text": "Song.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "so",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_so",
+    "operation": "identifier",
+    "input": {
+      "text": "SNG 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "so",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_is",
+    "operation": "identifier",
+    "input": {
+      "text": "Isa.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "is",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_is",
+    "operation": "identifier",
+    "input": {
+      "text": "ISA 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "is",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_jr",
+    "operation": "identifier",
+    "input": {
+      "text": "Jer.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jr",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_jr",
+    "operation": "identifier",
+    "input": {
+      "text": "JER 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jr",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_lm",
+    "operation": "identifier",
+    "input": {
+      "text": "Lam.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "lm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_lm",
+    "operation": "identifier",
+    "input": {
+      "text": "LAM 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "lm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ez",
+    "operation": "identifier",
+    "input": {
+      "text": "Ezek.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ez",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ez",
+    "operation": "identifier",
+    "input": {
+      "text": "EZK 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ez",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_dn",
+    "operation": "identifier",
+    "input": {
+      "text": "Dan.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "dn",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_dn",
+    "operation": "identifier",
+    "input": {
+      "text": "DAN 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "dn",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ho",
+    "operation": "identifier",
+    "input": {
+      "text": "Hos.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ho",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ho",
+    "operation": "identifier",
+    "input": {
+      "text": "HOS 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ho",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_jl",
+    "operation": "identifier",
+    "input": {
+      "text": "Joel.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jl",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_jl",
+    "operation": "identifier",
+    "input": {
+      "text": "JOL 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jl",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_am",
+    "operation": "identifier",
+    "input": {
+      "text": "Amos.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "am",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_am",
+    "operation": "identifier",
+    "input": {
+      "text": "AMO 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "am",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ob",
+    "operation": "identifier",
+    "input": {
+      "text": "Obad.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ob",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ob",
+    "operation": "identifier",
+    "input": {
+      "text": "OBA 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ob",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_jn",
+    "operation": "identifier",
+    "input": {
+      "text": "Jonah.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jn",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_jn",
+    "operation": "identifier",
+    "input": {
+      "text": "JON 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jn",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_mi",
+    "operation": "identifier",
+    "input": {
+      "text": "Mic.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "mi",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_mi",
+    "operation": "identifier",
+    "input": {
+      "text": "MIC 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "mi",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_na",
+    "operation": "identifier",
+    "input": {
+      "text": "Nah.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "na",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_na",
+    "operation": "identifier",
+    "input": {
+      "text": "NAM 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "na",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_hk",
+    "operation": "identifier",
+    "input": {
+      "text": "Hab.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "hk",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_hk",
+    "operation": "identifier",
+    "input": {
+      "text": "HAB 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "hk",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_zp",
+    "operation": "identifier",
+    "input": {
+      "text": "Zeph.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "zp",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_zp",
+    "operation": "identifier",
+    "input": {
+      "text": "ZEP 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "zp",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_hg",
+    "operation": "identifier",
+    "input": {
+      "text": "Hag.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "hg",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_hg",
+    "operation": "identifier",
+    "input": {
+      "text": "HAG 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "hg",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_zc",
+    "operation": "identifier",
+    "input": {
+      "text": "Zech.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "zc",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_zc",
+    "operation": "identifier",
+    "input": {
+      "text": "ZEC 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "zc",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ml",
+    "operation": "identifier",
+    "input": {
+      "text": "Mal.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ml",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ml",
+    "operation": "identifier",
+    "input": {
+      "text": "MAL 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ml",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_mt",
+    "operation": "identifier",
+    "input": {
+      "text": "Matt.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "mt",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_mt",
+    "operation": "identifier",
+    "input": {
+      "text": "MAT 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "mt",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_mk",
+    "operation": "identifier",
+    "input": {
+      "text": "Mark.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "mk",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_mk",
+    "operation": "identifier",
+    "input": {
+      "text": "MRK 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "mk",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_lk",
+    "operation": "identifier",
+    "input": {
+      "text": "Luke.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "lk",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_lk",
+    "operation": "identifier",
+    "input": {
+      "text": "LUK 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "lk",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_jo",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jo",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_jo",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jo",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_act",
+    "operation": "identifier",
+    "input": {
+      "text": "Acts.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "act",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_act",
+    "operation": "identifier",
+    "input": {
+      "text": "ACT 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "act",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_rm",
+    "operation": "identifier",
+    "input": {
+      "text": "Rom.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "rm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_rm",
+    "operation": "identifier",
+    "input": {
+      "text": "ROM 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "rm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_1co",
+    "operation": "identifier",
+    "input": {
+      "text": "1Cor.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1co",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_1co",
+    "operation": "identifier",
+    "input": {
+      "text": "1CO 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1co",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_2co",
+    "operation": "identifier",
+    "input": {
+      "text": "2Cor.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2co",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_2co",
+    "operation": "identifier",
+    "input": {
+      "text": "2CO 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2co",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_gl",
+    "operation": "identifier",
+    "input": {
+      "text": "Gal.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "gl",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_gl",
+    "operation": "identifier",
+    "input": {
+      "text": "GAL 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "gl",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_eph",
+    "operation": "identifier",
+    "input": {
+      "text": "Eph.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "eph",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_eph",
+    "operation": "identifier",
+    "input": {
+      "text": "EPH 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "eph",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ph",
+    "operation": "identifier",
+    "input": {
+      "text": "Phil.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ph",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ph",
+    "operation": "identifier",
+    "input": {
+      "text": "PHP 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ph",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_cl",
+    "operation": "identifier",
+    "input": {
+      "text": "Col.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "cl",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_cl",
+    "operation": "identifier",
+    "input": {
+      "text": "COL 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "cl",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_1ts",
+    "operation": "identifier",
+    "input": {
+      "text": "1Thess.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1ts",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_1ts",
+    "operation": "identifier",
+    "input": {
+      "text": "1TH 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1ts",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_2ts",
+    "operation": "identifier",
+    "input": {
+      "text": "2Thess.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2ts",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_2ts",
+    "operation": "identifier",
+    "input": {
+      "text": "2TH 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2ts",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_1tm",
+    "operation": "identifier",
+    "input": {
+      "text": "1Tim.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1tm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_1tm",
+    "operation": "identifier",
+    "input": {
+      "text": "1TI 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1tm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_2tm",
+    "operation": "identifier",
+    "input": {
+      "text": "2Tim.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2tm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_2tm",
+    "operation": "identifier",
+    "input": {
+      "text": "2TI 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2tm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_tt",
+    "operation": "identifier",
+    "input": {
+      "text": "Titus.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "tt",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_tt",
+    "operation": "identifier",
+    "input": {
+      "text": "TIT 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "tt",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_phm",
+    "operation": "identifier",
+    "input": {
+      "text": "Phlm.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "phm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_phm",
+    "operation": "identifier",
+    "input": {
+      "text": "PHM 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "phm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_hb",
+    "operation": "identifier",
+    "input": {
+      "text": "Heb.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "hb",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_hb",
+    "operation": "identifier",
+    "input": {
+      "text": "HEB 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "hb",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_jm",
+    "operation": "identifier",
+    "input": {
+      "text": "Jas.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_jm",
+    "operation": "identifier",
+    "input": {
+      "text": "JAS 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jm",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_1pe",
+    "operation": "identifier",
+    "input": {
+      "text": "1Pet.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1pe",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_1pe",
+    "operation": "identifier",
+    "input": {
+      "text": "1PE 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1pe",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_2pe",
+    "operation": "identifier",
+    "input": {
+      "text": "2Pet.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2pe",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_2pe",
+    "operation": "identifier",
+    "input": {
+      "text": "2PE 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2pe",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_1jo",
+    "operation": "identifier",
+    "input": {
+      "text": "1John.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1jo",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_1jo",
+    "operation": "identifier",
+    "input": {
+      "text": "1JN 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1jo",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_2jo",
+    "operation": "identifier",
+    "input": {
+      "text": "2John.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2jo",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_2jo",
+    "operation": "identifier",
+    "input": {
+      "text": "2JN 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2jo",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_3jo",
+    "operation": "identifier",
+    "input": {
+      "text": "3John.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "3jo",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_3jo",
+    "operation": "identifier",
+    "input": {
+      "text": "3JN 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "3jo",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_jd",
+    "operation": "identifier",
+    "input": {
+      "text": "Jude.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jd",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_jd",
+    "operation": "identifier",
+    "input": {
+      "text": "JUD 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jd",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_re",
+    "operation": "identifier",
+    "input": {
+      "text": "Rev.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "re",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_re",
+    "operation": "identifier",
+    "input": {
+      "text": "REV 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "re",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_tb",
+    "operation": "identifier",
+    "input": {
+      "text": "Tob.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "tb",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_tb",
+    "operation": "identifier",
+    "input": {
+      "text": "TOB 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "tb",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_jdt",
+    "operation": "identifier",
+    "input": {
+      "text": "Jdt.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jdt",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_jdt",
+    "operation": "identifier",
+    "input": {
+      "text": "JDT 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "jdt",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ws",
+    "operation": "identifier",
+    "input": {
+      "text": "Wis.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ws",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ws",
+    "operation": "identifier",
+    "input": {
+      "text": "WIS 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ws",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_sir",
+    "operation": "identifier",
+    "input": {
+      "text": "Sir.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "sir",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_sir",
+    "operation": "identifier",
+    "input": {
+      "text": "SIR 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "sir",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_bar",
+    "operation": "identifier",
+    "input": {
+      "text": "Bar.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "bar",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_bar",
+    "operation": "identifier",
+    "input": {
+      "text": "BAR 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "bar",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_1mc",
+    "operation": "identifier",
+    "input": {
+      "text": "1Macc.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1mc",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_1mc",
+    "operation": "identifier",
+    "input": {
+      "text": "1MA 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1mc",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_2mc",
+    "operation": "identifier",
+    "input": {
+      "text": "2Macc.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2mc",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_2mc",
+    "operation": "identifier",
+    "input": {
+      "text": "2MA 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2mc",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_etg",
+    "operation": "identifier",
+    "input": {
+      "text": "AddEsth.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "etg",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_etg",
+    "operation": "identifier",
+    "input": {
+      "text": "ADE 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "etg",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_dn3",
+    "operation": "identifier",
+    "input": {
+      "text": "PrAzar.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "dn3",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_dn3",
+    "operation": "identifier",
+    "input": {
+      "text": "S3Y 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "dn3",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_dns",
+    "operation": "identifier",
+    "input": {
+      "text": "Sus.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "dns",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_dns",
+    "operation": "identifier",
+    "input": {
+      "text": "SUS 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "dns",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_dnb",
+    "operation": "identifier",
+    "input": {
+      "text": "Bel.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "dnb",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_dnb",
+    "operation": "identifier",
+    "input": {
+      "text": "BEL 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "dnb",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_1es",
+    "operation": "identifier",
+    "input": {
+      "text": "1Esd.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1es",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_1es",
+    "operation": "identifier",
+    "input": {
+      "text": "1ES 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "1es",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_2es",
+    "operation": "identifier",
+    "input": {
+      "text": "2Esd.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2es",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_2es",
+    "operation": "identifier",
+    "input": {
+      "text": "2ES 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "2es",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_pmn",
+    "operation": "identifier",
+    "input": {
+      "text": "PrMan.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "pmn",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_pmn",
+    "operation": "identifier",
+    "input": {
+      "text": "MAN 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "pmn",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_ps151",
+    "operation": "identifier",
+    "input": {
+      "text": "AddPs.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ps151",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_ps151",
+    "operation": "identifier",
+    "input": {
+      "text": "PS2 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "ps151",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_3mc",
+    "operation": "identifier",
+    "input": {
+      "text": "3Macc.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "3mc",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_3mc",
+    "operation": "identifier",
+    "input": {
+      "text": "3MA 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "3mc",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "osis_4mc",
+    "operation": "identifier",
+    "input": {
+      "text": "4Macc.1.1!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "4mc",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "usfm_4mc",
+    "operation": "identifier",
+    "input": {
+      "text": "4MA 1:1a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "verse",
+      "book": "4mc",
+      "chapter": 1,
+      "verse": 1,
+      "subdivision": "a"
+    }
+  },
+  {
+    "id": "bad_osis_0",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.5a",
+      "format": "osis"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_osis_1",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.5!A",
+      "format": "osis"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_osis_2",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.5!ab",
+      "format": "osis"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_osis_3",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.5!a ",
+      "format": "osis"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_osis_4",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.5!a-5!b",
+      "format": "osis"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_osis_5",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.5!b-John.1.5!a",
+      "format": "osis"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_osis_6",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.5!",
+      "format": "osis"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_osis_7",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.5!1",
+      "format": "osis"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_usfm_0",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1:5A",
+      "format": "usfm"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_usfm_1",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1:5ab",
+      "format": "usfm"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_usfm_2",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1a:5",
+      "format": "usfm"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_usfm_3",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1:5a-b",
+      "format": "usfm"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_usfm_4",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1:5a ",
+      "format": "usfm"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_usfm_5",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1:5a-2b:1",
+      "format": "usfm"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_usfm_6",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1:5a-5a",
+      "format": "usfm"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "bad_usfm_7",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1:5!a",
+      "format": "usfm"
+    },
+    "expected_error": "invalid_identifier"
+  },
+  {
+    "id": "osis_range_0",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.5!a-John.1.5!b",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "range",
+      "start": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 5,
+        "subdivision": "a"
+      },
+      "end": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 5,
+        "subdivision": "b"
+      }
+    }
+  },
+  {
+    "id": "osis_range_1",
+    "operation": "identifier",
+    "input": {
+      "text": "John.1.5!a-John.2.1!b",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "range",
+      "start": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 5,
+        "subdivision": "a"
+      },
+      "end": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 2,
+        "verse": 1,
+        "subdivision": "b"
+      }
+    }
+  },
+  {
+    "id": "osis_range_2",
+    "operation": "identifier",
+    "input": {
+      "text": "John.21.25!b-Acts.1.2!a",
+      "format": "osis"
+    },
+    "expected": {
+      "type": "range",
+      "start": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 21,
+        "verse": 25,
+        "subdivision": "b"
+      },
+      "end": {
+        "type": "verse",
+        "book": "act",
+        "chapter": 1,
+        "verse": 2,
+        "subdivision": "a"
+      }
+    }
+  },
+  {
+    "id": "usfm_range_0",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1:5a-5b",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "range",
+      "start": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 5,
+        "subdivision": "a"
+      },
+      "end": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 5,
+        "subdivision": "b"
+      }
+    }
+  },
+  {
+    "id": "usfm_range_1",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN 1:5a-2:1b",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "range",
+      "start": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 5,
+        "subdivision": "a"
+      },
+      "end": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 2,
+        "verse": 1,
+        "subdivision": "b"
+      }
+    }
+  },
+  {
+    "id": "usfm_range_2",
+    "operation": "identifier",
+    "input": {
+      "text": "JHN-ACT 21:25b-1:2a",
+      "format": "usfm"
+    },
+    "expected": {
+      "type": "range",
+      "start": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 21,
+        "verse": 25,
+        "subdivision": "b"
+      },
+      "end": {
+        "type": "verse",
+        "book": "act",
+        "chapter": 1,
+        "verse": 2,
+        "subdivision": "a"
+      }
+    }
+  }
+]

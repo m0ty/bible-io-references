@@ -15,7 +15,8 @@ class ParseBibleBookError(ValueError):
 
 class BibleBookEnum(Enum):
     """Enumeration of Bible books with abbreviations and standard names."""
-    # --- Protestant (66) ---
+
+    # --- Protestant (66) --- Generated from data/reference-data.json.
     Genesis = ("gn", "Genesis")
     Exodus = ("ex", "Exodus")
     Leviticus = ("lv", "Leviticus")
@@ -82,8 +83,6 @@ class BibleBookEnum(Enum):
     ThirdJohn = ("3jo", "3 John")
     Jude = ("jd", "Jude")
     Revelation = ("re", "Revelation")
-
-    # --- Catholic Deuterocanon ---
     Tobit = ("tb", "Tobit")
     Judith = ("jdt", "Judith")
     Wisdom = ("ws", "Wisdom")
@@ -95,8 +94,6 @@ class BibleBookEnum(Enum):
     DanielSongOfThree = ("dn3", "Daniel (Song of Three)")
     DanielSusanna = ("dns", "Daniel (Susanna)")
     DanielBelAndTheDragon = ("dnb", "Daniel (Bel and the Dragon)")
-
-    # --- Eastern Orthodox Additions (Anagignoskomena) ---
     FirstEsdras = ("1es", "1 Esdras")
     SecondEsdras = ("2es", "2 Esdras")
     PrayerOfManasseh = ("pmn", "Prayer of Manasseh")

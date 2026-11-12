@@ -128,9 +128,7 @@ def test_custom_passage_parser_aliases_are_used():
 
 
 def test_sequence_match_retains_ordered_book_detection_metadata():
-    match = ReferenceExtractor().extract(
-        "Study Juan 3:16; Hechos 2; Juan 4 today."
-    )[0]
+    match = ReferenceExtractor().extract("Study Juan 3:16; Hechos 2; Juan 4 today.")[0]
 
     assert match.metadata is not None
     assert match.metadata.normalized_input == "Juan 3:16; Hechos 2; Juan 4"
@@ -173,10 +171,13 @@ def test_numeric_heavy_prose_does_not_expand_parser_work_quadratically(
     parser = _RecordingPassageParser()
     source = " ".join(f"word {number}:99 noise" for number in range(100))
 
-    assert ReferenceExtractor(
-        parser,
-        include_bare_books=include_bare_books,
-    ).extract(source) == []
+    assert (
+        ReferenceExtractor(
+            parser,
+            include_bare_books=include_bare_books,
+        ).extract(source)
+        == []
+    )
 
     # Repeated prose prefixes are checked once and cached.  This structural
     # bound is more stable than a wall-clock assertion while guarding the
@@ -294,9 +295,7 @@ def test_markdown_linkification_escapes_whitespace_controls_and_backslashes():
         lambda _match: "/passage?q=John.3.16 Acts.2.1\n\\raw",
     )
 
-    assert result == (
-        "Read [John 3:16](/passage?q=John.3.16%20Acts.2.1%0A%5Craw)."
-    )
+    assert result == ("Read [John 3:16](/passage?q=John.3.16%20Acts.2.1%0A%5Craw).")
 
 
 def test_empty_and_non_string_inputs():

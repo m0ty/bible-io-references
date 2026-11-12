@@ -81,7 +81,9 @@ class ReferenceBookTokenMatch:
 
     @property
     def is_ambiguous(self) -> bool:
-        return any(candidate.book != self.selected.book for candidate in self.alternatives)
+        return any(
+            candidate.book != self.selected.book for candidate in self.alternatives
+        )
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -115,9 +117,7 @@ class ReferenceParseMetadata:
     @property
     def alternate_matches(self) -> tuple[ReferenceBookCandidate, ...]:
         return tuple(
-            candidate
-            for match in self.book_matches
-            for candidate in match.alternatives
+            candidate for match in self.book_matches for candidate in match.alternatives
         )
 
     @property
@@ -130,7 +130,9 @@ class ReferenceParseMetadata:
             "detectedLanguage": (
                 None if self.detected_language is None else self.detected_language.code
             ),
-            "detectedLanguages": [language.code for language in self.detected_languages],
+            "detectedLanguages": [
+                language.code for language in self.detected_languages
+            ],
             "bookMatches": [match.to_dict() for match in self.book_matches],
         }
 
@@ -227,19 +229,19 @@ class ParseFailure(ParseResult[T]):
 
 
 _VERSE_PATTERN = re.compile(
-    r"^(?P<book>.+?)(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+)$"
+    r"^(?P<book>.+?)(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)$"
 )
 _RANGE_PATTERN = re.compile(
-    r"^(?P<book>.+?)(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+)\s*"
+    r"^(?P<book>.+?)(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)\s*"
     r"-\s*(?P<end>.+)$"
 )
 _CHAPTER_VERSE_PATTERN = re.compile(
-    r"^(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+)$"
+    r"^(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)$"
 )
 _BOOK_CHAPTER_VERSE_PATTERN = re.compile(
-    r"^(?P<book>.+?)(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+)$"
+    r"^(?P<book>.+?)(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)$"
 )
-_ASCII_DIGITS = re.compile(r"^[0-9]+$")
+_ASCII_DIGITS = re.compile(r"^[0-9]+[a-zA-Z]?$")
 
 
 def _alias_keys(value: str) -> tuple[str, ...]:
@@ -471,8 +473,10 @@ class ReferenceParser:
                 candidates = key_candidates
                 break
         if not candidates:
-            target = "known books" if language is BibleLanguageEnum.AUTO else (
-                f"language {language.code}"
+            target = (
+                "known books"
+                if language is BibleLanguageEnum.AUTO
+                else (f"language {language.code}")
             )
             raise ParseVerseRefError(
                 code=ReferenceParseErrorCode.UNKNOWN_BOOK,
@@ -667,10 +671,10 @@ class ReferenceParser:
                 details=f"reference {normalized!r} does not match expected format",
             )
         chapter = _parse_number(match.group("chapter"), "chapter", MAX_CHAPTER_NUMBER)
-        verse = _parse_number(match.group("verse"), "verse", MAX_VERSE_NUMBER)
+        verse, subdivision = _parse_verse_token(match.group("verse"), "verse")
         book_match = self._resolve_book(match.group("book"), language)
         return Parsed(
-            VerseRef(book_match.selected.book, chapter, verse),
+            VerseRef(book_match.selected.book, chapter, verse, subdivision),
             ReferenceParseMetadata(normalized, (book_match,)),
         )
 
@@ -689,11 +693,13 @@ class ReferenceParser:
         start_chapter = _parse_number(
             match.group("chapter"), "start chapter", MAX_CHAPTER_NUMBER
         )
-        start_verse = _parse_number(
-            match.group("verse"), "start verse", MAX_VERSE_NUMBER
+        start_verse, start_subdivision = _parse_verse_token(
+            match.group("verse"), "start verse"
         )
         start_match = self._resolve_book(match.group("book"), language)
-        start = VerseRef(start_match.selected.book, start_chapter, start_verse)
+        start = VerseRef(
+            start_match.selected.book, start_chapter, start_verse, start_subdivision
+        )
         end_expression = match.group("end").strip()
         book_matches = [start_match]
 
@@ -727,8 +733,8 @@ class ReferenceParser:
                     MAX_CHAPTER_NUMBER,
                 )
                 end_verse_token = endpoint_match.group("verse")
-        end_verse = _parse_number(end_verse_token, "end verse", MAX_VERSE_NUMBER)
-        end = VerseRef(end_book, end_chapter, end_verse)
+        end_verse, end_subdivision = _parse_verse_token(end_verse_token, "end verse")
+        end = VerseRef(end_book, end_chapter, end_verse, end_subdivision)
         if start >= end:
             code = (
                 ReferenceParseErrorCode.SAME_BOOK_RANGE_NOT_ASCENDING
@@ -782,15 +788,17 @@ def _build_auto_collisions() -> dict[str, tuple[BibleBookEnum, ...]]:
         }
         if len(languages) <= 1:
             continue
-        books = tuple(sorted({item.book for item in candidates}, key=_canonical_book_index))
+        books = tuple(
+            sorted({item.book for item in candidates}, key=_canonical_book_index)
+        )
         if len(books) > 1:
             result[key] = books
     return dict(sorted(result.items()))
 
 
-AUTO_LANGUAGE_COLLISIONS: Mapping[
-    str, tuple[BibleBookEnum, ...]
-] = MappingProxyType(_build_auto_collisions())
+AUTO_LANGUAGE_COLLISIONS: Mapping[str, tuple[BibleBookEnum, ...]] = MappingProxyType(
+    _build_auto_collisions()
+)
 
 
 __all__ = [
@@ -806,3 +814,13 @@ __all__ = [
     "ReferenceParseMetadata",
     "ReferenceParser",
 ]
+
+
+def _parse_verse_token(token: str, component: str = "verse") -> tuple[int, str | None]:
+    match = re.fullmatch(r"([0-9]+)([a-zA-Z]?)", token)
+    if match is None:
+        raise ParseVerseRefError(code=ReferenceParseErrorCode.PATTERN_MISMATCH)
+    return (
+        _parse_number(match[1], component, MAX_VERSE_NUMBER),
+        match[2].lower() or None,
+    )

@@ -77,7 +77,9 @@ def test_parse_invalid_reference_raises_parse_error(reference):
         VerseRef.from_str(reference)
 
 
-@pytest.mark.parametrize("reference", ["John 0:1", "John 1:0", "John -1:1", "John 1:-1"])
+@pytest.mark.parametrize(
+    "reference", ["John 0:1", "John 1:0", "John -1:1", "John 1:-1"]
+)
 def test_parse_non_positive_single_verse_components_raise_parse_error(reference):
     with pytest.raises(ParseVerseRefError):
         VerseRef.from_str(reference)
@@ -156,7 +158,9 @@ def test_parse_non_positive_verse_range_components_raise_parse_error(reference):
         VerseRangeRef.from_str(reference)
 
 
-@pytest.mark.parametrize("reference", ["John 3:17-16", "John 3:16-3:16", "John 3:16-John 3:16"])
+@pytest.mark.parametrize(
+    "reference", ["John 3:17-16", "John 3:16-3:16", "John 3:16-John 3:16"]
+)
 def test_same_book_range_requires_end_after_start(reference):
     with pytest.raises(ParseVerseRefError) as exc_info:
         VerseRangeRef.from_str(reference)

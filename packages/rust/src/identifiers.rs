@@ -216,11 +216,24 @@ impl MachineIdentifiers for Book {
 
 impl MachineIdentifiers for VerseRef {
     fn osis_identifier(&self) -> String {
-        format!("{}.{}.{}", self.book().osis(), self.chapter(), self.verse())
+        format!(
+            "{}.{}.{}{}",
+            self.book().osis(),
+            self.chapter(),
+            self.verse(),
+            self.subdivision()
+                .map(|c| format!("!{c}"))
+                .unwrap_or_default()
+        )
     }
 
     fn usfm_identifier(&self) -> String {
-        format!("{} {}:{}", self.book().usfm(), self.chapter(), self.verse())
+        format!(
+            "{} {}:{}",
+            self.book().usfm(),
+            self.chapter(),
+            self.verse_label()
+        )
     }
 }
 
@@ -242,9 +255,9 @@ impl MachineIdentifiers for VerseRange {
                 start.book().usfm(),
                 end.book().usfm(),
                 start.chapter(),
-                start.verse(),
+                start.verse_label(),
                 end.chapter(),
-                end.verse()
+                end.verse_label()
             );
         }
         if start.chapter() == end.chapter() {
@@ -252,17 +265,17 @@ impl MachineIdentifiers for VerseRange {
                 "{} {}:{}-{}",
                 start.book().usfm(),
                 start.chapter(),
-                start.verse(),
-                end.verse()
+                start.verse_label(),
+                end.verse_label()
             );
         }
         format!(
             "{} {}:{}-{}:{}",
             start.book().usfm(),
             start.chapter(),
-            start.verse(),
+            start.verse_label(),
             end.chapter(),
-            end.verse()
+            end.verse_label()
         )
     }
 }
@@ -378,7 +391,7 @@ fn compact_usfm_selection(selection: Reference, anchor: VerseRef) -> String {
         Reference::Verse(verse)
             if verse.book() == anchor.book() && verse.chapter() == anchor.chapter() =>
         {
-            verse.verse().to_string()
+            verse.verse_label().to_string()
         }
         Reference::Range(range)
             if range.start().book() == anchor.book()
@@ -386,7 +399,11 @@ fn compact_usfm_selection(selection: Reference, anchor: VerseRef) -> String {
                 && range.start().chapter() == anchor.chapter()
                 && range.end().chapter() == anchor.chapter() =>
         {
-            format!("{}-{}", range.start().verse(), range.end().verse())
+            format!(
+                "{}-{}",
+                range.start().verse_label(),
+                range.end().verse_label()
+            )
         }
         _ => selection.usfm_identifier(),
     }
@@ -472,7 +489,7 @@ fn parse_osis_endpoint(endpoint: &str, source: &str) -> Result<VerseRef, Identif
     if components.next().is_some()
         || !is_osis_book_token(book_token)
         || chapter_token.is_none_or(|token| !is_ascii_number(token))
-        || verse_token.is_none_or(|token| !is_ascii_number(token))
+        || verse_token.is_none_or(|token| !is_machine_verse(token, IdentifierFormat::Osis))
     {
         return Err(IdentifierError::invalid_syntax(
             IdentifierFormat::Osis,
@@ -498,7 +515,7 @@ fn is_valid_osis_endpoint(endpoint: &str) -> bool {
     components.next().is_none()
         && is_osis_book_token(book)
         && chapter.is_some_and(is_ascii_number)
-        && verse.is_some_and(is_ascii_number)
+        && verse.is_some_and(|token| is_machine_verse(token, IdentifierFormat::Osis))
 }
 
 fn parse_same_book_usfm(
@@ -527,7 +544,9 @@ fn parse_same_book_usfm(
     let (start_chapter, start_verse) = parse_full_usfm_coordinate(start_token, source)?;
     let end_coordinate = match end_token {
         Some(token) if token.contains(':') => Some(parse_full_usfm_coordinate(token, source)?),
-        Some(token) if is_ascii_number(token) => Some((start_chapter, token)),
+        Some(token) if is_machine_verse(token, IdentifierFormat::Usfm) => {
+            Some((start_chapter, token))
+        }
         Some(_) => {
             return Err(IdentifierError::invalid_syntax(
                 IdentifierFormat::Usfm,
@@ -613,7 +632,7 @@ fn parse_full_usfm_coordinate<'a>(
     let verse = components.next();
     if components.next().is_some()
         || !is_ascii_number(chapter)
-        || verse.is_none_or(|token| !is_ascii_number(token))
+        || verse.is_none_or(|token| !is_machine_verse(token, IdentifierFormat::Usfm))
     {
         return Err(IdentifierError::invalid_syntax(
             IdentifierFormat::Usfm,
@@ -634,8 +653,13 @@ fn build_verse(
     source: &str,
 ) -> Result<VerseRef, IdentifierError> {
     let chapter = parse_coordinate(chapter_token, Coordinate::Chapter, format, source)?;
-    let verse = parse_coordinate(verse_token, Coordinate::Verse, format, source)?;
-    VerseRef::new(book, chapter, verse).map_err(|error| coordinate_error(error, format, source))
+    let (digits, subdivision) = machine_verse_parts(verse_token, format)
+        .ok_or_else(|| IdentifierError::invalid_syntax(format, source))?;
+    let verse = parse_coordinate(digits, Coordinate::Verse, format, source)?;
+    VerseRef::new(book, chapter, verse)
+        .map_err(|error| coordinate_error(error, format, source))?
+        .with_subdivision(subdivision)
+        .map_err(|_| IdentifierError::invalid_syntax(format, source))
 }
 
 fn parse_coordinate(
@@ -703,3 +727,24 @@ fn is_usfm_book_token(token: &str) -> bool {
 #[cfg(test)]
 #[path = "../tests/unit/identifiers.rs"]
 mod tests;
+
+fn machine_verse_parts(token: &str, format: IdentifierFormat) -> Option<(&str, Option<char>)> {
+    let letter = token.chars().next_back().filter(char::is_ascii_lowercase);
+    let digits = if letter.is_some() {
+        match format {
+            IdentifierFormat::Osis => {
+                let index = token.len().checked_sub(2)?;
+                token
+                    .get(..index)
+                    .filter(|_| token.as_bytes()[index] == b'!')?
+            }
+            IdentifierFormat::Usfm => &token[..token.len() - 1],
+        }
+    } else {
+        token
+    };
+    is_ascii_number(digits).then_some((digits, letter))
+}
+fn is_machine_verse(token: &str, format: IdentifierFormat) -> bool {
+    machine_verse_parts(token, format).is_some()
+}

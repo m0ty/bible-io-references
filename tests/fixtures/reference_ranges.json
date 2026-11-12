@@ -1,0 +1,201 @@
+[
+  {
+    "id": "range_0",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 3:16-17"
+    },
+    "expected": {
+      "value": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 3,
+          "verse": 16
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 3,
+          "verse": 17
+        }
+      },
+      "display": "John 3:16-17",
+      "osis": "John.3.16-John.3.17",
+      "usfm": "JHN 3:16-17"
+    }
+  },
+  {
+    "id": "range_1",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 3:16a-16b"
+    },
+    "expected": {
+      "value": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 3,
+          "verse": 16,
+          "subdivision": "a"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 3,
+          "verse": 16,
+          "subdivision": "b"
+        }
+      },
+      "display": "John 3:16a-16b",
+      "osis": "John.3.16!a-John.3.16!b",
+      "usfm": "JHN 3:16a-16b"
+    }
+  },
+  {
+    "id": "range_2",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 3:16b-17"
+    },
+    "expected": {
+      "value": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 3,
+          "verse": 16,
+          "subdivision": "b"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 3,
+          "verse": 17
+        }
+      },
+      "display": "John 3:16b-17",
+      "osis": "John.3.16!b-John.3.17",
+      "usfm": "JHN 3:16b-17"
+    }
+  },
+  {
+    "id": "range_3",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 3:15-16a"
+    },
+    "expected": {
+      "value": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 3,
+          "verse": 15
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 3,
+          "verse": 16,
+          "subdivision": "a"
+        }
+      },
+      "display": "John 3:15-16a",
+      "osis": "John.3.15-John.3.16!a",
+      "usfm": "JHN 3:15-16a"
+    }
+  },
+  {
+    "id": "range_4",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 3:16a-4:1b"
+    },
+    "expected": {
+      "value": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 3,
+          "verse": 16,
+          "subdivision": "a"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 4,
+          "verse": 1,
+          "subdivision": "b"
+        }
+      },
+      "display": "John 3:16a-4:1b",
+      "osis": "John.3.16!a-John.4.1!b",
+      "usfm": "JHN 3:16a-4:1b"
+    }
+  },
+  {
+    "id": "range_5",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 21:25b-Acts 1:2a"
+    },
+    "expected": {
+      "value": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 21,
+          "verse": 25,
+          "subdivision": "b"
+        },
+        "end": {
+          "type": "verse",
+          "book": "act",
+          "chapter": 1,
+          "verse": 2,
+          "subdivision": "a"
+        }
+      },
+      "display": "John 21:25b-Acts 1:2a",
+      "osis": "John.21.25!b-Acts.1.2!a",
+      "usfm": "JHN-ACT 21:25b-1:2a"
+    }
+  },
+  {
+    "id": "range_6",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John1:5A–5B"
+    },
+    "expected": {
+      "value": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "a"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "b"
+        }
+      },
+      "display": "John 1:5a-5b",
+      "osis": "John.1.5!a-John.1.5!b",
+      "usfm": "JHN 1:5a-5b"
+    }
+  }
+]

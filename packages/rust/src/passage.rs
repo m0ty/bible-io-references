@@ -587,6 +587,14 @@ impl PassageParser {
         let body = split.body;
         let is_single_chapter = self.is_single_chapter_book(book);
 
+        if self.single_chapter_books.contains(&book) && !body.contains([':', '.']) {
+            let reference = parse_verse_selection(body, book, 1)?;
+            return Ok(ParsedSegment::new(
+                Passage::Verses(VersePassage::new(vec![reference]).expect("one selection")),
+                split.book_matches,
+            ));
+        }
+
         if is_ascii_number(body) {
             let component = if is_single_chapter {
                 "verse"
@@ -830,17 +838,22 @@ fn parse_verse_selection(
         ));
     }
 
-    let (start_chapter, start_verse) =
+    let (start_chapter, start_verse, start_subdivision) =
         parse_selection_endpoint(start_text, default_chapter, "start")?;
     let start = VerseRef::new(book, start_chapter, start_verse)
-        .expect("parsed chapter and verse coordinates are valid");
+        .expect("parsed chapter and verse coordinates are valid")
+        .with_subdivision(start_subdivision)
+        .expect("validated subdivision");
 
     let Some(end_text) = end_text else {
         return Ok(Reference::Verse(start));
     };
-    let (end_chapter, end_verse) = parse_selection_endpoint(end_text, start_chapter, "end")?;
+    let (end_chapter, end_verse, end_subdivision) =
+        parse_selection_endpoint(end_text, start_chapter, "end")?;
     let end = VerseRef::new(book, end_chapter, end_verse)
-        .expect("parsed chapter and verse coordinates are valid");
+        .expect("parsed chapter and verse coordinates are valid")
+        .with_subdivision(end_subdivision)
+        .expect("validated subdivision");
     let range = VerseRange::new(start, end).map_err(|_| {
         ParseError::new(
             ParseErrorKind::SameBookRangeNotAscending,
@@ -854,30 +867,30 @@ fn parse_selection_endpoint(
     input: &str,
     default_chapter: u16,
     position: &str,
-) -> Result<(u16, u16), ParseError> {
+) -> Result<(u16, u16, Option<char>), ParseError> {
     if let Some((chapter, verse)) = split_coordinate_once(input) {
-        if verse.contains([':', '.']) || !is_ascii_number(verse) {
+        if verse.contains([':', '.']) || !crate::parser::is_verse_token(verse) {
             return Err(ParseError::new(
                 ParseErrorKind::PatternMismatch,
                 format!("verse selection endpoint {input:?} does not match expected format"),
             ));
         }
+        let (verse, subdivision) = crate::parser::parse_verse_token(verse)?;
         return Ok((
             parse_number(chapter, &format!("{position} chapter"), MAX_CHAPTER_NUMBER)?,
-            parse_number(verse, &format!("{position} verse"), MAX_VERSE_NUMBER)?,
+            verse,
+            subdivision,
         ));
     }
 
-    if !is_ascii_number(input) {
+    if !crate::parser::is_verse_token(input) {
         return Err(ParseError::new(
             ParseErrorKind::PatternMismatch,
             format!("verse selection endpoint {input:?} does not match expected format"),
         ));
     }
-    Ok((
-        default_chapter,
-        parse_number(input, &format!("{position} verse"), MAX_VERSE_NUMBER)?,
-    ))
+    let (verse, subdivision) = crate::parser::parse_verse_token(input)?;
+    Ok((default_chapter, verse, subdivision))
 }
 
 fn parse_number(token: &str, component: &str, maximum: u16) -> Result<u16, ParseError> {
@@ -913,9 +926,9 @@ fn format_compact_selection(
     }
 
     if start.chapter() == anchor.chapter() {
-        write!(formatter, "{}", start.verse())?;
+        write!(formatter, "{}", start.verse_label())?;
     } else {
-        write!(formatter, "{}:{}", start.chapter(), start.verse())?;
+        write!(formatter, "{}:{}", start.chapter(), start.verse_label())?;
     }
 
     let Reference::Range(range) = reference else {
@@ -925,9 +938,9 @@ fn format_compact_selection(
     if end.book() != start.book() {
         write!(formatter, "-{end}")
     } else if end.chapter() == start.chapter() {
-        write!(formatter, "-{}", end.verse())
+        write!(formatter, "-{}", end.verse_label())
     } else {
-        write!(formatter, "-{}:{}", end.chapter(), end.verse())
+        write!(formatter, "-{}:{}", end.chapter(), end.verse_label())
     }
 }
 

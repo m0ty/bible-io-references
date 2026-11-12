@@ -74,6 +74,7 @@ pub struct VerseRef {
     book: Book,
     chapter: u16,
     verse: u16,
+    subdivision: Option<char>,
 }
 
 impl VerseRef {
@@ -97,6 +98,7 @@ impl VerseRef {
             book,
             chapter,
             verse,
+            subdivision: None,
         })
     }
 
@@ -136,6 +138,35 @@ impl VerseRef {
         self.verse
     }
 
+    /// Return the lowercase ASCII subdivision, if present.
+    #[must_use]
+    pub const fn subdivision(self) -> Option<char> {
+        self.subdivision
+    }
+
+    /// Return the verse number followed by its optional subdivision.
+    #[must_use]
+    pub fn verse_label(self) -> String {
+        match self.subdivision {
+            Some(letter) => format!("{}{letter}", self.verse),
+            None => self.verse.to_string(),
+        }
+    }
+
+    /// Return a checked copy, replacing or clearing the subdivision.
+    pub fn with_subdivision(self, subdivision: Option<char>) -> Result<Self, ParseError> {
+        if subdivision.is_some_and(|letter| !letter.is_ascii_lowercase()) {
+            return Err(ParseError::new(
+                crate::ParseErrorKind::PatternMismatch,
+                "subdivision must be one lowercase ASCII letter",
+            ));
+        }
+        Ok(Self {
+            subdivision,
+            ..self
+        })
+    }
+
     /// Return a copy with a different book.
     #[must_use]
     pub const fn with_book(self, book: Book) -> Self {
@@ -144,12 +175,24 @@ impl VerseRef {
 
     /// Return a validated copy with a different chapter.
     pub const fn with_chapter(self, chapter: u16) -> Result<Self, CoordinateError> {
-        Self::new(self.book, chapter, self.verse)
+        match Self::new(self.book, chapter, self.verse) {
+            Ok(value) => Ok(Self {
+                subdivision: self.subdivision,
+                ..value
+            }),
+            Err(error) => Err(error),
+        }
     }
 
     /// Return a validated copy with a different verse.
     pub const fn with_verse(self, verse: u16) -> Result<Self, CoordinateError> {
-        Self::new(self.book, self.chapter, verse)
+        match Self::new(self.book, self.chapter, verse) {
+            Ok(value) => Ok(Self {
+                subdivision: self.subdivision,
+                ..value
+            }),
+            Err(error) => Err(error),
+        }
     }
 }
 
@@ -160,7 +203,7 @@ impl fmt::Display for VerseRef {
             "{} {}:{}",
             self.book.full_name(),
             self.chapter,
-            self.verse
+            self.verse_label()
         )
     }
 }
@@ -220,7 +263,11 @@ impl VerseRange {
         let ascending = (start.book as u8) < (end.book as u8)
             || ((start.book as u8) == (end.book as u8)
                 && (start.chapter < end.chapter
-                    || (start.chapter == end.chapter && start.verse < end.verse)));
+                    || (start.chapter == end.chapter
+                        && (start.verse < end.verse
+                            || (start.verse == end.verse
+                                && subdivision_rank(start.subdivision)
+                                    < subdivision_rank(end.subdivision))))));
         if !ascending {
             return Err(RangeOrderError { start, end });
         }
@@ -279,8 +326,8 @@ impl fmt::Display for VerseRange {
                     "{} {}:{}-{}",
                     start.book.full_name(),
                     start.chapter,
-                    start.verse,
-                    end.verse
+                    start.verse_label(),
+                    end.verse_label()
                 );
             }
             return write!(
@@ -288,9 +335,9 @@ impl fmt::Display for VerseRange {
                 "{} {}:{}-{}:{}",
                 start.book.full_name(),
                 start.chapter,
-                start.verse,
+                start.verse_label(),
                 end.chapter,
-                end.verse
+                end.verse_label()
             );
         }
         write!(formatter, "{start}-{end}")
@@ -403,3 +450,10 @@ impl FromStr for Reference {
 #[cfg(test)]
 #[path = "../tests/unit/reference.rs"]
 mod tests;
+
+const fn subdivision_rank(value: Option<char>) -> u32 {
+    match value {
+        Some(letter) => letter as u32,
+        None => 0,
+    }
+}

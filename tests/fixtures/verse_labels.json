@@ -1,0 +1,954 @@
+[
+  {
+    "id": "label_a",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥A–٦a "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥A–٦a "
+      },
+      "display": "5a-6a",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "a"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "a"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_b",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥B–٦b "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥B–٦b "
+      },
+      "display": "5b-6b",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "b"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "b"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_c",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥C–٦c "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥C–٦c "
+      },
+      "display": "5c-6c",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "c"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "c"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_d",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥D–٦d "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥D–٦d "
+      },
+      "display": "5d-6d",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "d"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "d"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_e",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥E–٦e "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥E–٦e "
+      },
+      "display": "5e-6e",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "e"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "e"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_f",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥F–٦f "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥F–٦f "
+      },
+      "display": "5f-6f",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "f"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "f"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_g",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥G–٦g "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥G–٦g "
+      },
+      "display": "5g-6g",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "g"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "g"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_h",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥H–٦h "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥H–٦h "
+      },
+      "display": "5h-6h",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "h"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "h"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_i",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥I–٦i "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥I–٦i "
+      },
+      "display": "5i-6i",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "i"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "i"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_j",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥J–٦j "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥J–٦j "
+      },
+      "display": "5j-6j",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "j"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "j"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_k",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥K–٦k "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥K–٦k "
+      },
+      "display": "5k-6k",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "k"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "k"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_l",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥L–٦l "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥L–٦l "
+      },
+      "display": "5l-6l",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "l"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "l"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_m",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥M–٦m "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥M–٦m "
+      },
+      "display": "5m-6m",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "m"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "m"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_n",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥N–٦n "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥N–٦n "
+      },
+      "display": "5n-6n",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "n"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "n"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_o",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥O–٦o "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥O–٦o "
+      },
+      "display": "5o-6o",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "o"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "o"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_p",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥P–٦p "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥P–٦p "
+      },
+      "display": "5p-6p",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "p"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "p"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_q",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥Q–٦q "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥Q–٦q "
+      },
+      "display": "5q-6q",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "q"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "q"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_r",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥R–٦r "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥R–٦r "
+      },
+      "display": "5r-6r",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "r"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "r"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_s",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥S–٦s "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥S–٦s "
+      },
+      "display": "5s-6s",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "s"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "s"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_t",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥T–٦t "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥T–٦t "
+      },
+      "display": "5t-6t",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "t"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "t"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_u",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥U–٦u "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥U–٦u "
+      },
+      "display": "5u-6u",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "u"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "u"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_v",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥V–٦v "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥V–٦v "
+      },
+      "display": "5v-6v",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "v"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "v"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_w",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥W–٦w "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥W–٦w "
+      },
+      "display": "5w-6w",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "w"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "w"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_x",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥X–٦x "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥X–٦x "
+      },
+      "display": "5x-6x",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "x"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "x"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_y",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥Y–٦y "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥Y–٦y "
+      },
+      "display": "5y-6y",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "y"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "y"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_z",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥Z–٦z "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥Z–٦z "
+      },
+      "display": "5z-6z",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "z"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "z"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_shape_0",
+    "operation": "verse_label",
+    "input": {
+      "text": "3–4"
+    },
+    "expected": {
+      "value": {
+        "label": "3–4"
+      },
+      "display": "3-4",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 3
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 4
+        }
+      }
+    }
+  },
+  {
+    "id": "label_shape_1",
+    "operation": "verse_label",
+    "input": {
+      "text": "5a"
+    },
+    "expected": {
+      "value": {
+        "label": "5a"
+      },
+      "display": "5a",
+      "reference": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 1,
+        "verse": 5,
+        "subdivision": "a"
+      }
+    }
+  },
+  {
+    "id": "label_shape_2",
+    "operation": "verse_label",
+    "input": {
+      "text": "5A-5B"
+    },
+    "expected": {
+      "value": {
+        "label": "5A-5B"
+      },
+      "display": "5a-5b",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "a"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "b"
+        }
+      }
+    }
+  },
+  {
+    "id": "label_shape_3",
+    "operation": "verse_label",
+    "input": {
+      "text": " ٥Ａ–٦b "
+    },
+    "expected": {
+      "value": {
+        "label": " ٥Ａ–٦b "
+      },
+      "display": "5a-6b",
+      "reference": {
+        "type": "range",
+        "start": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 5,
+          "subdivision": "a"
+        },
+        "end": {
+          "type": "verse",
+          "book": "jo",
+          "chapter": 1,
+          "verse": 6,
+          "subdivision": "b"
+        }
+      }
+    }
+  },
+  {
+    "id": "invalid_label_0",
+    "operation": "verse_label",
+    "input": {
+      "text": ""
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "invalid_label_1",
+    "operation": "verse_label",
+    "input": {
+      "text": "0a"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "invalid_label_2",
+    "operation": "verse_label",
+    "input": {
+      "text": "1000b"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "invalid_label_3",
+    "operation": "verse_label",
+    "input": {
+      "text": "5ab"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "invalid_label_4",
+    "operation": "verse_label",
+    "input": {
+      "text": "5b-5a"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "invalid_label_5",
+    "operation": "verse_label",
+    "input": {
+      "text": "5a-5a"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "invalid_label_6",
+    "operation": "verse_label",
+    "input": {
+      "text": "5a-5"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "invalid_label_7",
+    "operation": "verse_label",
+    "input": {
+      "text": "5 a"
+    },
+    "expected_error": "invalid_reference"
+  }
+]

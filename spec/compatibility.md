@@ -1,0 +1,26 @@
+# Compatibility requirements
+
+Each package executes every shared fixture. No language allowlist or silent
+skip may hide a failed contract case. Native suites supplement these fixtures.
+
+Errors normalize to stable existing codes for empty input, unknown books,
+numeric bounds and descending ranges. Identifier parser errors use the existing
+identifier codes. Malformed syntax can have component-specific diagnostic
+precedence; fixtures use an `invalid_reference` semantic category when exact
+codes legitimately differ. This category requires failure, never a success.
+
+Source spans use native offsets: UTF-16 units in Dart, Unicode code points in
+Python, UTF-8 bytes in Rust. Shared extraction cases compare exact source text
+and parsed passages, avoiding artificial offset conversions. Native tests cover
+offset correctness.
+
+Existing Python/Rust extra aliases and punctuation are preserved; a common alias
+must retain its documented resolution. Rust accepts underscore locale tags,
+offers FromStr/convenience parsing and a hyphenated CLI, and gates JSON behind
+serde. Dart legacy helpers retain their older grammar. These conventions are
+intentional. Pre-migration Python/Rust do not support Dart 1.2 subdivisions or
+VerseLabel; the migration ports those capabilities without changing old calls.
+
+Installed packages contain their generated data. Consumers never need data/
+or tests/ from the monorepo. Shared tests run in a checkout; ordinary native
+package tests remain usable in standalone distributables.

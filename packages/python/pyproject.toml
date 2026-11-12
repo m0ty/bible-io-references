@@ -31,10 +31,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/m0ty/bible-io-references-py"
-Repository = "https://github.com/m0ty/bible-io-references-py"
-Issues = "https://github.com/m0ty/bible-io-references-py/issues"
-Changelog = "https://github.com/m0ty/bible-io-references-py/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/m0ty/bible-io-references"
+Repository = "https://github.com/m0ty/bible-io-references"
+Issues = "https://github.com/m0ty/bible-io-references/issues"
+Changelog = "https://github.com/m0ty/bible-io-references/blob/main/packages/python/CHANGELOG.md"
 
 [project.scripts]
 bible-io-references = "bible_io_references.cli:main"
@@ -57,3 +57,6 @@ default-groups = ["dev"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bible_io_references"]
+
+[tool.ruff]
+target-version = "py310"

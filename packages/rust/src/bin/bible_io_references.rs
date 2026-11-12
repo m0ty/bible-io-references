@@ -474,8 +474,12 @@ fn reference_json(reference: Reference) -> String {
 }
 
 fn verse_json(verse: VerseRef) -> String {
+    let suffix = verse
+        .subdivision()
+        .map(|letter| format!(",\"subdivision\":\"{letter}\""))
+        .unwrap_or_default();
     format!(
-        "{{\"type\":\"verse\",\"book\":{},\"chapter\":{},\"verse\":{}}}",
+        "{{\"type\":\"verse\",\"book\":{},\"chapter\":{},\"verse\":{}{suffix}}}",
         json_string(verse.book().abbreviation()),
         verse.chapter(),
         verse.verse()

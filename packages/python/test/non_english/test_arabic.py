@@ -61,12 +61,8 @@ def test_parse_arabic_book_abbreviations(expected_book):
         ("يو", {BibleBookEnum.Joel, BibleBookEnum.John}),
     ],
 )
-def test_documented_arabic_ambiguities_are_visible_in_metadata(
-    alias, expected_books
-):
-    parsed = ReferenceParser().parse_verse_detailed(
-        f"{alias} 1:1", language=LANGUAGE
-    )
+def test_documented_arabic_ambiguities_are_visible_in_metadata(alias, expected_books):
+    parsed = ReferenceParser().parse_verse_detailed(f"{alias} 1:1", language=LANGUAGE)
 
     match = parsed.metadata.book_matches[0]
     assert {match.selected.book, *(item.book for item in match.alternatives)} == (

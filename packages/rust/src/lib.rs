@@ -13,6 +13,8 @@ pub mod normalize;
 pub mod parser;
 pub mod passage;
 pub mod reference;
+pub mod verse_label;
+pub use verse_label::VerseLabel;
 #[cfg(feature = "serde")]
 mod serde_impl;
 

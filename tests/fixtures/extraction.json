@@ -1,0 +1,114 @@
+[
+  {
+    "id": "extract_0",
+    "operation": "extract",
+    "input": {
+      "text": "See John 1:5a and Jude 5b."
+    },
+    "expected": [
+      {
+        "source": "John 1:5a",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "jo",
+              "chapter": 1,
+              "verse": 5,
+              "subdivision": "a"
+            }
+          ]
+        }
+      },
+      {
+        "source": "Jude 5b",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "jd",
+              "chapter": 1,
+              "verse": 5,
+              "subdivision": "b"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_1",
+    "operation": "extract",
+    "input": {
+      "text": "😀 Read John 3:16a–16b today."
+    },
+    "expected": [
+      {
+        "source": "John 3:16a–16b",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "range",
+              "start": {
+                "type": "verse",
+                "book": "jo",
+                "chapter": 3,
+                "verse": 16,
+                "subdivision": "a"
+              },
+              "end": {
+                "type": "verse",
+                "book": "jo",
+                "chapter": 3,
+                "verse": 16,
+                "subdivision": "b"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_2",
+    "operation": "extract",
+    "input": {
+      "text": "Read Juan 3:16a,16b now."
+    },
+    "expected": [
+      {
+        "source": "Juan 3:16a,16b",
+        "value": {
+          "type": "verses",
+          "selections": [
+            {
+              "type": "verse",
+              "book": "jo",
+              "chapter": 3,
+              "verse": 16,
+              "subdivision": "a"
+            },
+            {
+              "type": "verse",
+              "book": "jo",
+              "chapter": 3,
+              "verse": 16,
+              "subdivision": "b"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "extract_3",
+    "operation": "extract",
+    "input": {
+      "text": "No references here."
+    },
+    "expected": []
+  }
+]

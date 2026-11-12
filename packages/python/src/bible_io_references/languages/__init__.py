@@ -33,9 +33,7 @@ BookTermTable = Mapping[BibleBookEnum, tuple[str, ...]]
 def _freeze_table(
     table: Mapping[BibleBookEnum, Iterable[str]],
 ) -> BookTermTable:
-    return MappingProxyType(
-        {book: tuple(terms) for book, terms in table.items()}
-    )
+    return MappingProxyType({book: tuple(terms) for book, terms in table.items()})
 
 
 def _freeze_registry(

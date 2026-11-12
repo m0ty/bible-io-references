@@ -1,0 +1,34 @@
+[
+  {
+    "id": "normalize_0",
+    "operation": "normalize",
+    "input": {
+      "text": "‏John１：١٦Ａ"
+    },
+    "expected": "John1:16A"
+  },
+  {
+    "id": "normalize_1",
+    "operation": "normalize",
+    "input": {
+      "text": "John 1—2"
+    },
+    "expected": "John 1-2"
+  },
+  {
+    "id": "normalize_2",
+    "operation": "normalize",
+    "input": {
+      "text": "יוֹחָנָן 3:16"
+    },
+    "expected": "יוחנן 3:16"
+  },
+  {
+    "id": "normalize_3",
+    "operation": "normalize",
+    "input": {
+      "text": " John 3:16"
+    },
+    "expected": " John 3:16"
+  }
+]

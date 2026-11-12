@@ -343,9 +343,7 @@ def normalize_reference_input_detailed(value: str) -> NormalizedInput:
 
         normalized_characters.append(_normalize_character(character))
         mapped_start = (
-            pending_removed_start
-            if pending_removed_start is not None
-            else source_start
+            pending_removed_start if pending_removed_start is not None else source_start
         )
         pending_removed_start = None
         source_spans.append(SourceSpan(mapped_start, source_end))

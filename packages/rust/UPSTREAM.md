@@ -1,3 +1,14 @@
+# Current monorepo contract
+
+This package now implements shared spec **1.0.0**, extracted from Dart **1.2.0**
+(commit `9a3ac68`), including verse subdivisions and VerseLabel. All 491 shared
+fixtures execute in the native suite. See [specification](../../spec/README.md)
+and [migration evidence](../../docs/verification.md). The audit below is preserved
+as a historical account of the pre-migration 1.1 baseline; its external parity
+workflow and pin advancement instructions are superseded by root CI and AGENTS.md.
+
+---
+
 # Dart Upstream Parity
 
 The authoritative behavioral source for this crate is the Dart package at

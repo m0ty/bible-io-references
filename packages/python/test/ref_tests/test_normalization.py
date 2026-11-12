@@ -94,8 +94,7 @@ def test_removes_invisible_controls_variation_selectors_and_marks() -> None:
     assert normalize_reference_input("Ge\u0301ne\u0302sis JOHN") == "Genesis JOHN"
     assert (
         normalize_reference_input(
-            "\u05d1\u05b0\u05bc\u05e8\u05b5\u05d0"
-            "\u05e9\u05b4\u05c1\u05d9\u05ea"
+            "\u05d1\u05b0\u05bc\u05e8\u05b5\u05d0\u05e9\u05b4\u05c1\u05d9\u05ea"
         )
         == "\u05d1\u05e8\u05d0\u05e9\u05d9\u05ea"
     )

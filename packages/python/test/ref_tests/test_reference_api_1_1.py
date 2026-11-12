@@ -81,9 +81,7 @@ def test_modern_parser_normalizes_unicode_syntax(source: str) -> None:
 
 def test_modern_parser_accepts_book_coordinate_adjacency() -> None:
     assert str(VerseRef.parse("John3:16")) == "John 3:16"
-    assert str(VerseRangeRef.parse("1John1:1-2John1:2")) == (
-        "1 John 1:1-2 John 1:2"
-    )
+    assert str(VerseRangeRef.parse("1John1:1-2John1:2")) == ("1 John 1:1-2 John 1:2")
 
 
 def test_try_parse_and_typed_result_apis_preserve_strict_shapes() -> None:
@@ -118,9 +116,7 @@ def test_configurable_parser_aliases_priority_ambiguity_and_metadata() -> None:
     assert preferred.metadata.has_ambiguity
     assert preferred.metadata.detected_language is BibleLanguageEnum.SPANISH
 
-    rejecting = ReferenceParser(
-        ambiguity_policy=ReferenceAmbiguityPolicy.REJECT
-    )
+    rejecting = ReferenceParser(ambiguity_policy=ReferenceAmbiguityPolicy.REJECT)
     with pytest.raises(ParseVerseRefError) as error:
         rejecting.parse("jn 1:1")
     assert error.value.error_code is ReferenceParseErrorCode.AMBIGUOUS_BOOK
@@ -128,9 +124,7 @@ def test_configurable_parser_aliases_priority_ambiguity_and_metadata() -> None:
 
 def test_language_specific_custom_alias_enables_reserved_language() -> None:
     parser = ReferenceParser(
-        aliases_by_language={
-            BibleLanguageEnum.GREEK: {"agapito": BibleBookEnum.John}
-        }
+        aliases_by_language={BibleLanguageEnum.GREEK: {"agapito": BibleBookEnum.John}}
     )
 
     parsed = parser.parse_detailed("agapito 3:16", language="el")
@@ -201,9 +195,12 @@ def test_checked_copies_and_localized_formatter() -> None:
 
     formatter = ReferenceFormatter.for_language("es").with_book_name_style("short")
     assert formatter.format_reference(verse) == "Jn 3:16"
-    assert ReferenceFormatter.for_language("es").format_reference(
-        VerseRangeRef.parse("John 3:16-18")
-    ) == "Juan 3:16-18"
+    assert (
+        ReferenceFormatter.for_language("es").format_reference(
+            VerseRangeRef.parse("John 3:16-18")
+        )
+        == "Juan 3:16-18"
+    )
 
 
 @pytest.mark.parametrize(

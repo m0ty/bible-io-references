@@ -14,7 +14,11 @@ from typing import TypeAlias
 
 from .bible_book_enums import BibleBookEnum
 from .language_enums import BibleLanguageEnum
-from .normalization import NormalizedInput, SourceSpan, normalize_reference_input_detailed
+from .normalization import (
+    NormalizedInput,
+    SourceSpan,
+    normalize_reference_input_detailed,
+)
 from .parser import Parsed, ReferenceParseMetadata
 from .passages import (
     BookPassage,
@@ -650,7 +654,15 @@ def _can_end_at(source: str, index: int) -> bool:
 
 
 def _can_numeric_end_at(source: str, index: int) -> bool:
-    return _can_end_at(source, index) and _is_ascii_digit(source[index - 1])
+    return _can_end_at(source, index) and (
+        _is_ascii_digit(source[index - 1])
+        or (
+            index >= 2
+            and source[index - 1].isascii()
+            and source[index - 1].isalpha()
+            and _is_ascii_digit(source[index - 2])
+        )
+    )
 
 
 def _has_safe_outer_boundaries(source: str, start: int, end: int) -> bool:

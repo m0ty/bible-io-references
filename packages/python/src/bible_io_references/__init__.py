@@ -1,6 +1,7 @@
 """Parse, format, serialize, and extract multilingual Bible references."""
 
 from importlib.metadata import PackageNotFoundError, version
+from .verse_label import VerseLabel
 
 from .bible_book_enums import BibleBookEnum, ParseBibleBookError
 from .extraction import (
@@ -100,6 +101,7 @@ Book = BibleBookEnum
 Language = BibleLanguageEnum
 
 __all__ = [
+    "VerseLabel",
     "AUTO_LANGUAGE_COLLISIONS",
     "AUTO_LANGUAGE_PRECEDENCE",
     "BIBLE_BOOK_IDENTIFIERS",

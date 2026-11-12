@@ -184,8 +184,6 @@ static ARABIC_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::Baruch, names: &["باروخ", "سفر باروخ"], abbreviations: &["باروخ", "سفر باروخ", "با"] },
     LocalizedBook { book: Book::FirstMaccabees, names: &["1 المكابيين", "المكابيين الأول", "المكابين الأول", "سفر المكابيين الأول"], abbreviations: &["1 المكابيين", "المكابيين الأول", "المكابين الأول", "سفر المكابيين الأول", "1مك"] },
     LocalizedBook { book: Book::SecondMaccabees, names: &["2 المكابيين", "المكابيين الثاني", "المكابين الثاني", "سفر المكابيين الثاني"], abbreviations: &["2 المكابيين", "المكابيين الثاني", "المكابين الثاني", "سفر المكابيين الثاني", "2مك"] },
-    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 المكابيين", "المكابيين الثالث", "المكابين الثالث", "سفر المكابيين الثالث"], abbreviations: &["3 المكابيين", "المكابيين الثالث", "المكابين الثالث", "سفر المكابيين الثالث", "3مك"] },
-    LocalizedBook { book: Book::FourthMaccabees, names: &["4 المكابيين", "المكابيين الرابع", "المكابين الرابع", "سفر المكابيين الرابع"], abbreviations: &["4 المكابيين", "المكابيين الرابع", "المكابين الرابع", "سفر المكابيين الرابع", "4مك"] },
     LocalizedBook { book: Book::EstherAdditions, names: &["تتمة أستير", "تتمة سفر أستير", "أستير (اليونانية)", "إضافات أستير"], abbreviations: &["تتمة أستير", "تتمة سفر أستير", "أستير (اليونانية)", "إضافات أستير", "أس+"] },
     LocalizedBook { book: Book::DanielSongOfThree, names: &["صلاة عزريا وتسبحة الفتية الثلاثة", "تسبحة الفتية الثلاثة", "نشيد الفتية الثلاثة"], abbreviations: &["صلاة عزريا وتسبحة الفتية الثلاثة", "تسبحة الفتية الثلاثة", "نشيد الفتية الثلاثة", "دا+"] },
     LocalizedBook { book: Book::DanielSusanna, names: &["سوسنة", "قصة سوسنة"], abbreviations: &["سوسنة", "قصة سوسنة", "سوس"] },
@@ -194,6 +192,8 @@ static ARABIC_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::SecondEsdras, names: &["2 عزرا", "إسدراس الثاني", "كتاب إسدراس الثاني", "رؤيا إسدراس"], abbreviations: &["2 عزرا", "إسدراس الثاني", "كتاب إسدراس الثاني", "رؤيا إسدراس", "2عز"] },
     LocalizedBook { book: Book::PrayerOfManasseh, names: &["صلاة منسى", "صلاة منسّى", "صلاة منسى الملك"], abbreviations: &["صلاة منسى", "صلاة منسّى", "صلاة منسى الملك", "من"] },
     LocalizedBook { book: Book::Psalm151, names: &["مزمور 151"], abbreviations: &["مزمور 151", "مز151"] },
+    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 المكابيين", "المكابيين الثالث", "المكابين الثالث", "سفر المكابيين الثالث"], abbreviations: &["3 المكابيين", "المكابيين الثالث", "المكابين الثالث", "سفر المكابيين الثالث", "3مك"] },
+    LocalizedBook { book: Book::FourthMaccabees, names: &["4 المكابيين", "المكابيين الرابع", "المكابين الرابع", "سفر المكابيين الرابع"], abbreviations: &["4 المكابيين", "المكابيين الرابع", "المكابين الرابع", "سفر المكابيين الرابع", "4مك"] },
 ];
 
 #[rustfmt::skip]
@@ -271,8 +271,6 @@ static CHINESE_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::Baruch, names: &["巴录书", "巴錄書", "巴路克", "巴路克"], abbreviations: &["巴录", "巴錄", "巴", "巴路克"] },
     LocalizedBook { book: Book::FirstMaccabees, names: &["马加比一书", "馬加比一書", "马加比传上", "馬加比傳上", "玛加伯上", "瑪加伯上"], abbreviations: &["马加比一", "馬加比一", "马加比上", "馬加比上", "玛加伯上", "瑪加伯上", "马加比传上", "馬加比傳上"] },
     LocalizedBook { book: Book::SecondMaccabees, names: &["马加比二书", "馬加比二書", "马加比传下", "馬加比傳下", "玛加伯下", "瑪加伯下"], abbreviations: &["马加比二", "馬加比二", "马加比下", "馬加比下", "玛加伯下", "瑪加伯下", "马加比传下", "馬加比傳下"] },
-    LocalizedBook { book: Book::ThirdMaccabees, names: &["马加比三书", "馬加比三書", "玛加伯三", "瑪加伯三", "玛喀维传三", "瑪喀維傳三"], abbreviations: &["马加比三", "馬加比三", "玛加伯三", "瑪加伯三", "马加比三书", "馬加比三書"] },
-    LocalizedBook { book: Book::FourthMaccabees, names: &["马加比四书", "馬加比四書", "玛加伯四", "瑪加伯四", "玛喀维传四", "瑪喀維傳四"], abbreviations: &["马加比四", "馬加比四", "玛加伯四", "瑪加伯四", "马加比四书", "馬加比四書"] },
     LocalizedBook { book: Book::EstherAdditions, names: &["以斯帖补编", "以斯帖補編", "以斯帖补篇", "以斯帖補篇", "以斯帖记补编", "以斯帖記補編"], abbreviations: &["斯补", "斯補", "以斯帖补编", "以斯帖補編", "以斯帖补篇", "以斯帖補篇"] },
     LocalizedBook { book: Book::DanielSongOfThree, names: &["三童歌", "三童歌", "三青年赞美上主歌", "三青年讚美上主歌"], abbreviations: &["三童歌"] },
     LocalizedBook { book: Book::DanielSusanna, names: &["苏撒拿传", "蘇撒拿傳", "苏撒拿", "蘇撒拿"], abbreviations: &["苏撒拿", "蘇撒拿"] },
@@ -281,6 +279,8 @@ static CHINESE_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::SecondEsdras, names: &["以斯拉续编下卷", "以斯拉續編下卷", "以斯拉下", "以斯拉下", "埃斯德拉斯二书", "埃斯德拉斯二書"], abbreviations: &["以斯拉续编下卷", "以斯拉續編下卷"] },
     LocalizedBook { book: Book::PrayerOfManasseh, names: &["玛拿西祷言", "瑪拿西禱言", "玛拿西祷词", "瑪拿西禱詞", "默纳舍祷词", "默納舍禱詞"], abbreviations: &["玛拿西祷言", "瑪拿西禱言", "玛拿西祷词", "瑪拿西禱詞"] },
     LocalizedBook { book: Book::Psalm151, names: &["诗篇151", "詩篇151", "诗篇第151篇", "詩篇第151篇", "诗篇增补", "詩篇增補"], abbreviations: &["诗151", "詩151", "诗篇151", "詩篇151", "诗篇增补", "詩篇增補"] },
+    LocalizedBook { book: Book::ThirdMaccabees, names: &["马加比三书", "馬加比三書", "玛加伯三", "瑪加伯三", "玛喀维传三", "瑪喀維傳三"], abbreviations: &["马加比三", "馬加比三", "玛加伯三", "瑪加伯三", "马加比三书", "馬加比三書"] },
+    LocalizedBook { book: Book::FourthMaccabees, names: &["马加比四书", "馬加比四書", "玛加伯四", "瑪加伯四", "玛喀维传四", "瑪喀維傳四"], abbreviations: &["马加比四", "馬加比四", "玛加伯四", "瑪加伯四", "马加比四书", "馬加比四書"] },
 ];
 
 #[rustfmt::skip]
@@ -358,8 +358,6 @@ static FRENCH_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::Baruch, names: &["Baruch", "Livre de Baruch"], abbreviations: &["Ba", "ba", "BAR", "Bar", "bar"] },
     LocalizedBook { book: Book::FirstMaccabees, names: &["1 Maccabées", "1 Maccabees", "Premier Livre des Martyrs d'Israël", "Premier livre des Martyrs d'Israël"], abbreviations: &["1 M", "1M", "1m", "1 Mac", "1Mac", "1MA", "1Macc", "1macc"] },
     LocalizedBook { book: Book::SecondMaccabees, names: &["2 Maccabées", "2 Maccabees", "Deuxième Livre des Martyrs d'Israël", "Deuxieme Livre des Martyrs d'Israël"], abbreviations: &["2 M", "2M", "2m", "2 Mac", "2Mac", "2MA", "2Macc", "2macc"] },
-    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 Maccabées", "3 Maccabees"], abbreviations: &["3 M", "3M", "3m", "3MA", "3Macc", "3macc"] },
-    LocalizedBook { book: Book::FourthMaccabees, names: &["4 Maccabées", "4 Maccabees"], abbreviations: &["4 M", "4M", "4m", "4MA", "4Macc", "4macc"] },
     LocalizedBook { book: Book::EstherAdditions, names: &["Esther grec", "Esther (grec)", "Esther grecque", "Additions à Esther", "Additions a Esther"], abbreviations: &["Est gr", "Estgr", "est gr", "estgr", "ESG", "EsthGr", "esthgr"] },
     LocalizedBook { book: Book::DanielSongOfThree, names: &["Prière d'Azarya", "Prière d'Azaria", "Priere d'Azarya", "Priere d'Azaria", "Cantique des trois jeunes gens", "Cantique des trois enfants", "Cantique des trois amis de Daniel", "Le cantique des trois amis de Daniel"], abbreviations: &["Dn gr", "Dn gr 3", "dn gr", "dn gr 3", "S3Y", "PrAzar", "prazar"] },
     LocalizedBook { book: Book::DanielSusanna, names: &["Suzanne", "Susanne", "Suzanne et les vieillards", "Histoire de Suzanne"], abbreviations: &["Sus", "sus", "SUS"] },
@@ -368,6 +366,8 @@ static FRENCH_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::SecondEsdras, names: &["2 Esdras", "Deuxième Esdras", "4 Esdras", "Quatrième Esdras", "4 Esd", "4Esd", "2Esd"], abbreviations: &["2Esd", "2esd", "2ES", "4 Esd", "4Esd", "4 esd", "4esd"] },
     LocalizedBook { book: Book::PrayerOfManasseh, names: &["Prière de Manassé", "Priere de Manasse", "Prière de Manassé", "Priere de Manasse"], abbreviations: &["Mn", "mn", "MAN", "PrMan", "prman"] },
     LocalizedBook { book: Book::Psalm151, names: &["Psaume 151", "psaume 151"], abbreviations: &["Ps151", "ps151", "Ps 151", "ps 151", "AddPs", "addps", "PS2"] },
+    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 Maccabées", "3 Maccabees"], abbreviations: &["3 M", "3M", "3m", "3MA", "3Macc", "3macc"] },
+    LocalizedBook { book: Book::FourthMaccabees, names: &["4 Maccabées", "4 Maccabees"], abbreviations: &["4 M", "4M", "4m", "4MA", "4Macc", "4macc"] },
 ];
 
 #[rustfmt::skip]
@@ -445,8 +445,6 @@ static GERMAN_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::Baruch, names: &["Baruch"], abbreviations: &["Bar", "bar", "BAR"] },
     LocalizedBook { book: Book::FirstMaccabees, names: &["1. Makkabäer", "1 Makkabäer"], abbreviations: &["1Makk", "1 Makk", "1. Makk", "1MA"] },
     LocalizedBook { book: Book::SecondMaccabees, names: &["2. Makkabäer", "2 Makkabäer"], abbreviations: &["2Makk", "2 Makk", "2. Makk", "2MA"] },
-    LocalizedBook { book: Book::ThirdMaccabees, names: &["3. Makkabäer", "3 Makkabäer"], abbreviations: &["3Makk", "3 Makk", "3. Makk", "3MA", "3Macc", "3macc"] },
-    LocalizedBook { book: Book::FourthMaccabees, names: &["4. Makkabäer", "4 Makkabäer"], abbreviations: &["4Makk", "4 Makk", "4. Makk", "4MA", "4Macc", "4macc"] },
     LocalizedBook { book: Book::EstherAdditions, names: &["Zusätze zu Esther", "Esther (Zusätze)"], abbreviations: &["St zu Est", "StzuEst", "EstZ", "estz", "ESG", "EsthGr", "esthgr"] },
     LocalizedBook { book: Book::DanielSongOfThree, names: &["Gebet Asarjas", "Gesang der drei Männer"], abbreviations: &["S3Y", "PrAzar", "prazar", "Gesang der drei Männer", "Gebet Asarjas"] },
     LocalizedBook { book: Book::DanielSusanna, names: &["Susanna", "Susanna und Daniel", "Geschichte von Susanna und Daniel"], abbreviations: &["Sus", "sus", "SUS", "Susanna"] },
@@ -455,6 +453,8 @@ static GERMAN_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::SecondEsdras, names: &["2 Esdras", "2. Esdras", "Esra (lateinische Ergänzung)", "4. Esra", "4 Esra"], abbreviations: &["2ES", "2Esd", "2esd", "2 Esd", "4Esra", "4 Esra"] },
     LocalizedBook { book: Book::PrayerOfManasseh, names: &["Gebet des Manasse", "Gebet Manasses", "Gebet Manesses"], abbreviations: &["Geb.Man", "GebMan", "MAN", "PrMan", "prman"] },
     LocalizedBook { book: Book::Psalm151, names: &["Psalm 151"], abbreviations: &["Ps151", "ps151", "PS2", "AddPs", "addps"] },
+    LocalizedBook { book: Book::ThirdMaccabees, names: &["3. Makkabäer", "3 Makkabäer"], abbreviations: &["3Makk", "3 Makk", "3. Makk", "3MA", "3Macc", "3macc"] },
+    LocalizedBook { book: Book::FourthMaccabees, names: &["4. Makkabäer", "4 Makkabäer"], abbreviations: &["4Makk", "4 Makk", "4. Makk", "4MA", "4Macc", "4macc"] },
 ];
 
 #[rustfmt::skip]
@@ -532,8 +532,6 @@ static HEBREW_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::Baruch, names: &["ברוך", "ספר ברוך"], abbreviations: &["ברוך", "BAR", "Bar"] },
     LocalizedBook { book: Book::FirstMaccabees, names: &["מקבים א", "מקבים א׳", "מקבים א'", "מכבים א", "חשמונאים א", "חשמונאים א׳", "חשמונאים א'"], abbreviations: &["מקבים א", "מכבים א", "חשמונאים א", "1MA", "1Macc"] },
     LocalizedBook { book: Book::SecondMaccabees, names: &["מקבים ב", "מקבים ב׳", "מקבים ב'", "מכבים ב", "חשמונאים ב", "חשמונאים ב׳", "חשמונאים ב'"], abbreviations: &["מקבים ב", "מכבים ב", "חשמונאים ב", "2MA", "2Macc"] },
-    LocalizedBook { book: Book::ThirdMaccabees, names: &["מקבים ג", "מקבים ג׳", "מקבים ג'", "מכבים ג"], abbreviations: &["מקבים ג", "מכבים ג", "3MA", "3Macc"] },
-    LocalizedBook { book: Book::FourthMaccabees, names: &["מקבים ד", "מקבים ד׳", "מקבים ד'", "מכבים ד"], abbreviations: &["מקבים ד", "מכבים ד", "4MA", "4Macc"] },
     LocalizedBook { book: Book::EstherAdditions, names: &["תוספות למגילת אסתר", "תוספות לאסתר", "אסתר (יוונית)", "אסתר יוונית"], abbreviations: &["תוספות לאסתר", "תוספות למגילת אסתר", "ESG", "EsthGr"] },
     LocalizedBook { book: Book::DanielSongOfThree, names: &["תפילת עזריה", "תפילת עזריה ושירת שלושת האנשים", "שירת שלושת האנשים", "שירת שלושת הנערים", "תפילת עזריה ושיר שלושת האנשים בתוך הכבשן"], abbreviations: &["תפילת עזריה", "שירת שלושת האנשים", "S3Y", "PrAzar"] },
     LocalizedBook { book: Book::DanielSusanna, names: &["שושנה", "מעשה שושנה", "דניאל (שושנה)"], abbreviations: &["שושנה", "מעשה שושנה", "SUS", "Sus"] },
@@ -542,6 +540,8 @@ static HEBREW_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::SecondEsdras, names: &["חזון עזרא", "עזרא הרביעי", "עזרא ד׳", "עזרא ד'"], abbreviations: &["חזון עזרא", "עזרא הרביעי", "2ES", "2Esd"] },
     LocalizedBook { book: Book::PrayerOfManasseh, names: &["תפילת מנשה", "תפילת מנשה מלך יהודה"], abbreviations: &["תפילת מנשה", "MAN", "PrMan"] },
     LocalizedBook { book: Book::Psalm151, names: &["תהילים קנא", "תהלים קנא", "מזמור קנא", "תהילים 151", "תהלים 151"], abbreviations: &["תהילים קנא", "תהלים קנא", "מזמור קנא", "PS2", "AddPs"] },
+    LocalizedBook { book: Book::ThirdMaccabees, names: &["מקבים ג", "מקבים ג׳", "מקבים ג'", "מכבים ג"], abbreviations: &["מקבים ג", "מכבים ג", "3MA", "3Macc"] },
+    LocalizedBook { book: Book::FourthMaccabees, names: &["מקבים ד", "מקבים ד׳", "מקבים ד'", "מכבים ד"], abbreviations: &["מקבים ד", "מכבים ד", "4MA", "4Macc"] },
 ];
 
 #[rustfmt::skip]
@@ -619,8 +619,6 @@ static HINDI_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::Baruch, names: &["बारूक", "बारूक का ग्रन्थ"], abbreviations: &["बारूक"] },
     LocalizedBook { book: Book::FirstMaccabees, names: &["मक्काबियों का पहला ग्रन्थ", "1 मक्काबियों"], abbreviations: &["1 मक्काबियों", "मक्काबियों का पहला ग्रन्थ"] },
     LocalizedBook { book: Book::SecondMaccabees, names: &["मक्काबियों का दूसरा ग्रन्थ", "2 मक्काबियों"], abbreviations: &["2 मक्काबियों", "मक्काबियों का दूसरा ग्रन्थ"] },
-    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 मक्काबियों", "3 मक्काबियों का ग्रन्थ"], abbreviations: &["3 मक्काबियों"] },
-    LocalizedBook { book: Book::FourthMaccabees, names: &["4 मक्काबियों", "4 मक्काबियों का ग्रन्थ"], abbreviations: &["4 मक्काबियों"] },
     LocalizedBook { book: Book::EstherAdditions, names: &["एस्तेर (यूनानी)", "एस्तेर (ग्रीक)", "एस्तेर की यूनानी परिशिष्ट"], abbreviations: &["एस्तेर (यूनानी)", "एस्तेर (ग्रीक)"] },
     LocalizedBook { book: Book::DanielSongOfThree, names: &["दानिय्येल (तीन युवकों का गीत)", "दानिय्येल (तीन जनों का गीत)"], abbreviations: &["तीन युवकों का गीत"] },
     LocalizedBook { book: Book::DanielSusanna, names: &["दानिय्येल (सुसन्ना)", "सुसन्ना"], abbreviations: &["सुसन्ना"] },
@@ -629,6 +627,8 @@ static HINDI_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::SecondEsdras, names: &["2 एस्द्रास", "2 एज़्द्रास"], abbreviations: &["2 एस्द्रास"] },
     LocalizedBook { book: Book::PrayerOfManasseh, names: &["मनश्शे की प्रार्थना", "मनश्शे का प्रार्थना-गीत"], abbreviations: &["मनश्शे की प्रार्थना"] },
     LocalizedBook { book: Book::Psalm151, names: &["भजन 151", "भजन संहिता 151"], abbreviations: &["भजन 151", "भजन संहिता 151"] },
+    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 मक्काबियों", "3 मक्काबियों का ग्रन्थ"], abbreviations: &["3 मक्काबियों"] },
+    LocalizedBook { book: Book::FourthMaccabees, names: &["4 मक्काबियों", "4 मक्काबियों का ग्रन्थ"], abbreviations: &["4 मक्काबियों"] },
 ];
 
 #[rustfmt::skip]
@@ -706,8 +706,6 @@ static INDONESIAN_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::Baruch, names: &["Barukh", "Baruch", "Kitab Barukh"], abbreviations: &["Bar", "Bar.", "bar", "BAR"] },
     LocalizedBook { book: Book::FirstMaccabees, names: &["1 Makabe", "1Makabe", "1 Makabeus"], abbreviations: &["1Mak", "1Mak.", "1 Mak", "1 Mak.", "1MA"] },
     LocalizedBook { book: Book::SecondMaccabees, names: &["2 Makabe", "2Makabe", "2 Makabeus"], abbreviations: &["2Mak", "2Mak.", "2 Mak", "2 Mak.", "2MA"] },
-    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 Makabe", "3Makabe"], abbreviations: &["3Mak", "3Mak.", "3 Mak", "3 Mak.", "3MA"] },
-    LocalizedBook { book: Book::FourthMaccabees, names: &["4 Makabe", "4Makabe"], abbreviations: &["4Mak", "4Mak.", "4 Mak", "4 Mak.", "4MA"] },
     LocalizedBook { book: Book::EstherAdditions, names: &["Tambahan Ester", "Tambahan-tambahan pada Kitab Ester", "Ester (Yunani)", "Ester Yunani"], abbreviations: &["TambEster", "Tamb Ester", "Tambahan Ester", "ESG"] },
     LocalizedBook { book: Book::DanielSongOfThree, names: &["Doa Azarya dan Lagu Pujian Ketiga Pemuda", "Doa Azarya", "Lagu Pujian Ketiga Pemuda", "Nyanyian Tiga Pemuda"], abbreviations: &["DoaAzarya", "Doa Azarya", "NyanyianTigaPemuda", "S3Y"] },
     LocalizedBook { book: Book::DanielSusanna, names: &["Susana", "Kisah Susana", "Kisah Susana dan Daniel"], abbreviations: &["Susana", "SUS"] },
@@ -716,6 +714,8 @@ static INDONESIAN_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::SecondEsdras, names: &["2 Esdras", "4 Esdras"], abbreviations: &["2Esd", "2Esd.", "2 Esd", "2 Esd.", "2ES"] },
     LocalizedBook { book: Book::PrayerOfManasseh, names: &["Doa Manasye", "Doa Manasseh"], abbreviations: &["DoaManasye", "Doa Manasye", "MAN"] },
     LocalizedBook { book: Book::Psalm151, names: &["Mazmur 151"], abbreviations: &["Mazmur151", "Mazmur 151", "Mzm151", "PS2", "AddPs"] },
+    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 Makabe", "3Makabe"], abbreviations: &["3Mak", "3Mak.", "3 Mak", "3 Mak.", "3MA"] },
+    LocalizedBook { book: Book::FourthMaccabees, names: &["4 Makabe", "4Makabe"], abbreviations: &["4Mak", "4Mak.", "4 Mak", "4 Mak.", "4MA"] },
 ];
 
 #[rustfmt::skip]
@@ -967,8 +967,6 @@ static RUSSIAN_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::Baruch, names: &["Варух", "Книга Варуха"], abbreviations: &["вар"] },
     LocalizedBook { book: Book::FirstMaccabees, names: &["1 Маккавейская", "Первая книга Маккавейская"], abbreviations: &["1мак"] },
     LocalizedBook { book: Book::SecondMaccabees, names: &["2 Маккавейская", "Вторая книга Маккавейская"], abbreviations: &["2мак"] },
-    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 Маккавейская", "Третья книга Маккавейская"], abbreviations: &["3мак"] },
-    LocalizedBook { book: Book::FourthMaccabees, names: &["4 Маккавейская", "Четвертая книга Маккавейская", "Четвёртая книга Маккавейская"], abbreviations: &["4мак"] },
     LocalizedBook { book: Book::EstherAdditions, names: &["Есфирь (греческая)", "Есфирь (добавления)", "Есфирь (LXX)"], abbreviations: &["есф(гр)", "ESG", "EsthGr"] },
     LocalizedBook { book: Book::DanielSongOfThree, names: &["Песнь трёх отроков", "Песнь трех отроков", "Молитва Азарии и песнь трёх отроков"], abbreviations: &["песньтрехотроков", "S3Y", "PrAzar"] },
     LocalizedBook { book: Book::DanielSusanna, names: &["Сусанна", "Даниил (Сусанна)"], abbreviations: &["сусанна", "SUS", "Sus"] },
@@ -977,6 +975,8 @@ static RUSSIAN_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::SecondEsdras, names: &["3 Ездры", "Третья книга Ездры"], abbreviations: &["3езд", "3 ез", "2ES", "2Esd"] },
     LocalizedBook { book: Book::PrayerOfManasseh, names: &["Молитва Манассии", "Молитва Манассии, царя Иудейского"], abbreviations: &["молитваман", "MAN", "PrMan"] },
     LocalizedBook { book: Book::Psalm151, names: &["Псалом 151", "Псалтирь (Псалом 151)"], abbreviations: &["пс151", "PS2", "AddPs"] },
+    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 Маккавейская", "Третья книга Маккавейская"], abbreviations: &["3мак"] },
+    LocalizedBook { book: Book::FourthMaccabees, names: &["4 Маккавейская", "Четвертая книга Маккавейская", "Четвёртая книга Маккавейская"], abbreviations: &["4мак"] },
 ];
 
 #[rustfmt::skip]
@@ -1054,8 +1054,6 @@ static SPANISH_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::Baruch, names: &["Baruc", "Baruch"], abbreviations: &["Bar", "bar", "Ba", "ba", "BAR"] },
     LocalizedBook { book: Book::FirstMaccabees, names: &["1 Macabeos", "1º Macabeos", "1° Macabeos"], abbreviations: &["1Mac", "1 Mac", "1M", "1 M", "1MA", "1Macc"] },
     LocalizedBook { book: Book::SecondMaccabees, names: &["2 Macabeos", "2º Macabeos", "2° Macabeos"], abbreviations: &["2Mac", "2 Mac", "2M", "2 M", "2MA", "2Macc"] },
-    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 Macabeos", "3º Macabeos", "3° Macabeos"], abbreviations: &["3Mac", "3 Mac", "3MA", "3Macc"] },
-    LocalizedBook { book: Book::FourthMaccabees, names: &["4 Macabeos", "4º Macabeos", "4° Macabeos"], abbreviations: &["4Mac", "4 Mac", "4MA", "4Macc"] },
     LocalizedBook { book: Book::EstherAdditions, names: &["Ester (griego)", "Ester (Griego)", "Ester griego"], abbreviations: &["EstDC", "estdc", "ESG", "EsthGr", "AddEsth"] },
     LocalizedBook { book: Book::DanielSongOfThree, names: &["Oración de Azarías", "Oracion de Azarias", "Cántico de los tres jóvenes", "Cantico de los tres jovenes", "Oración de Azarías y el Cántico de los tres jóvenes", "Oracion de Azarias y el Cantico de los tres jovenes"], abbreviations: &["S3Y", "PrAzar"] },
     LocalizedBook { book: Book::DanielSusanna, names: &["Susana"], abbreviations: &["Sus", "sus", "SUS"] },
@@ -1064,6 +1062,8 @@ static SPANISH_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::SecondEsdras, names: &["2 Esdras"], abbreviations: &["2ES", "2Esd", "2Esdras", "2 Esd", "4Esr", "4 Esr"] },
     LocalizedBook { book: Book::PrayerOfManasseh, names: &["Oración de Manasés", "Oracion de Manases"], abbreviations: &["Man", "man", "MAN", "PrMan"] },
     LocalizedBook { book: Book::Psalm151, names: &["Salmo 151"], abbreviations: &["Sal151", "sal151", "PS2", "AddPs"] },
+    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 Macabeos", "3º Macabeos", "3° Macabeos"], abbreviations: &["3Mac", "3 Mac", "3MA", "3Macc"] },
+    LocalizedBook { book: Book::FourthMaccabees, names: &["4 Macabeos", "4º Macabeos", "4° Macabeos"], abbreviations: &["4Mac", "4 Mac", "4MA", "4Macc"] },
 ];
 
 #[rustfmt::skip]
@@ -1141,8 +1141,6 @@ static TAGALOG_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::Baruch, names: &["Baruc"], abbreviations: &["bar", "Bar", "BAR"] },
     LocalizedBook { book: Book::FirstMaccabees, names: &["1 Macabeo"], abbreviations: &["1mc", "1Mc", "1MA"] },
     LocalizedBook { book: Book::SecondMaccabees, names: &["2 Macabeo"], abbreviations: &["2mc", "2Mc", "2MA"] },
-    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 Macabeo"], abbreviations: &["3mc", "3Mc", "3MA"] },
-    LocalizedBook { book: Book::FourthMaccabees, names: &["4 Macabeo"], abbreviations: &["4mc", "4Mc", "4MA"] },
     LocalizedBook { book: Book::EstherAdditions, names: &["Ester (Griyego)"], abbreviations: &["esg", "ESG", "EsthGr"] },
     LocalizedBook { book: Book::DanielSongOfThree, names: &["Daniel (Awit ng Tatlong Kabataan)"], abbreviations: &["s3y", "S3Y", "PrAzar"] },
     LocalizedBook { book: Book::DanielSusanna, names: &["Daniel (Susana)"], abbreviations: &["sus", "SUS"] },
@@ -1151,6 +1149,8 @@ static TAGALOG_BOOKS: [LocalizedBook; 83] = [
     LocalizedBook { book: Book::SecondEsdras, names: &["2 Esdras"], abbreviations: &["2es", "2Es", "2ES"] },
     LocalizedBook { book: Book::PrayerOfManasseh, names: &["Panalangin ni Manases"], abbreviations: &["man", "Man", "MAN"] },
     LocalizedBook { book: Book::Psalm151, names: &["Awit 151"], abbreviations: &["ps2", "PS2", "AddPs"] },
+    LocalizedBook { book: Book::ThirdMaccabees, names: &["3 Macabeo"], abbreviations: &["3mc", "3Mc", "3MA"] },
+    LocalizedBook { book: Book::FourthMaccabees, names: &["4 Macabeo"], abbreviations: &["4mc", "4Mc", "4MA"] },
 ];
 
 #[cfg(test)]

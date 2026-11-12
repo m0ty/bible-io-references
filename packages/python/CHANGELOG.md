@@ -1,3 +1,10 @@
+## Unreleased
+
+- Consolidate into BibleIO References monorepo with preserved package identity/version.
+- Port Dart 1.2 subdivisions and source-preserving VerseLabel throughout parsing, ranges, passages, formatting, identifiers, extraction, JSON, and CLI.
+- Preserve existing APIs and add 491 shared compatibility cases plus native subdivision regressions.
+- Generate embedded reference data from the shared canonical inventory, retaining native alias supersets.
+
 # Changelog
 
 ## 1.1.0 - 2026-08-13

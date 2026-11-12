@@ -1,0 +1,155 @@
+[
+  {
+    "id": "ambiguous_alias",
+    "operation": "parse_reference",
+    "input": {
+      "text": "jn 1:1",
+      "ambiguity": "reject"
+    },
+    "expected_error": "ambiguous_book"
+  },
+  {
+    "id": "invalid_0",
+    "operation": "parse_reference",
+    "input": {
+      "text": ""
+    },
+    "expected_error": "empty_reference"
+  },
+  {
+    "id": "invalid_1",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Unknown 1:1"
+    },
+    "expected_error": "unknown_book"
+  },
+  {
+    "id": "invalid_2",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 0:1"
+    },
+    "expected_error": "non_positive_numeric_token"
+  },
+  {
+    "id": "invalid_3",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:0a"
+    },
+    "expected_error": "non_positive_numeric_token"
+  },
+  {
+    "id": "invalid_4",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1000:1"
+    },
+    "expected_error": "numeric_token_out_of_range"
+  },
+  {
+    "id": "invalid_5",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:1000a"
+    },
+    "expected_error": "numeric_token_out_of_range"
+  },
+  {
+    "id": "invalid_6",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:5b-5a"
+    },
+    "expected_error": "same_book_range_not_ascending"
+  },
+  {
+    "id": "invalid_7",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:5a-5a"
+    },
+    "expected_error": "same_book_range_not_ascending"
+  },
+  {
+    "id": "invalid_8",
+    "operation": "parse_reference",
+    "input": {
+      "text": "Acts 1:1-John 1:1"
+    },
+    "expected_error": "cross_book_range_not_ascending"
+  },
+  {
+    "id": "malformed_0",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:5ab"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "malformed_1",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:5a2"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "malformed_2",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:5 a"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "malformed_3",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:5a-b"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "malformed_4",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1a:5"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "malformed_5",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:5a-"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "malformed_6",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:5a-5ab"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "malformed_7",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:5a-5"
+    },
+    "expected_error": "invalid_reference"
+  },
+  {
+    "id": "malformed_8",
+    "operation": "parse_reference",
+    "input": {
+      "text": "John 1:5α"
+    },
+    "expected_error": "invalid_reference"
+  }
+]
