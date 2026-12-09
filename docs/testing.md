@@ -34,6 +34,23 @@ cargo doc --all-features --no-deps --locked
 cargo package --locked
 ```
 
+From packages/csharp:
+
+```sh
+dotnet restore
+dotnet format --verify-no-changes --no-restore
+dotnet build -c Release --no-restore
+dotnet test -c Release --no-build
+dotnet test -c Release -f net8.0 -p:TestNetStandard=true
+dotnet pack -c Release -o artifacts
+```
+
+The build treats warnings as errors and requires documentation on every public
+member. The second test command runs the same tests against the
+.NET Standard 2.0 build of the library. `dotnet pack` writes both NuGet packages
+to artifacts/, which `python tools/verify_packages.py csharp` inspects, restores
+into a consumer outside the checkout and installs as a tool.
+
 Set RUSTDOCFLAGS to `-D warnings -D missing_docs` for the strict documentation
 check used by CI. `cargo package` requires a clean commit; during local iteration
 `--allow-dirty` is permitted for packaging verification only. From root run
@@ -55,6 +72,23 @@ replaced by shared cases. A missing/empty shared fixture collection fails in
 a monorepo checkout. Standalone archives retain native tests without needing
 repository-only shared assets. Source offsets remain natively tested in their
 own UTF-16/code-point/UTF-8 units.
+
+For only the shared cases in C# use
+`dotnet test -c Release --filter FullyQualifiedName~CompatibilityTests`. C#
+offsets are UTF-16 units, as in Dart.
+
+To compare C# with the Dart reference on generated input, run from
+packages/csharp with Dart packages resolved in packages/dart:
+
+```sh
+python tools/parity/corpus.py corpus.jsonl 1
+dart --packages=../dart/.dart_tool/package_config.json tools/parity/dart_csharp_parity.dart corpus.jsonl dart.jsonl
+dotnet run --project tools/parity/Runner -c Release -- corpus.jsonl csharp.jsonl
+python tools/parity/compare.py corpus.jsonl dart.jsonl csharp.jsonl
+```
+
+The arguments after the corpus path are a seed and an optional size multiplier.
+Write the three files to a temporary directory, not into the repository.
 
 See verification.md for commands actually run and their results; configured
 GitHub matrices are distinct from locally executed evidence.

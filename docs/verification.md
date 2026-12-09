@@ -117,3 +117,28 @@ Extraction was also compared with Dart on about 900 generated documents built
 from the shared fixture inputs, with and without bare books. The only remaining
 differences are the documented Unicode word boundaries (`John 1:5α` is not
 extracted in Rust).
+
+## C# package (added 2026-12-09)
+
+Verified on Linux with .NET SDK 10.0.115 and 8.0.134, Dart 3.11.4 and Python
+3.13. Windows is configured in CI but was not run locally.
+
+| Working directory | Command | Result |
+| --- | --- | --- |
+| root | `python tools/generate_data.py --check` | 47 embedded data files verified |
+| root | `python tools/validate_shared.py` | 547 unique cases; four packages declare spec 1.0.0 |
+| root | `python -m unittest discover -s tools -p 'test_*.py'` | 3 tooling regression tests passed |
+| packages/csharp | `dotnet format --verify-no-changes --no-restore` | Passed |
+| packages/csharp | `dotnet build -c Release --no-restore` | 0 warnings, 0 errors (warnings are errors) |
+| packages/csharp | `dotnet test -c Release --no-build` | **678 passed** on .NET 8 and on .NET 10, including all **547 shared cases** |
+| packages/csharp | `dotnet test -c Release -f net8.0 -p:TestNetStandard=true` | **678 passed** against the .NET Standard 2.0 build |
+| packages/csharp | `dotnet pack -c Release -o artifacts` | BibleIO.References 2.0.0 (with symbols) and BibleIO.References.Cli 2.0.0 |
+| root | `python tools/verify_packages.py csharp` | Packages inspected; library restored from a local feed into a consumer outside the checkout, 12 localized packs verified; tool installed and CLI JSON verified |
+| packages/csharp | parity commands in testing.md, seed 1, then seeds 2 and 3 at size 3 | **364,696 observations, 0 differences** from Dart 2.0.0 |
+
+The parity corpus covers every registered alias in every language as a book,
+reference and passage, formatting of every book in every language and style,
+generated references, passages, prose extraction (including bare books,
+custom parsers and look-around bounds), normalization spans, OSIS/USFM
+identifiers, verse labels and language names. It compares values, error
+codes, parse metadata and UTF-16 offsets.

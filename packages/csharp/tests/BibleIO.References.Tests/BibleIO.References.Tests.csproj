@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>BibleIO.References.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- CA1707: test names use underscores. CA1861, CA1859: clarity over allocation in tests. -->
+    <NoWarn>$(NoWarn);CA1707;CA1861;CA1859;CA1305;CA1310;CA1309;CA2201</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <!--
+    `-p:TestNetStandard=true` runs the same tests against the netstandard2.0
+    build of the library, the one older runtimes and .NET Framework load.
+  -->
+  <ItemGroup Condition="'$(TestNetStandard)' != 'true'">
+    <ProjectReference Include="../../src/BibleIO.References/BibleIO.References.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TestNetStandard)' == 'true'">
+    <ProjectReference Include="../../src/BibleIO.References/BibleIO.References.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/BibleIO.References.Cli/BibleIO.References.Cli.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -7,6 +7,12 @@ the current development test/lint lockfile requires >=3.11. CI covers Python
 3.10–3.14 and Linux/Windows, Dart on Linux/Windows and Rust on Linux/Windows plus
 the MSRV. Local verification versions are recorded separately.
 
+The C# package needs the .NET 8 and .NET 10 SDKs. CI builds it on Linux and
+Windows and runs its tests on .NET 8 and .NET 10, plus once against the
+.NET Standard 2.0 build of the library. In packages/csharp, `dotnet restore`
+fetches the test dependencies; the library itself has no dependencies on
+.NET 8 and only System.Text.Json on .NET Standard 2.0.
+
 From the repository root:
 
 ```sh
@@ -32,7 +38,8 @@ aliases compatible. Breaking changes require a deliberate versioned contract.
 
 For data changes edit data/reference-data.json (or a justified native override),
 run `python tools/generate_data.py`, then validate and run all three suites.
-Do not edit generated language maps or enum/identifier regions manually.
+Do not edit generated language maps or enum/identifier regions manually; that
+includes the `*.g.cs` files under packages/csharp.
 The generator requires the SDK/formatter versions stated above. Use
 `python tools/generate_data.py --check` before committing.
 

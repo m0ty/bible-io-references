@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <RootNamespace>BibleIO.References.Cli</RootNamespace>
+    <AssemblyName>bible-io-references</AssemblyName>
+    <PackageId>BibleIO.References.Cli</PackageId>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>bible-io-references</ToolCommandName>
+    <Description>Command-line parser for multilingual Bible references and passages: text, JSON, OSIS and USFM output, single or batch input.</Description>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CA1303: the messages are the same fixed English text in every BibleIO References CLI. -->
+    <NoWarn>$(NoWarn);CA1303</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../BibleIO.References/BibleIO.References.csproj" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="BibleIO.References.Tests" />
+  </ItemGroup>
+
+</Project>

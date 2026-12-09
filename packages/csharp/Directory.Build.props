@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <!-- The one place the package version is set; tools/check_release.py reads it. -->
+    <Version>2.0.0</Version>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <Authors>BibleIO</Authors>
+    <Copyright>Copyright (c) BibleIO contributors</Copyright>
+    <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/m0ty/bible-io-references/tree/main/packages/csharp#readme</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/m0ty/bible-io-references</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>bible;parsing;references;scripture;osis;usfm</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>https://github.com/m0ty/bible-io-references/blob/main/packages/csharp/CHANGELOG.md</PackageReleaseNotes>
+  </PropertyGroup>
+</Project>

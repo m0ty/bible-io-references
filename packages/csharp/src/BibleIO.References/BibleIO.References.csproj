@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <RootNamespace>BibleIO.References</RootNamespace>
+    <AssemblyName>BibleIO.References</AssemblyName>
+    <PackageId>BibleIO.References</PackageId>
+    <Description>Parse, format, serialize, and extract multilingual Bible references and rich passage expressions with Unicode and OSIS/USFM support.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsTrimmable Condition="'$(TargetFramework)' == 'net8.0'">true</IsTrimmable>
+    <IsAotCompatible Condition="'$(TargetFramework)' == 'net8.0'">true</IsAotCompatible>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <!--
+      CA1510, CA1825, CA1845, CA1861, CA1870, CA2249: the suggested APIs do not exist on netstandard2.0.
+      CA1036, CA1067: equality is defined once on the Reference and Passage base classes.
+      CA1720: Long and Short are the names the other BibleIO References packages use.
+      CA1859: private helpers return the interface their public property exposes.
+    -->
+    <NoWarn>$(NoWarn);CA1510;CA1825;CA1845;CA1861;CA1870;CA2249;CA1036;CA1067;CA1720;CA1859</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Text.Json" Version="8.0.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../CHANGELOG.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="BibleIO.References.Tests" />
+    <InternalsVisibleTo Include="bible-io-references" />
+  </ItemGroup>
+
+</Project>

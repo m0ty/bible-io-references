@@ -1,10 +1,12 @@
 # Shared compatibility tests
 
-All 541 cases under fixtures/ are run by Dart `test/compatibility_test.dart`,
+All 547 cases under fixtures/ are run by Dart `test/compatibility_test.dart`,
 Python `test/test_compatibility.py`, and Rust `tests/compatibility.rs` with serde.
 Rust reports the number of cases inside one native integration test. Dart and
 pytest expose each fixture ID as a native test name. Failures show original IDs,
 expected values/errors and actual values. No language allowlists are used.
+C# `tests/BibleIO.References.Tests/CompatibilityTests.cs` runs the same cases,
+one xUnit test per fixture ID.
 
 Fixtures are JSON arrays conforming to schemas/fixture.schema.json (JSON Schema
 2020-12). Each case has a globally unique id, operation, input object, exactly
