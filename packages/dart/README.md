@@ -554,19 +554,20 @@ Contributions are welcome! Please:
 
 ### Publishing a release
 
-Push a tag named `Release-x.x.x` whose version matches `pubspec.yaml`:
+Releases are tagged from the monorepo root as `dart-vX.Y.Z`, matching the
+version in `pubspec.yaml`:
 
 ```bash
-# After committing the release changes, including this workflow:
-git tag Release-1.2.0
-git push origin Release-1.2.0
+# After the release commit is merged to main:
+git tag dart-v1.3.0
+git push origin dart-v1.3.0
 ```
 
-The tag runs CI on Linux and Windows. Once both pass, the publish job uses
+The tag runs the full CI workflow and checks that it matches the package
+version. Publishing to pub.dev then uses
 [Dart's official publishing workflow](https://dart.dev/tools/pub/automated-publishing)
-to validate and publish the package to pub.dev. Branch pushes and pull requests
-run checks without publishing. Release tags with a mismatched version or an
-invalid `Release-x.x.x` format fail validation.
+and only runs when the repository variable `ENABLE_DART_PUBLISH` is `true`.
+See [docs/releasing.md](https://github.com/m0ty/bible-io-references/blob/main/docs/releasing.md).
 
 In the package's pub.dev Admin settings, automated publishing must be enabled
 for `m0ty/bible-io-references-dart`, with tag pattern `Release-{{version}}` and
