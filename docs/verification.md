@@ -96,3 +96,24 @@ versions, review/push the monorepo with authorization, run the hosted CI matrix,
 and configure registry trusted publishers, protected environments and explicit
 publish-enable variables as described in releasing.md. Those external actions
 are the remaining adoption steps, not locally verified outcomes.
+
+## Rust parity with Dart 2.0.0 (2026-12-09)
+
+Run on Linux with Rust/Cargo 1.97.0, Rust 1.85.0 and Dart 3.11.4 after porting
+Dart 2.0.0's `tryParseBook`, extraction pruning and passage split pruning to Rust.
+
+| Working directory | Command | Result |
+| --- | --- | --- |
+| packages/rust | `cargo fmt --all -- --check` | Passed |
+| packages/rust | `cargo clippy --all-targets --all-features --locked -- -D warnings` | Passed |
+| packages/rust | `cargo test --all-features --locked` | 121 passed (91 library, 11 CLI, 13 integration, 6 doctests), 1 opt-in benchmark ignored; all 547 shared cases |
+| packages/rust | `cargo test --no-default-features --locked` | 111 passed, 1 opt-in benchmark ignored |
+| packages/rust | `cargo doc --all-features --no-deps --locked` | Passed with `RUSTDOCFLAGS='-D warnings -D missing_docs'` |
+| packages/rust | `cargo +1.85.0 check --all-targets --all-features --locked` | MSRV passed |
+| packages/rust | `dart --packages=../dart/.dart_tool/package_config.json tools/parity/dart_rust_parity.dart target/debug/bible-io-references` | 47,251 Dart/Rust observations, no differences |
+| packages/rust | `cargo test --release --lib -- --ignored extraction_performance` | 10 KB of reference-dense prose extracted in about 0.2 s (about 17 s before) |
+
+Extraction was also compared with Dart on about 900 generated documents built
+from the shared fixture inputs, with and without bare books. The only remaining
+differences are the documented Unicode word boundaries (`John 1:5α` is not
+extracted in Rust).

@@ -421,9 +421,44 @@ impl ReferenceParser {
         self.parse_with_language(input, language).ok()
     }
 
+    /// A generous bound on the letters and digits a book token can contain.
+    ///
+    /// Doubling covers characters that change length when normalized, and the
+    /// constant covers spelled-out book numbers such as `fourth`.
+    pub(crate) fn longest_book_token(&self) -> usize {
+        let custom = self
+            .aliases
+            .iter()
+            .chain(self.aliases_by_language.iter().map(|(_, alias)| alias))
+            .map(|alias| alias.normalized.chars().count())
+            .max()
+            .unwrap_or(0);
+        longest_bundled_alias().max(custom) * 2 + 8
+    }
+
     /// Resolve a standalone book token using automatic language detection.
     pub fn parse_book(&self, input: &str) -> Result<Book, ParseError> {
         self.parse_book_detailed(input).map(Parsed::into_value)
+    }
+
+    /// Resolve a book name or abbreviation on its own, such as `1 Cor`,
+    /// using automatic language detection.
+    ///
+    /// Returns `None` when `input` names no book, or names several under
+    /// [`AmbiguityPolicy::Reject`].
+    #[must_use]
+    pub fn try_parse_book(&self, input: &str) -> Option<Book> {
+        self.parse_book(input).ok()
+    }
+
+    /// Resolve a book name or abbreviation on its own with an explicit
+    /// language.
+    ///
+    /// Returns `None` when `input` names no book for `language`, is ambiguous
+    /// under [`AmbiguityPolicy::Reject`], or `language` has no parser data.
+    #[must_use]
+    pub fn try_parse_book_with_language(&self, input: &str, language: Language) -> Option<Book> {
+        self.parse_book_with_language(input, language).ok()
     }
 
     /// Resolve a standalone book token using an explicit language.
@@ -1090,6 +1125,24 @@ pub fn auto_language_collisions() -> &'static BTreeMap<String, Vec<Book>> {
             }
         }
         collisions
+    })
+}
+
+/// Characters in a book term that are neither whitespace nor periods.
+pub(crate) fn significant_len(term: &str) -> usize {
+    term.chars()
+        .filter(|character| !character.is_whitespace() && *character != '.')
+        .count()
+}
+
+fn longest_bundled_alias() -> usize {
+    static LONGEST: OnceLock<usize> = OnceLock::new();
+    *LONGEST.get_or_init(|| {
+        bundled_index()
+            .keys()
+            .map(|key| key.chars().count())
+            .max()
+            .unwrap_or(0)
     })
 }
 

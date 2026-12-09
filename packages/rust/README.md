@@ -118,6 +118,7 @@ let parsed = parser.parse_detailed("favorite 3:16")?;
 assert_eq!(parsed.value().start().book(), Book::John);
 assert!(parsed.metadata().book_matches()[0].selected().is_custom());
 assert_eq!(parsed.metadata().book_matches()[0].selected().alias(), "favorite");
+assert_eq!(parser.try_parse_book("favorite"), Some(Book::John));
 
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```

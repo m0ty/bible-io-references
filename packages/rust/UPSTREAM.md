@@ -1,9 +1,14 @@
 # Current monorepo contract
 
-This package now implements shared spec **1.0.0**, extracted from Dart **1.2.0**
-(commit `9a3ac68`), including verse subdivisions and VerseLabel. All 515 shared
-fixtures execute in the native suite. See [specification](../../spec/README.md)
-and [migration evidence](../../docs/verification.md). The audit below is preserved
+This package implements shared spec **1.0.0** and matches the Dart package
+**2.0.0** (monorepo commit `9d82cb5`), including verse subdivisions, VerseLabel,
+the `jon` code for Jonah, `ReferenceParser::try_parse_book`, and Dart 2.0's
+faster extraction and passage parsing. All 547 shared fixtures execute in the
+native suite, and `tools/parity/dart_rust_parity.dart` compares 47,251 CLI
+observations with Dart. Dart 2.0 deprecated `findAll`, `linkify`,
+`markdownLinkify`, `startOffset` and `endOffset`; their Rust counterparts are
+deprecated the same way. See [specification](../../spec/README.md) and
+[migration evidence](../../docs/verification.md). The audit below is preserved
 as a historical account of the pre-migration 1.1 baseline; its external parity
 workflow and pin advancement instructions are superseded by root CI and AGENTS.md.
 

@@ -313,3 +313,37 @@ fn english_aliases_and_leading_book_numbers_resolve() {
         );
     }
 }
+
+#[test]
+fn long_verse_lists_parse_without_resolving_every_prefix() {
+    let verses = (1..=4000)
+        .map(|index| (index % 150 + 1).to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    let passage = Passage::parse(&format!("Psalm 119:{verses}")).unwrap();
+    let Passage::Verses(selection) = passage else {
+        panic!("expected a verse list");
+    };
+    assert_eq!(selection.selections().len(), 4000);
+    assert_eq!(
+        selection.selections()[0],
+        Reference::Verse(VerseRef::new(Book::Psalms, 119, 2).unwrap())
+    );
+
+    // Book tokens never contain list punctuation or exceed the longest alias,
+    // yet unknown books still report the same error as before.
+    let error = Passage::parse(&format!("Nowhere 3:{verses}")).unwrap_err();
+    assert_eq!(error.kind(), ParseErrorKind::UnknownBook);
+    assert!(error.details().contains("\"Nowhere\""), "{error}");
+    let long_book = format!("{} 3:16", "Nowhere ".repeat(40));
+    assert_eq!(
+        Passage::parse(&long_book).unwrap_err().kind(),
+        ParseErrorKind::UnknownBook
+    );
+    assert_eq!(
+        Passage::parse("1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33")
+            .unwrap_err()
+            .kind(),
+        ParseErrorKind::UnknownBook
+    );
+}

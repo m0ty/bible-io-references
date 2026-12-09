@@ -1,10 +1,13 @@
 //! Parser-driven extraction and replacement of passages embedded in prose.
 
 use core::{fmt, ops::Range};
-use std::{collections::BTreeMap, fmt::Write as _};
+use std::{
+    collections::{BTreeMap, BTreeSet, HashMap},
+    fmt::Write as _,
+};
 
 use crate::{
-    Book, Language, ParseMetadata,
+    Book, Language, ParseMetadata, Parsed,
     normalize::{NormalizedInput, SourceSpan, normalize_detailed},
     passage::{Passage, PassageParser},
 };
@@ -50,13 +53,15 @@ impl PassageMatch {
         self.end
     }
 
-    /// Alias for [`Self::start`] emphasizing that the offset is measured in bytes.
+    /// Earlier name of [`Self::start`].
+    #[deprecated(note = "use `start` instead")]
     #[must_use]
     pub const fn start_offset(&self) -> usize {
         self.start
     }
 
-    /// Alias for [`Self::end`] emphasizing that the offset is measured in bytes.
+    /// Earlier name of [`Self::end`].
+    #[deprecated(note = "use `end` instead")]
     #[must_use]
     pub const fn end_offset(&self) -> usize {
         self.end
@@ -334,13 +339,15 @@ impl ReferenceExtractor {
         self.extract_inner(source, Some(language))
     }
 
-    /// Alias for [`Self::extract`].
+    /// Earlier name of [`Self::extract`].
+    #[deprecated(note = "use `extract` instead")]
     #[must_use]
     pub fn find_all(&self, source: &str) -> Vec<PassageMatch> {
         self.extract(source)
     }
 
-    /// Language-specific alias for [`Self::extract_with_language`].
+    /// Earlier name of [`Self::extract_with_language`].
+    #[deprecated(note = "use `extract_with_language` instead")]
     #[must_use]
     pub fn find_all_with_language(&self, source: &str, language: Language) -> Vec<PassageMatch> {
         self.extract_with_language(source, language)
@@ -371,7 +378,8 @@ impl ReferenceExtractor {
         self.replace_matches_inner(source, Some(language), replacement)
     }
 
-    /// Linkify matches with a caller-provided renderer.
+    /// Earlier name of [`Self::replace_matches`].
+    #[deprecated(note = "use `replace_matches` instead")]
     #[must_use]
     pub fn linkify<F, R>(&self, source: &str, link_builder: F) -> String
     where
@@ -381,7 +389,8 @@ impl ReferenceExtractor {
         self.replace_matches(source, link_builder)
     }
 
-    /// Linkify matches resolved with one explicit language.
+    /// Earlier name of [`Self::replace_matches_with_language`].
+    #[deprecated(note = "use `replace_matches_with_language` instead")]
     #[must_use]
     pub fn linkify_with_language<F, R>(
         &self,
@@ -462,7 +471,8 @@ impl ReferenceExtractor {
         })
     }
 
-    /// Alias for [`Self::linkify_markdown`].
+    /// Earlier name of [`Self::linkify_markdown`].
+    #[deprecated(note = "use `linkify_markdown` instead")]
     #[must_use]
     pub fn markdown_linkify<F, U>(&self, source: &str, uri_builder: F) -> String
     where
@@ -472,7 +482,8 @@ impl ReferenceExtractor {
         self.linkify_markdown(source, uri_builder)
     }
 
-    /// Language-specific alias for [`Self::linkify_markdown_with_language`].
+    /// Earlier name of [`Self::linkify_markdown_with_language`].
+    #[deprecated(note = "use `linkify_markdown_with_language` instead")]
     #[must_use]
     pub fn markdown_linkify_with_language<F, U>(
         &self,
@@ -495,8 +506,11 @@ impl ReferenceExtractor {
         let normalization = normalize_detailed(source);
         let search_text = normalization.normalized();
         let mut candidates = BTreeMap::new();
+        let mut search = ExtractionSearch::new(&self.parser, language);
+        let anchors = numeric_anchors(search_text);
+        let numeric_starts = self.numeric_candidate_starts(search_text, &anchors, &mut search);
 
-        for (anchor_start, anchor_end) in numeric_anchors(search_text) {
+        for &(anchor_start, anchor_end) in &anchors {
             let minimum_start = anchor_start.saturating_sub(self.max_lookbehind);
             let maximum_end = anchor_end
                 .saturating_add(self.max_lookahead)
@@ -504,17 +518,26 @@ impl ReferenceExtractor {
             self.search_window(
                 search_text,
                 &normalization,
+                &numeric_starts,
                 minimum_start,
                 anchor_start,
                 anchor_end,
                 maximum_end,
-                language,
+                &mut search,
                 &mut candidates,
             );
         }
 
         if self.include_bare_books {
-            self.search_bare_passages(search_text, &normalization, language, &mut candidates);
+            let mut starts = numeric_starts;
+            starts.extend(self.bare_candidate_starts(search_text, &mut search));
+            self.search_bare_passages(
+                search_text,
+                &normalization,
+                &starts,
+                &mut search,
+                &mut candidates,
+            );
         }
 
         let mut ordered = candidates.into_values().collect::<Vec<_>>();
@@ -536,28 +559,122 @@ impl ReferenceExtractor {
         selected
     }
 
+    /// Return the starts whose leading text names a Bible book.
+    ///
+    /// Every numeric passage the parser accepts begins with a book token
+    /// followed by a number. Checking that once per offset keeps ordinary
+    /// prose and bare numbers away from the full passage grammar, which would
+    /// otherwise run for every start and end around every number. Starts that
+    /// qualify are searched exactly as before, so longest-match and lookaround
+    /// behavior are unchanged.
+    fn numeric_candidate_starts(
+        &self,
+        search_text: &str,
+        anchors: &[(usize, usize)],
+        search: &mut ExtractionSearch<'_>,
+    ) -> BTreeSet<usize> {
+        let mut result = BTreeSet::new();
+        let mut first_anchor = 0;
+        for (start, _) in search_text.char_indices() {
+            while first_anchor < anchors.len() && anchors[first_anchor].0 <= start {
+                first_anchor += 1;
+            }
+            if first_anchor == anchors.len() {
+                break;
+            }
+            if !can_start_at(search_text, start) {
+                continue;
+            }
+
+            for &(anchor_start, _) in &anchors[first_anchor..] {
+                if anchor_start > start + self.max_lookbehind {
+                    break;
+                }
+                let mut book_prefix = search_text[start..anchor_start].trim();
+                if book_prefix.is_empty() {
+                    continue;
+                }
+                // A bare book may open a sequence (`John; Acts 2`) when bare
+                // books are included. Colons and commas never occur inside a
+                // book token, so an earlier number was the only possible start
+                // of the numeric body.
+                if let Some(semicolon) = book_prefix.find(';') {
+                    if !self.include_bare_books {
+                        break;
+                    }
+                    book_prefix = book_prefix[..semicolon].trim();
+                }
+                if book_prefix.contains([':', ',']) {
+                    break;
+                }
+                if search.is_book(book_prefix) {
+                    result.insert(start);
+                    break;
+                }
+            }
+        }
+        result
+    }
+
+    /// Return the starts that have a complete whole-book prefix.
+    fn bare_candidate_starts(
+        &self,
+        search_text: &str,
+        search: &mut ExtractionSearch<'_>,
+    ) -> BTreeSet<usize> {
+        let mut result = BTreeSet::new();
+        for (start, _) in search_text.char_indices() {
+            if !can_start_at(search_text, start) {
+                continue;
+            }
+            let maximum_end = previous_char_boundary(
+                search_text,
+                start
+                    .saturating_add(self.max_lookahead)
+                    .min(search_text.len()),
+            );
+            for (index, character) in search_text[start..maximum_end].char_indices() {
+                if matches!(character, ':' | ',' | ';') {
+                    break;
+                }
+                let end = start + index + character.len_utf8();
+                if !can_end_at(search_text, end)
+                    || !has_safe_outer_boundaries(search_text, start, end)
+                {
+                    continue;
+                }
+                if search.is_book(&search_text[start..end]) {
+                    result.insert(start);
+                    break;
+                }
+            }
+        }
+        result
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn search_window(
         &self,
         search_text: &str,
         normalization: &NormalizedInput,
+        candidate_starts: &BTreeSet<usize>,
         minimum_start: usize,
         required_start_before: usize,
         required_end_after: usize,
         maximum_end: usize,
-        language: Option<Language>,
+        search: &mut ExtractionSearch<'_>,
         output: &mut BTreeMap<(usize, usize), PassageMatch>,
     ) {
-        let bounded_start = next_char_boundary(search_text, minimum_start);
-        let starts = if bounded_start < required_start_before {
-            search_text[bounded_start..required_start_before]
-                .char_indices()
-                .map(|(index, _)| bounded_start + index)
-                .filter(|&index| can_start_at(search_text, index))
-                .collect::<Vec<_>>()
-        } else {
-            Vec::new()
-        };
+        if minimum_start >= required_start_before {
+            return;
+        }
+        let starts = candidate_starts
+            .range(minimum_start..required_start_before)
+            .copied()
+            .collect::<Vec<_>>();
+        if starts.is_empty() {
+            return;
+        }
 
         let bounded_end = previous_char_boundary(search_text, maximum_end);
         let mut ends = Vec::new();
@@ -592,7 +709,7 @@ impl ReferenceExtractor {
                 if end <= start || !has_safe_outer_boundaries(search_text, start, end) {
                     continue;
                 }
-                if self.try_candidate(search_text, start, end, normalization, language, output) {
+                if self.try_candidate(search_text, start, end, normalization, search, output) {
                     break;
                 }
             }
@@ -603,13 +720,11 @@ impl ReferenceExtractor {
         &self,
         search_text: &str,
         normalization: &NormalizedInput,
-        language: Option<Language>,
+        candidate_starts: &BTreeSet<usize>,
+        search: &mut ExtractionSearch<'_>,
         output: &mut BTreeMap<(usize, usize), PassageMatch>,
     ) {
-        for (start, _) in search_text.char_indices() {
-            if !can_start_at(search_text, start) {
-                continue;
-            }
+        for &start in candidate_starts {
             let maximum_end = start
                 .saturating_add(self.max_lookahead)
                 .min(search_text.len());
@@ -627,16 +742,18 @@ impl ReferenceExtractor {
                 if !has_safe_outer_boundaries(search_text, start, end) {
                     continue;
                 }
-                self.try_candidate(search_text, start, end, normalization, language, output);
+                self.try_candidate(search_text, start, end, normalization, search, output);
             }
         }
     }
 
+    /// Whether a dash after `end` opens another book's chapter and verse,
+    /// such as `- Acts 1:2` or `- Hos.1.1`, that did not join this match.
     fn has_cross_book_continuation(
         &self,
         source: &str,
         end: usize,
-        language: Option<Language>,
+        search: &mut ExtractionSearch<'_>,
     ) -> bool {
         let maximum = previous_char_boundary(
             source,
@@ -646,27 +763,16 @@ impl ReferenceExtractor {
             return false;
         };
         let tail = tail.trim_start();
-        let Some((separator, _)) = tail.char_indices().find(|(_, c)| matches!(c, ':' | '.')) else {
-            return false;
-        };
-        if !tail[separator + 1..]
-            .trim_start()
-            .starts_with(|c: char| c.is_ascii_digit())
-        {
-            return false;
+        // The shortest book text followed by `chapter [:.] verse`.
+        for (index, character) in tail.char_indices().skip(1) {
+            if is_line_terminator(character) {
+                return false;
+            }
+            if starts_with_chapter_and_verse(&tail[index..]) {
+                return search.is_book(&tail[..index]);
+            }
         }
-        let left = tail[..separator].trim_end();
-        let Some(chapter_start) = left
-            .char_indices()
-            .rev()
-            .take_while(|(_, c)| c.is_ascii_digit())
-            .last()
-            .map(|(i, _)| i)
-        else {
-            return false;
-        };
-        self.parse_candidate(left[..chapter_start].trim(), language)
-            .is_some_and(|parsed| matches!(parsed.value(), Passage::Book(_)))
+        false
     }
 
     fn try_candidate(
@@ -675,13 +781,14 @@ impl ReferenceExtractor {
         start: usize,
         end: usize,
         normalization: &NormalizedInput,
-        language: Option<Language>,
+        search: &mut ExtractionSearch<'_>,
         output: &mut BTreeMap<(usize, usize), PassageMatch>,
     ) -> bool {
+        let language = search.language;
         let Some(normalized_candidate) = search_text.get(start..end) else {
             return false;
         };
-        let Some(parsed) = self.parse_candidate(normalized_candidate, language) else {
+        let Some(parsed) = search.parse(normalized_candidate).cloned() else {
             return false;
         };
         let (mut passage, mut metadata) = parsed.into_parts();
@@ -691,7 +798,7 @@ impl ReferenceExtractor {
         };
         if can_numeric_end_at(search_text, end)
             && (has_numeric_continuation(search_text, end, matches!(last, Passage::Chapter(_)))
-                || self.has_cross_book_continuation(search_text, end, language))
+                || self.has_cross_book_continuation(search_text, end, search))
         {
             return false;
         }
@@ -713,7 +820,7 @@ impl ReferenceExtractor {
             return false;
         };
 
-        if let Some(original) = self.parse_candidate(source_text, language) {
+        if let Some(original) = search.parse(source_text).cloned() {
             (passage, metadata) = original.into_parts();
         }
         if looks_like_common_word(&metadata, language) {
@@ -731,20 +838,6 @@ impl ReferenceExtractor {
             },
         );
         true
-    }
-
-    fn parse_candidate(
-        &self,
-        candidate: &str,
-        language: Option<Language>,
-    ) -> Option<crate::Parsed<Passage>> {
-        match language {
-            Some(language) => self
-                .parser
-                .parse_detailed_with_language(candidate, language)
-                .ok(),
-            None => self.parser.parse_detailed(candidate).ok(),
-        }
     }
 
     fn replace_matches_inner<F, R>(
@@ -786,6 +879,55 @@ impl Default for ReferenceExtractor {
     }
 }
 
+/// Parse results shared by every candidate span of one extraction.
+///
+/// Overlapping search windows ask the parser about the same text many times.
+struct ExtractionSearch<'a> {
+    parser: &'a PassageParser,
+    language: Option<Language>,
+    results: HashMap<String, Option<Parsed<Passage>>>,
+    books: HashMap<String, bool>,
+}
+
+impl<'a> ExtractionSearch<'a> {
+    fn new(parser: &'a PassageParser, language: Option<Language>) -> Self {
+        Self {
+            parser,
+            language,
+            results: HashMap::new(),
+            books: HashMap::new(),
+        }
+    }
+
+    fn parse(&mut self, candidate: &str) -> Option<&Parsed<Passage>> {
+        if !self.results.contains_key(candidate) {
+            let parsed = match self.language {
+                Some(language) => self
+                    .parser
+                    .parse_detailed_with_language(candidate, language),
+                None => self.parser.parse_detailed(candidate),
+            };
+            self.results.insert(candidate.to_owned(), parsed.ok());
+        }
+        self.results[candidate].as_ref()
+    }
+
+    /// Whether `candidate` is exactly one book name or abbreviation.
+    fn is_book(&mut self, candidate: &str) -> bool {
+        if let Some(&known) = self.books.get(candidate) {
+            return known;
+        }
+        let parser = self.parser.reference_parser();
+        let found = match self.language {
+            Some(language) => parser.try_parse_book_with_language(candidate, language),
+            None => parser.try_parse_book(candidate),
+        }
+        .is_some();
+        self.books.insert(candidate.to_owned(), found);
+        found
+    }
+}
+
 fn validate_window(window: ExtractorWindow, value: usize) -> Result<(), ExtractorConfigError> {
     if (MIN_LOOKAROUND..=MAX_LOOKAROUND).contains(&value) {
         Ok(())
@@ -810,14 +952,6 @@ fn numeric_anchors(source: &str) -> Vec<(usize, usize)> {
         anchors.push((start, index));
     }
     anchors
-}
-
-fn next_char_boundary(source: &str, mut index: usize) -> usize {
-    index = index.min(source.len());
-    while index < source.len() && !source.is_char_boundary(index) {
-        index += 1;
-    }
-    index
 }
 
 fn previous_char_boundary(source: &str, mut index: usize) -> usize {
@@ -887,9 +1021,6 @@ fn has_safe_outer_boundaries(source: &str, start: usize, end: usize) -> bool {
         }
     }
     if end < source.len() {
-        if has_numeric_continuation(source, end, false) {
-            return false;
-        }
         let previous = source[..end]
             .chars()
             .next_back()
@@ -918,7 +1049,7 @@ fn has_numeric_continuation(source: &str, end: usize, allow_spaced_period: bool)
     let Some(punctuation) = remaining.chars().next() else {
         return false;
     };
-    if !matches!(punctuation, ':' | '.' | '-' | ',') {
+    if !matches!(punctuation, ':' | '.' | '-') {
         return false;
     }
     let after = &remaining[punctuation.len_utf8()..];
@@ -926,6 +1057,24 @@ fn has_numeric_continuation(source: &str, end: usize, allow_spaced_period: bool)
         return false;
     }
     after.trim_start().starts_with(|c: char| c.is_ascii_digit())
+}
+
+fn is_line_terminator(character: char) -> bool {
+    matches!(character, '\n' | '\r' | '\u{2028}' | '\u{2029}')
+}
+
+/// Whether `text` begins with optional whitespace, a chapter number, `:` or
+/// `.`, and the first digit of a verse.
+fn starts_with_chapter_and_verse(text: &str) -> bool {
+    let text = text.trim_start();
+    let digits = text.len() - text.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+    if digits == 0 {
+        return false;
+    }
+    let Some(rest) = text[digits..].trim_start().strip_prefix([':', '.']) else {
+        return false;
+    };
+    rest.trim_start().starts_with(|c: char| c.is_ascii_digit())
 }
 
 fn trim_bidi_controls(source: &str, span: SourceSpan) -> SourceSpan {
