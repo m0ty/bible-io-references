@@ -1,4 +1,4 @@
-## 1.3.0 - 2026-12-09
+## 2.0.0 - 2026-12-09
 
 ### Breaking changes
 
@@ -38,7 +38,7 @@
 
 ### Deprecated
 
-These still work and will be removed in the next major version.
+These still work and will be removed in a future major version.
 
 - `BibleBookEnum.fromStr` and `asStr()`: use `fromAbbreviation` and
   `abbreviation`

@@ -559,8 +559,8 @@ version in `pubspec.yaml`:
 
 ```bash
 # After the release commit is merged to main:
-git tag dart-v1.3.0
-git push origin dart-v1.3.0
+git tag dart-v2.0.0
+git push origin dart-v2.0.0
 ```
 
 The tag runs the full CI workflow and checks that it matches the package
