@@ -8,6 +8,7 @@ then mapped back to the exact original source slice before it is returned.
 from __future__ import annotations
 
 import re
+import warnings
 from bisect import bisect_right
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -98,14 +99,22 @@ class PassageMatch:
 
     @property
     def start_offset(self) -> int:
-        """Alias for :attr:`start`."""
+        """Alias for :attr:`start`.
 
+        .. deprecated:: Use :attr:`start` instead.
+        """
+
+        _warn_deprecated("PassageMatch.start_offset", "start")
         return self.start
 
     @property
     def end_offset(self) -> int:
-        """Alias for :attr:`end`."""
+        """Alias for :attr:`end`.
 
+        .. deprecated:: Use :attr:`end` instead.
+        """
+
+        _warn_deprecated("PassageMatch.end_offset", "end")
         return self.end
 
     @property
@@ -196,7 +205,7 @@ class ReferenceExtractor:
         normalization = normalize_reference_input_detailed(source)
         search_text = normalization.normalized_text
         candidates: dict[tuple[int, int], PassageMatch] = {}
-        parse_cache: dict[str, Parsed[Passage] | None] = {}
+        parse_cache = _SearchCache()
         anchors = _numeric_anchors(search_text)
         candidate_starts = self._numeric_candidate_starts(
             search_text,
@@ -256,8 +265,12 @@ class ReferenceExtractor:
         *,
         language: Language = BibleLanguageEnum.AUTO,
     ) -> list[PassageMatch]:
-        """Alias for :meth:`extract`."""
+        """Alias for :meth:`extract`.
 
+        .. deprecated:: Use :meth:`extract` instead.
+        """
+
+        _warn_deprecated("ReferenceExtractor.find_all", "extract")
         return self.extract(source, language=language)
 
     def _numeric_candidate_starts(
@@ -266,7 +279,7 @@ class ReferenceExtractor:
         *,
         anchors: list[tuple[int, int]],
         language: Language,
-        parse_cache: dict[str, Parsed[Passage] | None],
+        parse_cache: _SearchCache,
     ) -> frozenset[int]:
         """Return starts whose leading token can identify a Bible book.
 
@@ -309,12 +322,7 @@ class ReferenceExtractor:
                 if ":" in book_prefix or "," in book_prefix:
                     break
 
-                parsed = self._parse_candidate(
-                    book_prefix,
-                    language,
-                    parse_cache=parse_cache,
-                )
-                if parsed is not None and isinstance(parsed.value, BookPassage):
+                if self._is_book(book_prefix, language, parse_cache):
                     result.add(start)
                     break
 
@@ -325,7 +333,7 @@ class ReferenceExtractor:
         search_text: str,
         *,
         language: Language,
-        parse_cache: dict[str, Parsed[Passage] | None],
+        parse_cache: _SearchCache,
     ) -> frozenset[int]:
         """Return starts having a complete bare-book prefix."""
 
@@ -342,12 +350,7 @@ class ReferenceExtractor:
                     continue
                 if not _has_safe_outer_boundaries(search_text, start, end):
                     continue
-                parsed = self._parse_candidate(
-                    candidate,
-                    language,
-                    parse_cache=parse_cache,
-                )
-                if parsed is not None and isinstance(parsed.value, BookPassage):
+                if self._is_book(candidate, language, parse_cache):
                     result.add(start)
                     break
         return frozenset(result)
@@ -387,8 +390,12 @@ class ReferenceExtractor:
         *,
         language: Language = BibleLanguageEnum.AUTO,
     ) -> str:
-        """Alias for :meth:`replace_matches` with link-oriented naming."""
+        """Alias for :meth:`replace_matches` with link-oriented naming.
 
+        .. deprecated:: Use :meth:`replace_matches` instead.
+        """
+
+        _warn_deprecated("ReferenceExtractor.linkify", "replace_matches")
         return self.replace_matches(source, link_builder, language=language)
 
     def linkify_markdown(
@@ -430,8 +437,12 @@ class ReferenceExtractor:
         *,
         language: Language = BibleLanguageEnum.AUTO,
     ) -> str:
-        """Alias for :meth:`linkify_markdown`."""
+        """Alias for :meth:`linkify_markdown`.
 
+        .. deprecated:: Use :meth:`linkify_markdown` instead.
+        """
+
+        _warn_deprecated("ReferenceExtractor.markdown_linkify", "linkify_markdown")
         return self.linkify_markdown(
             source,
             uri_builder,
@@ -451,26 +462,27 @@ class ReferenceExtractor:
         language: Language,
         output: dict[tuple[int, int], PassageMatch],
         candidate_starts: frozenset[int],
-        parse_cache: dict[str, Parsed[Passage] | None],
+        parse_cache: _SearchCache,
     ) -> None:
-        starts = (
+        # Both outer boundaries depend on one side only, so each start and
+        # end is checked once instead of once per pair.
+        starts = [
             index
             for index in range(minimum_start, required_start_before)
-            if index in candidate_starts
-        )
+            if index in candidate_starts and _has_safe_start(search_text, index)
+        ]
+        if not starts:
+            return
         ends = [
             index
-            for index in range(required_end_after, maximum_end + 1)
+            for index in range(maximum_end, required_end_after - 1, -1)
             if _can_numeric_end_at(search_text, index)
+            and _has_safe_end(search_text, index)
         ]
 
         for start in starts:
-            for end in reversed(ends):
-                if end <= start or not _has_safe_outer_boundaries(
-                    search_text,
-                    start,
-                    end,
-                ):
+            for end in ends:
+                if end <= start:
                     continue
                 if self._try_candidate(
                     search_text,
@@ -491,7 +503,7 @@ class ReferenceExtractor:
         language: Language,
         output: dict[tuple[int, int], PassageMatch],
         candidate_starts: frozenset[int],
-        parse_cache: dict[str, Parsed[Passage] | None],
+        parse_cache: _SearchCache,
     ) -> None:
         for start in range(len(search_text)):
             if start not in candidate_starts:
@@ -521,7 +533,7 @@ class ReferenceExtractor:
         normalization: NormalizedInput,
         language: Language,
         output: dict[tuple[int, int], PassageMatch],
-        parse_cache: dict[str, Parsed[Passage] | None],
+        parse_cache: _SearchCache,
     ) -> bool:
         normalized_candidate = search_text[start:end]
         parsed = self._parse_candidate(
@@ -567,7 +579,7 @@ class ReferenceExtractor:
             metadata = original_parsed.metadata
         # Suppression operates on normalized spelling, matching the parser's
         # token metadata even when the source uses fullwidth forms or controls.
-        if _looks_like_common_word(passage, normalized_candidate, language):
+        if _looks_like_common_word(metadata, language):
             return False
 
         output[key] = PassageMatch(
@@ -584,7 +596,7 @@ class ReferenceExtractor:
         source: str,
         end: int,
         language: Language,
-        parse_cache: dict[str, Parsed[Passage] | None],
+        parse_cache: _SearchCache,
     ) -> bool:
         match = re.match(
             r"^\s*-\s*(.+?)\s*[0-9]+\s*[:.]\s*[0-9]",
@@ -592,34 +604,65 @@ class ReferenceExtractor:
         )
         if match is None:
             return False
-        parsed = self._parse_candidate(match[1], language, parse_cache=parse_cache)
-        return parsed is not None and isinstance(parsed.value, BookPassage)
+        return self._is_book(match[1], language, parse_cache)
+
+    def _is_book(
+        self,
+        candidate: str,
+        language: Language,
+        parse_cache: _SearchCache,
+    ) -> bool:
+        books = parse_cache.books
+        result = books.get(candidate)
+        if result is None:
+            result = self._parser._is_whole_book(candidate, language)
+            books[candidate] = result
+        return result
 
     def _parse_candidate(
         self,
         candidate: str,
         language: Language,
         *,
-        parse_cache: dict[str, Parsed[Passage] | None],
+        parse_cache: _SearchCache,
     ) -> Parsed[Passage] | None:
-        if candidate in parse_cache:
-            return parse_cache[candidate]
+        cache = parse_cache.parsed
+        if candidate in cache:
+            return cache[candidate]
         try:
             result = self._parser.parse_result(candidate, language=language)
         except (ParseVerseRefError, ValueError):
-            parse_cache[candidate] = None
+            cache[candidate] = None
             return None
         if not result.is_success:
-            parse_cache[candidate] = None
+            cache[candidate] = None
             return None
         passage = result.value_or_none
         metadata = result.metadata_or_none
         if passage is None or metadata is None:
-            parse_cache[candidate] = None
+            cache[candidate] = None
             return None
         parsed = Parsed(passage, metadata)
-        parse_cache[candidate] = parsed
+        cache[candidate] = parsed
         return parsed
+
+
+def _warn_deprecated(name: str, replacement: str) -> None:
+    warnings.warn(
+        f"{name} is deprecated; use {replacement}",
+        DeprecationWarning,
+        stacklevel=3,
+    )
+
+
+class _SearchCache:
+    """Parse results and book checks reused within one extraction."""
+
+    __slots__ = ("parsed", "books")
+
+    def __init__(self) -> None:
+        self.parsed: dict[str, Parsed[Passage] | None] = {}
+        self.books: dict[str, bool] = {}
 
 
 def _validated_window(value: int, parameter: str) -> int:
@@ -693,24 +736,42 @@ def _can_numeric_end_at(source: str, index: int) -> bool:
 
 
 def _has_safe_outer_boundaries(source: str, start: int, end: int) -> bool:
-    if start > 0 and _forms_word_continuation(source[start - 1], source[start]):
-        return False
-    if end < len(source):
-        if _has_numeric_continuation(source, end, False):
-            return False
-        if _forms_word_continuation(source[end - 1], source[end]):
-            return False
-    return True
+    return _has_safe_start(source, start) and _has_safe_end(source, end)
+
+
+def _has_safe_start(source: str, start: int) -> bool:
+    return not (
+        start > 0 and _forms_word_continuation(source[start - 1], source[start])
+    )
+
+
+def _has_safe_end(source: str, end: int) -> bool:
+    return not (
+        end < len(source) and _forms_word_continuation(source[end - 1], source[end])
+    )
 
 
 def _has_numeric_continuation(source: str, end: int, allow_spaced_period: bool) -> bool:
-    remaining = source[end:].lstrip()
-    if not remaining or remaining[0] not in ":.-,":
+    # Scans in place: slicing the rest of a long source here would make
+    # extraction quadratic in its length.
+    length = len(source)
+    index = end
+    while index < length and source[index].isspace():
+        index += 1
+    if index >= length or source[index] not in ":.-":
         return False
-    after = remaining[1:]
-    if remaining[0] == "." and not allow_spaced_period and after and after[0].isspace():
+    delimiter = source[index]
+    index += 1
+    if (
+        delimiter == "."
+        and not allow_spaced_period
+        and index < length
+        and source[index].isspace()
+    ):
         return False
-    return bool(after.lstrip()) and _is_ascii_digit(after.lstrip()[0])
+    while index < length and source[index].isspace():
+        index += 1
+    return index < length and _is_ascii_digit(source[index])
 
 
 def _trim_bidi_controls(source: str, span: SourceSpan) -> SourceSpan:
@@ -724,15 +785,18 @@ def _trim_bidi_controls(source: str, span: SourceSpan) -> SourceSpan:
 
 
 def _looks_like_common_word(
-    passage: Passage,
-    source_text: str,
+    metadata: ReferenceParseMetadata,
     language: Language,
 ) -> bool:
+    """Return whether a book token in the match is likely an ordinary word.
+
+    Every resolved book token is checked, including the end book of a
+    cross-book range, so ``Gen 1:1 - is.1.3`` is not read as ending in Isaiah.
+    """
+
     automatic = _is_automatic_language(language)
-    segments = source_text.split(";")
-    passage_parts = _passage_parts(passage)
-    for segment, part in zip(segments, passage_parts):
-        token = _book_token(segment, part)
+    for book_match in metadata.book_matches:
+        token = book_match.input.lstrip()
         compact_token = token.casefold().replace(" ", "").replace(".", "")
         if automatic and compact_token in {"am", "at", "is", "so"}:
             return True
@@ -752,7 +816,7 @@ def _looks_like_common_word(
 
         if not first_ascii_letter_is_lowercase:
             continue
-        book = _passage_book(part)
+        book = book_match.selected.book
         if book in (BibleBookEnum.Mark, BibleBookEnum.Job):
             return True
         if automatic and simple_ascii_alias and ascii_letter_count <= 3:
@@ -760,52 +824,12 @@ def _looks_like_common_word(
     return False
 
 
-def _passage_parts(passage: Passage) -> tuple[Passage, ...]:
-    if isinstance(passage, PassageSequence):
-        return passage.passages
-    return (passage,)
-
-
-def _passage_book(passage: Passage) -> BibleBookEnum:
-    if isinstance(passage, (BookPassage, ChapterPassage)):
-        return passage.book
-    if isinstance(passage, VersePassage):
-        first = passage.selections[0]
-        return first.book if isinstance(first, VerseRef) else first.start.book
-    if isinstance(passage, PassageSequence):
-        return _passage_book(passage.passages[0])
-    raise TypeError("unsupported passage value")
-
-
-def _book_token(segment: str, passage: Passage) -> str:
-    if isinstance(passage, BookPassage):
-        return segment.strip()
-    digit_positions = [
-        index for index, character in enumerate(segment) if _is_ascii_digit(character)
-    ]
-    # The first viable numeric boundary is the chapter/verse boundary for the
-    # simple aliases that need prose suppression.  Leading digits in numbered
-    # books produce an empty token and are naturally skipped.
-    for position in digit_positions:
-        token = segment[:position].strip()
-        body = segment[position:].strip()
-        if (
-            token
-            and not any(character in token for character in ":,;")
-            and not token.endswith(("-", "\u2013", "\u2014", "\u2015"))
-            and body
-            and _is_ascii_digit(body[0])
-        ):
-            return token
-    return segment.strip()
-
-
 def _is_automatic_language(language: Language) -> bool:
     if language is None or language is BibleLanguageEnum.AUTO:
         return True
     if isinstance(language, str):
         try:
-            return BibleLanguageEnum.from_str(language) is BibleLanguageEnum.AUTO
+            return BibleLanguageEnum.parse(language) is BibleLanguageEnum.AUTO
         except ValueError:
             return False
     return False

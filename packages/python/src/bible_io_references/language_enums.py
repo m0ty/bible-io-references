@@ -1,5 +1,6 @@
 from enum import Enum
 import re
+import warnings
 
 
 class BibleLanguageEnum(Enum):
@@ -75,10 +76,29 @@ class BibleLanguageEnum(Enum):
         return self is BibleLanguageEnum.AUTO
 
     @classmethod
-    def from_str(cls, value: str) -> "BibleLanguageEnum":
+    def parse(cls, value: str) -> "BibleLanguageEnum":
+        """Resolve a language name, code, or locale tag such as ``fr``,
+        ``French``, ``fra`` or ``pt-BR``, ignoring case and surrounding
+        whitespace.
+
+        Raises:
+            ValueError: If ``value`` is empty or names no known language.
+        """
         if not isinstance(value, str) or not value.strip():
             raise ValueError("language must be a non-empty string")
+        language = cls.try_parse(value)
+        if language is None:
+            raise ValueError(f"unknown language: {value!r}")
+        return language
+
+    @classmethod
+    def try_parse(cls, value: str) -> "BibleLanguageEnum | None":
+        """Like :meth:`parse`, but return ``None`` if empty or unknown."""
+        if not isinstance(value, str):
+            return None
         normalized = value.strip().casefold()
+        if not normalized:
+            return None
         identifier_prefix = re.split(r"[-_]", normalized, maxsplit=1)[0]
         for lang in cls:
             if normalized in lang.aliases:
@@ -94,7 +114,20 @@ class BibleLanguageEnum(Enum):
                 and identifier_prefix in locale_prefixes
             ):
                 return lang
-        raise ValueError(f"unknown language: {value!r}")
+        return None
+
+    @classmethod
+    def from_str(cls, value: str) -> "BibleLanguageEnum":
+        """Resolve a language name, code, or locale tag.
+
+        .. deprecated:: Use :meth:`parse` instead.
+        """
+        warnings.warn(
+            "BibleLanguageEnum.from_str() is deprecated; use parse()",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return cls.parse(value)
 
 
 SUPPORTED_PARSING_LANGUAGES: tuple[BibleLanguageEnum, ...] = (

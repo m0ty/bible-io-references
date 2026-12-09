@@ -68,7 +68,7 @@ def execute(case):
     if operation == "book_lookup":
         book = parser.parse_book(text, language=language)
         return dict(
-            code=book.as_str(),
+            code=book.abbreviation,
             name=book.full_name,
             osis=api.osis_book_identifier(book),
             usfm=api.usfm_book_identifier(book),

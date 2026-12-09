@@ -61,7 +61,7 @@ class ReferenceBookCandidate:
 
     def to_dict(self) -> dict[str, object]:
         return {
-            "book": self.book.as_str(),
+            "book": self.book.abbreviation,
             "alias": self.alias,
             "language": None if self.language is None else self.language.code,
             "custom": self.is_custom,
@@ -229,20 +229,37 @@ class ParseFailure(ParseResult[T]):
     metadata_or_null = metadata_or_none
 
 
+# The chapter starts a whole number (``(?<![0-9])``).  A match that began
+# inside a number would also match from its first digit, which is tried
+# earlier, so this only spares the lazy book group from backtracking through
+# every digit of a long number.
 _VERSE_PATTERN = re.compile(
-    r"^(?P<book>.+?)(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)$"
+    r"^(?P<book>.+?)(?<![0-9])(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)$"
 )
 _RANGE_PATTERN = re.compile(
-    r"^(?P<book>.+?)(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)\s*"
+    r"^(?P<book>.+?)(?<![0-9])(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)\s*"
     r"-\s*(?P<end>.+)$"
 )
 _CHAPTER_VERSE_PATTERN = re.compile(
     r"^(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)$"
 )
 _BOOK_CHAPTER_VERSE_PATTERN = re.compile(
-    r"^(?P<book>.+?)(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)$"
+    r"^(?P<book>.+?)(?<![0-9])(?P<chapter>[0-9]+)\s*[:.]\s*(?P<verse>[0-9]+[a-zA-Z]?)$"
 )
 _ASCII_DIGITS = re.compile(r"^[0-9]+[a-zA-Z]?$")
+_CHAPTER_VERSE_SEARCH = re.compile(r"[0-9]\s*[:.]\s*[0-9]")
+
+
+def _fullmatch_reference(pattern: re.Pattern[str], value: str) -> re.Match[str] | None:
+    """Match a pattern that needs ``chapter:verse``, failing fast without one.
+
+    The patterns' lazy book group backtracks through every digit of a long
+    number, so input without a chapter and verse is rejected before trying.
+    """
+
+    if _CHAPTER_VERSE_SEARCH.search(value) is None:
+        return None
+    return pattern.fullmatch(value)
 
 
 def _alias_keys(value: str) -> tuple[str, ...]:
@@ -305,7 +322,7 @@ def _normalize_language(
     if isinstance(language, BibleLanguageEnum):
         return language
     if isinstance(language, str):
-        return BibleLanguageEnum.from_str(language)
+        return BibleLanguageEnum.parse(language)
     raise ValueError("language must be a BibleLanguageEnum, string, or None")
 
 
@@ -358,6 +375,20 @@ class ReferenceParser:
         self._ambiguity_policy = ReferenceAmbiguityPolicy(ambiguity_policy)
         self._language_priority = self._build_language_priority()
         self._candidates_by_key = self._build_candidate_index()
+        # A generous bound on the letters and digits a book token can hold:
+        # doubling covers characters that grow when case-folded, and the
+        # constant covers spelled-out book numbers such as ``fourth``.
+        self._longest_book_token_length = (
+            max(
+                (
+                    sum(1 for c in key if c > " " and c != ".")
+                    for key in self._candidates_by_key
+                ),
+                default=0,
+            )
+            * 2
+            + 8
+        )
 
     @property
     def aliases(self) -> Mapping[str, BibleBookEnum]:
@@ -427,7 +458,7 @@ class ReferenceParser:
             add(language)
         add(BibleLanguageEnum.ENGLISH)
         for code in AUTO_LANGUAGE_PRECEDENCE:
-            add(BibleLanguageEnum.from_str(code))
+            add(BibleLanguageEnum.parse(code))
         for language in BibleLanguageEnum:
             if language.is_parsing_supported:
                 add(language)
@@ -457,7 +488,7 @@ class ReferenceParser:
 
         for book in BibleBookEnum:
             register(book.full_name, book, BibleLanguageEnum.ENGLISH)
-            register(book.as_str(), book, BibleLanguageEnum.ENGLISH)
+            register(book.abbreviation, book, BibleLanguageEnum.ENGLISH)
         for book, terms in ENGLISH_BOOK_ALIASES.items():
             for term in terms:
                 register(term, book, BibleLanguageEnum.ENGLISH)
@@ -591,7 +622,7 @@ class ReferenceParser:
         language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
     ) -> Parsed[Reference]:
         normalized = self._checked_input(ref)
-        if _RANGE_PATTERN.fullmatch(normalized):
+        if _fullmatch_reference(_RANGE_PATTERN, normalized):
             parsed_range = self._parse_range_normalized(
                 normalized, _normalize_language(language)
             )
@@ -710,18 +741,44 @@ class ReferenceParser:
     ) -> BibleBookEnum:
         return self.parse_book_detailed(token, language=language).value
 
+    def try_parse_book(
+        self,
+        token: str,
+        language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
+    ) -> BibleBookEnum | None:
+        """Resolve a book name or abbreviation on its own, such as ``1 Cor``.
+
+        Returns ``None`` when ``token`` matches no book for ``language``, is
+        ambiguous under :attr:`ReferenceAmbiguityPolicy.REJECT`, or
+        ``language`` is unknown or unsupported.
+        """
+
+        try:
+            return self.parse_book(token, language=language)
+        except (ParseVerseRefError, ValueError):
+            return None
+
+    def parse_book_result(
+        self,
+        token: str,
+        language: BibleLanguageEnum | str | None = BibleLanguageEnum.AUTO,
+    ) -> ParseResult[BibleBookEnum]:
+        """Resolve a book token without raising, keeping its metadata."""
+
+        return self._capture(lambda: self.parse_book_detailed(token, language=language))
+
     def _parse_verse_normalized(
         self,
         normalized: str,
         language: BibleLanguageEnum,
     ) -> Parsed[VerseRef]:
         self._validate_language(language)
-        if _RANGE_PATTERN.fullmatch(normalized):
+        if _fullmatch_reference(_RANGE_PATTERN, normalized):
             raise ParseVerseRefError(
                 code=ReferenceParseErrorCode.PATTERN_MISMATCH,
                 details="expected a single verse, found range syntax",
             )
-        match = _VERSE_PATTERN.fullmatch(normalized)
+        match = _fullmatch_reference(_VERSE_PATTERN, normalized)
         if match is None:
             raise ParseVerseRefError(
                 code=ReferenceParseErrorCode.PATTERN_MISMATCH,
@@ -741,7 +798,7 @@ class ReferenceParser:
         language: BibleLanguageEnum,
     ) -> Parsed[VerseRangeRef]:
         self._validate_language(language)
-        match = _RANGE_PATTERN.fullmatch(normalized)
+        match = _fullmatch_reference(_RANGE_PATTERN, normalized)
         if match is None:
             raise ParseVerseRefError(
                 code=ReferenceParseErrorCode.PATTERN_MISMATCH,
@@ -775,7 +832,9 @@ class ReferenceParser:
                 )
                 end_verse_token = coordinate_match.group("verse")
             else:
-                endpoint_match = _BOOK_CHAPTER_VERSE_PATTERN.fullmatch(end_expression)
+                endpoint_match = _fullmatch_reference(
+                    _BOOK_CHAPTER_VERSE_PATTERN, end_expression
+                )
                 if endpoint_match is None:
                     raise ParseVerseRefError(
                         code=ReferenceParseErrorCode.PATTERN_MISMATCH,

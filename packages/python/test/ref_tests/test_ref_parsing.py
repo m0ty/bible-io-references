@@ -192,8 +192,8 @@ def test_parse_all_books_with_colon_and_dot_separators(book):
 
 @pytest.mark.parametrize("book", list(BibleBookEnum))
 def test_parse_all_book_abbreviations_with_colon_and_dot_separators(book):
-    colon_ref = VerseRef.from_str(f"{book.as_str()} 1:1")
-    dot_ref = VerseRef.from_str(f"{book.as_str()} 1.1")
+    colon_ref = VerseRef.from_str(f"{book.abbreviation} 1:1")
+    dot_ref = VerseRef.from_str(f"{book.abbreviation} 1.1")
 
     assert (colon_ref.book, colon_ref.chapter, colon_ref.verse) == (book, 1, 1)
     assert (dot_ref.book, dot_ref.chapter, dot_ref.verse) == (book, 1, 1)

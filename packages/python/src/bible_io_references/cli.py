@@ -199,7 +199,7 @@ def _parse_arguments(argv: Sequence[str]) -> tuple[str | None, _Options | None]:
 
 def _parse_language(value: str) -> BibleLanguageEnum:
     try:
-        return BibleLanguageEnum.from_str(value)
+        return BibleLanguageEnum.parse(value)
     except ValueError as error:
         raise _CliUsageError(str(error)) from error
 

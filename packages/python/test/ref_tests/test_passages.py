@@ -368,3 +368,9 @@ def test_english_aliases_and_leading_book_numbers():
         with pytest.raises(ParseVerseRefError) as error:
             parse_passage(text)
         assert error.value.code == "unknown_book"
+
+
+def test_dotted_cross_book_range_parses_like_colon_form():
+    dotted = parse_passage("John 105.23 - Jean 129.24a")
+    assert dotted == parse_passage("John 105:23-Jean 129:24a")
+    assert str(dotted) == "John 105:23-129:24a"

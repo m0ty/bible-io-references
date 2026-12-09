@@ -139,6 +139,12 @@ class ReferenceParserLike(Protocol):
     ) -> Reference: ...
 
 
+def _significant_length(value: str) -> int:
+    """Count the characters of ``value`` other than whitespace and periods."""
+
+    return sum(1 for character in value if character > " " and character != ".")
+
+
 def _validate_book(book: BibleBookEnum) -> None:
     if not isinstance(book, BibleBookEnum):
         raise TypeError("book must be a BibleBookEnum")
@@ -208,7 +214,7 @@ class BookPassage(Passage):
         return self.book.full_name
 
     def to_dict(self) -> dict[str, object]:
-        return {"type": "book", "book": self.book.as_str()}
+        return {"type": "book", "book": self.book.abbreviation}
 
     @classmethod
     def from_dict(cls, data: Mapping[str, object]) -> BookPassage:
@@ -238,7 +244,7 @@ class ChapterPassage(Passage):
     def to_dict(self) -> dict[str, object]:
         return {
             "type": "chapter",
-            "book": self.book.as_str(),
+            "book": self.book.abbreviation,
             "startChapter": self.start_chapter,
             "endChapter": self.end_chapter,
         }
@@ -638,7 +644,25 @@ class PassageParser:
             # Input that opens with a number has no book token at all.  Keep
             # reporting its first digit as the unknown book.
             positions = [1]
-        for position in reversed(positions):
+
+        # A book token is never longer than the longest known alias, so a
+        # long run of numbers does not resolve one ever-longer prefix per
+        # number.  Positions past that bound are ruled out; the leftmost one
+        # that would have been tried is still resolved below, only to report
+        # the same error as before.
+        longest_token = self._longest_book_token_length()
+        viable = len(positions)
+        if longest_token is not None:
+            significant = 0
+            scanned = 0
+            for index, position in enumerate(positions):
+                significant += _significant_length(value[scanned:position])
+                scanned = position
+                if significant > longest_token:
+                    viable = index
+                    break
+
+        def split_at(position: int) -> tuple[str, str] | None:
             book_token = value[:position].strip()
             body = value[position:].strip()
             # Later digits may belong to the verse/range body.  Resolving a
@@ -653,7 +677,14 @@ class PassageParser:
                 or book_token.endswith(("-", "\u2013", "\u2014", "\u2015"))
                 or _BODY_START_PATTERN.match(body) is None
             ):
+                return None
+            return book_token, body
+
+        for position in reversed(positions[:viable]):
+            split = split_at(position)
+            if split is None:
                 continue
+            book_token, body = split
             try:
                 return (
                     book_token,
@@ -664,12 +695,54 @@ class PassageParser:
                 if error.code not in {"unknown_book", "pattern_mismatch"}:
                     raise
                 last_error = error
+        if last_error is None:
+            for position in positions[viable:]:
+                split = split_at(position)
+                if split is None:
+                    continue
+                book_token, body = split
+                try:
+                    return (
+                        book_token,
+                        body,
+                        self._resolve_book_detailed(book_token, language),
+                    )
+                except ParseVerseRefError as error:
+                    if error.code not in {"unknown_book", "pattern_mismatch"}:
+                        raise
+                    last_error = error
+                break
         if last_error is not None:
             raise last_error
         raise ParseVerseRefError(
             code="pattern_mismatch",
             details=f"passage {value!r} does not match expected format",
         )
+
+    def _longest_book_token_length(self) -> int | None:
+        """Return a bound on a book token's length, or ``None`` if unknown."""
+
+        parser = self.reference_parser
+        if parser is None:
+            return ReferenceParser.standard._longest_book_token_length
+        if isinstance(parser, ReferenceParser):
+            return parser._longest_book_token_length
+        return None
+
+    def _is_whole_book(
+        self,
+        value: str,
+        language: BibleLanguageEnum | str | None,
+    ) -> bool:
+        """Return whether ``value`` alone parses as a whole-book passage."""
+
+        parser = self.reference_parser
+        if parser is None:
+            parser = ReferenceParser.standard
+        if type(parser) is ReferenceParser:
+            # Same answer as a full passage parse, without the grammar.
+            return parser.try_parse_book(value, language=language) is not None
+        return isinstance(self.try_parse(value, language=language), BookPassage)
 
     def _try_resolve_book(
         self,
@@ -707,6 +780,14 @@ class PassageParser:
         value: str,
         language: BibleLanguageEnum | str | None,
     ) -> Parsed[BibleBookEnum]:
+        parser = self.reference_parser
+        if parser is None or type(parser) is ReferenceParser:
+            # Resolve the token directly.  The synthetic reference below can
+            # read a token such as ``John 1.2 - Jean`` as a range and report a
+            # range error instead of an unknown book.
+            return (parser or ReferenceParser.standard).parse_book_detailed(
+                value, language=language
+            )
         parsed = self._parse_reference_detailed(f"{value} 1:1", language)
         if not isinstance(parsed.value, VerseRef):
             raise ParseVerseRefError(
@@ -943,7 +1024,7 @@ def _normalize_format_language(
     if isinstance(language, BibleLanguageEnum):
         return language
     if isinstance(language, str):
-        return BibleLanguageEnum.from_str(language)
+        return BibleLanguageEnum.parse(language)
     raise TypeError("language must be a BibleLanguageEnum, string, or None")
 
 
@@ -952,7 +1033,7 @@ def _book_from_wire(value: object) -> BibleBookEnum:
         raise TypeError("book must be a non-empty string")
     token = value.strip()
     try:
-        return BibleBookEnum.from_str(token)
+        return BibleBookEnum.from_abbreviation(token)
     except ValueError:
         normalized = token.casefold()
         for book in BibleBookEnum:

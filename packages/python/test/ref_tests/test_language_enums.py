@@ -35,7 +35,7 @@ def test_language_enum_from_str_accepts_names_codes_and_bible_io_json_identifier
     raw_value: str,
     expected: BibleLanguageEnum,
 ):
-    assert BibleLanguageEnum.from_str(raw_value) == expected
+    assert BibleLanguageEnum.parse(raw_value) == expected
 
 
 def test_parse_reference_accepts_language_display_name():
