@@ -52,7 +52,7 @@ def _language(value: BibleLanguageEnum | str | None) -> BibleLanguageEnum:
     if isinstance(value, BibleLanguageEnum):
         return value
     if isinstance(value, str):
-        return BibleLanguageEnum.from_str(value)
+        return BibleLanguageEnum.parse(value)
     raise TypeError("language must be a BibleLanguageEnum, string, or None")
 
 
@@ -121,7 +121,7 @@ class ReferenceFormatter:
         return (
             book.full_name
             if self.book_name_style is BookNameStyle.LONG
-            else book.as_str()
+            else book.abbreviation
         )
 
     # Short sibling-compatible alias.

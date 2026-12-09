@@ -32,8 +32,10 @@ def test_finds_repeated_references_with_exact_code_point_ranges():
         assert list(match.range) == list(range(match.start, match.end))
         assert len(match) == match.length == len(match.source_text)
         assert match.exact_source == match.source_text
-        assert match.start_offset == match.start
-        assert match.end_offset == match.end
+        with pytest.deprecated_call():
+            assert match.start_offset == match.start
+        with pytest.deprecated_call():
+            assert match.end_offset == match.end
         assert match.metadata is not None
         assert match.metadata.normalized_input == match.source_text
         assert match.metadata.book_matches
@@ -52,7 +54,9 @@ def test_prefers_complete_lists_and_sequences_over_fragments():
 def test_extracts_chapters_and_multilingual_references():
     source = "Compare John 3 with Juan 3:16."
 
-    assert _source_texts(ReferenceExtractor().find_all(source)) == [
+    with pytest.deprecated_call():
+        found = ReferenceExtractor().find_all(source)
+    assert _source_texts(found) == [
         "John 3",
         "Juan 3:16",
     ]
@@ -250,11 +254,12 @@ def test_replacement_is_one_pass_and_preserves_unmatched_text():
     assert result == "Read Acts 1:1 and Mark 2:2 once."
 
 
-def test_linkify_is_an_alias_for_one_pass_replacement():
-    result = ReferenceExtractor().linkify(
-        "Read John 3:16.",
-        lambda match: f"<{match.source_text}>",
-    )
+def test_linkify_is_a_deprecated_alias_for_one_pass_replacement():
+    with pytest.deprecated_call():
+        result = ReferenceExtractor().linkify(
+            "Read John 3:16.",
+            lambda match: f"<{match.source_text}>",
+        )
 
     assert result == "Read <John 3:16>."
 
@@ -280,11 +285,12 @@ def test_markdown_linkification_escapes_labels_and_destinations():
 
 
 def test_markdown_linkification_defaults_to_exact_source_label():
-    result = ReferenceExtractor().markdown_linkify(
-        "Read Jn 3:16",
-        lambda match: f"/passage?q={quote(str(match.passage))}",
-        language="es",
-    )
+    with pytest.deprecated_call():
+        result = ReferenceExtractor().markdown_linkify(
+            "Read Jn 3:16",
+            lambda match: f"/passage?q={quote(str(match.passage))}",
+            language="es",
+        )
 
     assert result == "Read [Jn 3:16](/passage?q=John%203%3A16)"
 
@@ -309,3 +315,32 @@ def test_passage_match_validates_its_span():
         PassageMatch(BookPassage(BibleBookEnum.John), 2, 1, "")
     with pytest.raises(ValueError):
         PassageMatch(BookPassage(BibleBookEnum.John), 0, 3, "John")
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        # A lowercase common word is not the end book of a cross-book range,
+        # and the start is not cut short in front of it either.
+        ("Gen 56.9 - is.1.3 then", []),
+        ("Mt 67.15 - mark.5.3 chapter", []),
+        ("Psalm 104:2 - am.1.1 Song of Songs 57.6", ["Song of Songs 57.6"]),
+        # A dotted cross-book range end is part of the passage.
+        ("also John 105.23 - Jean 129.24a for", ["John 105.23 - Jean 129.24a"]),
+        ("Zephaniah 1:1 - Amos.1.1", ["Amos.1.1"]),
+    ],
+)
+def test_cross_book_range_edges_match_the_dart_package(source, expected):
+    assert _source_texts(ReferenceExtractor().extract(source)) == expected
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("Zephaniah:1 Kings 1:1", ["Zephaniah", "1 Kings 1:1"]),
+        ("Isaiah - 1Pet.1.1", ["Isaiah", "1Pet.1.1"]),
+    ],
+)
+def test_bare_books_before_punctuation_match_the_dart_package(source, expected):
+    extractor = ReferenceExtractor(include_bare_books=True)
+    assert _source_texts(extractor.extract(source)) == expected
