@@ -120,7 +120,7 @@ final class _ParserBookIndex {
   List<ReferenceBookCandidate> lookup(String input) {
     final normalized = _normalizeParserAlias(input);
     if (normalized.isEmpty) return const [];
-    for (final key in _parserAliasKeys(normalized)) {
+    for (final key in _parserLookupKeys(normalized)) {
       final candidates = _candidatesByKey[key];
       if (candidates != null && candidates.isNotEmpty) {
         return List.of(candidates);
@@ -162,6 +162,24 @@ String _normalizeParserAlias(String value) =>
     ReferenceInputNormalizer.normalize(
       value,
     ).trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+
+final _trailingSpacedNumberPattern = RegExp(r'\s[0-9]+$');
+
+/// Keys tried, in order, when resolving a book token typed by a user.
+///
+/// A token ending in whitespace and a number, such as `Ps 2`, reads as a book
+/// followed by a chapter. It therefore matches only aliases spelled with that
+/// space (`Psalm 151`), never a compact alias such as `PS2` whose number is
+/// part of the name.
+Iterable<String> _parserLookupKeys(String normalized) {
+  final withoutPeriods = normalized.replaceAll('.', '');
+  return [
+    normalized,
+    withoutPeriods,
+    if (!_trailingSpacedNumberPattern.hasMatch(withoutPeriods))
+      withoutPeriods.replaceAll(' ', ''),
+  ];
+}
 
 Set<String> _parserAliasKeys(String normalized) {
   final withoutPeriods = normalized.replaceAll('.', '');

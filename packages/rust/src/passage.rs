@@ -720,12 +720,24 @@ impl PassageParser {
         input: &'a str,
         language: Language,
     ) -> Result<BookAndBody<'a>, ParseError> {
-        let digit_starts = input
-            .char_indices()
-            .filter_map(|(index, character)| {
-                (index > 0 && character.is_ascii_digit()).then_some(index)
-            })
-            .collect::<Vec<_>>();
+        // A book token ends before a whole number: splitting `Ps 23` into
+        // `Ps 2` and `3` would read a chapter digit as part of the book name.
+        let mut previous_is_digit = false;
+        let mut digit_starts = Vec::new();
+        for (index, character) in input.char_indices() {
+            let is_digit = character.is_ascii_digit();
+            if is_digit && !previous_is_digit && index > 0 {
+                digit_starts.push(index);
+            }
+            previous_is_digit = is_digit;
+        }
+        if digit_starts.is_empty()
+            && input.starts_with(|character: char| character.is_ascii_digit())
+        {
+            // Input that opens with a number has no book token at all. Keep
+            // reporting its first digit as the unknown book.
+            digit_starts.push(1);
+        }
         let mut last_unknown_book = None;
 
         for position in digit_starts.into_iter().rev() {

@@ -102,7 +102,13 @@ final class ReferenceExtractor {
     final normalization = ReferenceInputNormalizer.normalizeDetailed(source);
     final searchText = normalization.normalizedText;
     final candidates = <(int, int), PassageMatch>{};
+    final search = _ExtractionSearch(parser, language);
     final anchors = _numericAnchors(searchText);
+    final candidateStarts = _numericCandidateStarts(
+      searchText,
+      anchors: anchors,
+      search: search,
+    );
     for (final anchor in anchors) {
       final minimumStart =
           _clamp(anchor.$1 - maxLookBehind, 0, searchText.length);
@@ -114,7 +120,8 @@ final class ReferenceExtractor {
         requiredStartBefore: anchor.$1,
         requiredEndAfter: anchor.$2,
         maximumEnd: maximumEnd,
-        language: language,
+        search: search,
+        candidateStarts: candidateStarts,
         output: candidates,
       );
     }
@@ -123,7 +130,11 @@ final class ReferenceExtractor {
       _searchBarePassages(
         searchText,
         normalization: normalization,
-        language: language,
+        search: search,
+        candidateStarts: {
+          ...candidateStarts,
+          ..._bareCandidateStarts(searchText, search: search),
+        },
         output: candidates,
       );
     }
@@ -214,6 +225,80 @@ final class ReferenceExtractor {
         language: language,
       );
 
+  /// Returns the starts whose leading text can name a Bible book.
+  ///
+  /// Every numeric passage accepted by [PassageParser] begins with a book
+  /// token followed by a number. Checking that once per source offset keeps
+  /// ordinary prose and bare numbers away from the full passage grammar, which
+  /// would otherwise run for every start and end around every number. Starts
+  /// that qualify are searched exactly as before, so longest-match and
+  /// lookaround behavior are unchanged.
+  Set<int> _numericCandidateStarts(
+    String searchText, {
+    required List<(int, int)> anchors,
+    required _ExtractionSearch search,
+  }) {
+    final result = <int>{};
+    if (anchors.isEmpty) return result;
+
+    var firstAnchor = 0;
+    for (var start = 0; start < searchText.length; start++) {
+      while (firstAnchor < anchors.length && anchors[firstAnchor].$1 <= start) {
+        firstAnchor++;
+      }
+      if (firstAnchor == anchors.length) break;
+      if (!_canStartAt(searchText, start)) continue;
+
+      for (var index = firstAnchor; index < anchors.length; index++) {
+        final anchorStart = anchors[index].$1;
+        if (anchorStart > start + maxLookBehind) break;
+        var bookPrefix = searchText.substring(start, anchorStart).trim();
+        if (bookPrefix.isEmpty) continue;
+
+        // A bare book may open a sequence (`John; Acts 2`) when bare books
+        // are included. Colons and commas never occur inside a book token, so
+        // an earlier number was the only possible start of the numeric body.
+        final semicolon = bookPrefix.indexOf(';');
+        if (semicolon >= 0) {
+          if (!includeBareBooks) break;
+          bookPrefix = bookPrefix.substring(0, semicolon).trim();
+        }
+        if (bookPrefix.contains(':') || bookPrefix.contains(',')) break;
+
+        if (search.isBook(bookPrefix)) {
+          result.add(start);
+          break;
+        }
+      }
+    }
+    return result;
+  }
+
+  /// Returns the starts that have a complete whole-book prefix.
+  Set<int> _bareCandidateStarts(
+    String searchText, {
+    required _ExtractionSearch search,
+  }) {
+    final result = <int>{};
+    for (var start = 0; start < searchText.length; start++) {
+      if (!_canStartAt(searchText, start)) continue;
+      final maximumEnd = _clamp(start + maxLookAhead, 0, searchText.length);
+      for (var end = start + 1; end <= maximumEnd; end++) {
+        final last = searchText.codeUnitAt(end - 1);
+        if (last == 0x3a || last == 0x2c || last == 0x3b) break;
+        if (!_canEndAt(searchText, end) ||
+            !_hasSafeOuterBoundaries(searchText, start, end)) {
+          continue;
+        }
+        if (search.isBook(searchText.substring(start, end))) {
+          result.add(start);
+          break;
+        }
+      }
+    }
+    return result;
+  }
+
   void _searchWindow(
     String searchText, {
     required ReferenceInputNormalization normalization,
@@ -221,13 +306,15 @@ final class ReferenceExtractor {
     required int requiredStartBefore,
     required int requiredEndAfter,
     required int maximumEnd,
-    required BibleLanguageEnum? language,
+    required _ExtractionSearch search,
+    required Set<int> candidateStarts,
     required Map<(int, int), PassageMatch> output,
   }) {
     final starts = <int>[];
     for (var index = minimumStart; index < requiredStartBefore; index++) {
-      if (_canStartAt(searchText, index)) starts.add(index);
+      if (candidateStarts.contains(index)) starts.add(index);
     }
+    if (starts.isEmpty) return;
 
     final ends = <int>[];
     for (var index = requiredEndAfter; index <= maximumEnd; index++) {
@@ -244,7 +331,7 @@ final class ReferenceExtractor {
           start,
           end,
           normalization: normalization,
-          language: language,
+          search: search,
           output: output,
         );
         if (matched) break;
@@ -255,11 +342,12 @@ final class ReferenceExtractor {
   void _searchBarePassages(
     String searchText, {
     required ReferenceInputNormalization normalization,
-    required BibleLanguageEnum? language,
+    required _ExtractionSearch search,
+    required Set<int> candidateStarts,
     required Map<(int, int), PassageMatch> output,
   }) {
     for (var start = 0; start < searchText.length; start++) {
-      if (!_canStartAt(searchText, start)) continue;
+      if (!candidateStarts.contains(start)) continue;
       final maximumEnd = _clamp(start + maxLookAhead, 0, searchText.length);
       for (var end = maximumEnd; end > start; end--) {
         if (!_canEndAt(searchText, end) ||
@@ -271,7 +359,7 @@ final class ReferenceExtractor {
           start,
           end,
           normalization: normalization,
-          language: language,
+          search: search,
           output: output,
         );
       }
@@ -283,12 +371,12 @@ final class ReferenceExtractor {
     int start,
     int end, {
     required ReferenceInputNormalization normalization,
-    required BibleLanguageEnum? language,
+    required _ExtractionSearch search,
     required Map<(int, int), PassageMatch> output,
   }) {
+    final language = search.language;
     final normalizedCandidate = searchText.substring(start, end);
-    final normalizedResult =
-        parser.parseResult(normalizedCandidate, language: language);
+    final normalizedResult = search.parse(normalizedCandidate);
     final normalizedPassage = normalizedResult.valueOrNull;
     final normalizedMetadata = normalizedResult.metadataOrNull;
     if (normalizedPassage == null || normalizedMetadata == null) return false;
@@ -301,7 +389,7 @@ final class ReferenceExtractor {
               end,
               allowSpacedPeriod: lastPassage is ChapterPassage,
             ) ||
-            _hasCrossBookContinuation(searchText, end, language: language))) {
+            _hasCrossBookContinuation(searchText, end, search: search))) {
       return false;
     }
     if (!includeBareBooks &&
@@ -323,7 +411,7 @@ final class ReferenceExtractor {
       originalSpan.start,
       originalSpan.end,
     );
-    final originalResult = parser.parseResult(sourceText, language: language);
+    final originalResult = search.parse(sourceText);
     final originalPassage = originalResult.valueOrNull;
     final originalMetadata = originalResult.metadataOrNull;
     if (originalPassage != null && originalMetadata != null) {
@@ -345,15 +433,35 @@ final class ReferenceExtractor {
   bool _hasCrossBookContinuation(
     String source,
     int end, {
-    required BibleLanguageEnum? language,
+    required _ExtractionSearch search,
   }) {
     final maximumEnd = _clamp(end + maxLookAhead, 0, source.length);
     final match = _crossBookContinuationPattern.firstMatch(
       source.substring(end, maximumEnd),
     );
     if (match == null) return false;
-    return parser.tryParse(match.group(1)!, language: language) is BookPassage;
+    return search.isBook(match.group(1)!);
   }
+}
+
+/// Parse results shared by every candidate span of one [ReferenceExtractor.extract] call.
+///
+/// Overlapping search windows ask the parser about the same text many times.
+final class _ExtractionSearch {
+  _ExtractionSearch(this.parser, this.language);
+
+  final PassageParser parser;
+  final BibleLanguageEnum? language;
+  final Map<String, ParseResult<Passage>> _results = {};
+  final Map<String, bool> _books = {};
+
+  ParseResult<Passage> parse(String candidate) =>
+      _results[candidate] ??= parser.parseResult(candidate, language: language);
+
+  /// Whether [candidate] is exactly one book name or abbreviation.
+  bool isBook(String candidate) => _books[candidate] ??=
+      parser.referenceParser.tryParseBook(candidate, language: language) !=
+          null;
 }
 
 final _crossBookContinuationPattern =

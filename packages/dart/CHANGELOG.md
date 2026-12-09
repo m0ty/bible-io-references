@@ -1,3 +1,28 @@
+## Unreleased
+
+### Fixed
+
+- `Passage.parse('Ps 23')` and prose extraction no longer return Psalm 151
+  chapter 3. A number after a space is a chapter unless an alias is spelled
+  with that space, so the compact aliases `PS2` (Psalm 151) and `요1` (1 John)
+  no longer absorb a chapter digit, and a passage is never split between two
+  digits. A few aliases that end in a number change with this: `Sal 151` and
+  `Mzm 151` are now Psalms chapter 151, where `Sal151`, `Salmo 151` and
+  `Psalm 151` still name the book.
+- `ReferenceExtractor.extract` is no longer quadratic around every number.
+  It searches only from offsets that begin with a book name and reuses parse
+  results, which turns minutes into milliseconds for long prose and returns
+  the same matches.
+
+### Added
+
+- `ReferenceParser.tryParseBook` to resolve a book name or abbreviation alone
+
+### Changed
+
+- `ReferenceInputNormalizer.normalize` returns already-normalized input
+  without building source spans
+
 ## 1.2.0 - 2026-09-22
 
 ### Added

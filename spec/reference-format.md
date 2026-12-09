@@ -12,6 +12,13 @@ Arabic-Indic digits, combining/vocalization marks, RTL controls and spacing.
 Localized names and abbreviations may be selected explicitly or autodetected.
 Custom aliases, language priority and ambiguity rejection are configurable.
 
+Book tokens ignore case, periods and spacing, so `1John`, `1 John` and `1 Jn.`
+are equivalent. A number that follows whitespace at the end of a token is a
+coordinate unless an alias is spelled with that space: `Ps 2` and `Ps 23` are
+Psalms chapters although `PS2` is an alias of Psalm 151, while `Psalm 151`
+names the book. A passage is split into book and coordinates only in front of
+a whole number, never between two digits.
+
 Passages include whole books (`John`), chapters (`John 3`), chapter ranges,
 verse lists (`John 3:16,18-20,4:1`) and semicolon-separated sequences. Single
 chapter books (Obadiah, Philemon, 2/3 John, Jude) use configurable

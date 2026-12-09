@@ -142,6 +142,46 @@ void main() {
       expect(result, 'Read \u200f<reference>\u200f once.');
     });
 
+    test('long prose with many numbers is searched in one quick pass', () {
+      // Before candidate starts were limited to book names, each number cost
+      // thousands of parses: this text took minutes and now takes milliseconds.
+      const paragraph = 'In the beginning (Genesis 1:1) God created; later in '
+          '1999 about 250 people met at 10:30 on 5 May. See John 3:16-18 and '
+          'Rom 8:28, also 1 Cor 13:4-7. It cost 45.50 for 3 items, call '
+          '555-1234. ';
+      final source = [
+        for (var index = 0; index < 60; index++) '$index. $paragraph',
+      ].join();
+      final extractor = ReferenceExtractor();
+
+      final matches = extractor.extract(source);
+
+      expect(matches, hasLength(240));
+      expect(
+        [for (final match in matches.take(4)) match.sourceText],
+        ['Genesis 1:1', 'John 3:16-18', 'Rom 8:28', '1 Cor 13:4-7'],
+      );
+      expect(
+        extractor.extract(List.generate(2000, (index) => '$index').join(' ')),
+        isEmpty,
+      );
+      expect(
+        ReferenceExtractor(includeBareBooks: true).extract(source),
+        hasLength(240),
+      );
+    });
+
+    test('numbered, glued, and localized book names are still found', () {
+      final matches = ReferenceExtractor().extract(
+        'Compare 1 John 4:8, 2Tim 3:16; S3Y 1:1 and 요1 3:1 with 창 1:1.',
+      );
+
+      expect(
+        [for (final match in matches) match.sourceText],
+        ['1 John 4:8', '2Tim 3:16; S3Y 1:1', '요1 3:1', '창 1:1'],
+      );
+    });
+
     test('Markdown helper escapes labels and builds a URI once per match', () {
       const source = 'Read John 3:16.';
 

@@ -251,6 +251,26 @@ def _alias_keys(value: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(key for key in keys if key))
 
 
+_TRAILING_SPACED_NUMBER = re.compile(r"\s[0-9]+$")
+
+
+def _lookup_keys(value: str) -> tuple[str, ...]:
+    """Return the keys tried when resolving a book token typed by a user.
+
+    A token ending in whitespace and a number, such as ``Ps 2``, reads as a
+    book followed by a chapter.  It therefore matches only aliases spelled
+    with that space (``Psalm 151``), never a compact alias such as ``PS2``
+    whose number is part of the name.
+    """
+
+    normalized = " ".join(normalize_reference_input(value).split()).casefold()
+    without_periods = normalized.replace(".", "")
+    keys = [normalized, without_periods]
+    if _TRAILING_SPACED_NUMBER.search(without_periods) is None:
+        keys.append(without_periods.replace(" ", ""))
+    return tuple(dict.fromkeys(key for key in keys if key))
+
+
 def _canonical_book_index(book: BibleBookEnum) -> int:
     return _BOOK_INDEX[book]
 
@@ -453,7 +473,7 @@ class ReferenceParser:
         language: BibleLanguageEnum,
     ) -> ReferenceBookTokenMatch:
         display_token = token.strip()
-        keys = _alias_keys(display_token)
+        keys = _lookup_keys(display_token)
         if not keys:
             raise ParseVerseRefError(
                 code=ReferenceParseErrorCode.EMPTY_BOOK_TOKEN,

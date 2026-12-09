@@ -306,3 +306,37 @@ def test_passage_dict_validation_rejects_bad_shapes_and_descending_ranges():
                 ],
             }
         )
+
+
+def test_spaced_number_is_a_chapter_not_part_of_a_compact_alias():
+    # ``PS2`` is the USFM code for Psalm 151 and must not absorb a chapter.
+    for text, expected in (
+        ("Ps 2", "Psalms 2"),
+        ("Ps 21", "Psalms 21"),
+        ("Ps 23", "Psalms 23"),
+        ("Ps23", "Psalms 23"),
+        ("Ps 23:1", "Psalms 23:1"),
+    ):
+        assert str(parse_passage(text)) == expected
+    assert str(parse_passage("Ps 2", language=BibleLanguageEnum.FRENCH)) == "Psalms 2"
+    assert str(parse_passage("요 13", language=BibleLanguageEnum.KOREAN)) == "John 13"
+
+
+def test_aliases_that_contain_a_number_still_resolve():
+    for text, expected in (
+        ("Psalm 151", "Psalm 151"),
+        ("PS2", "Psalm 151"),
+        ("Ps151", "Psalm 151"),
+        ("PS2 3", "Psalm 151 3"),
+        ("Psalm 151 1:2", "Psalm 151 1:2"),
+        ("1 John 3", "1 John 3"),
+        ("1John 3:16", "1 John 3:16"),
+    ):
+        assert str(parse_passage(text)) == expected
+    assert (
+        str(parse_passage("Ps 151", language=BibleLanguageEnum.FRENCH)) == "Psalm 151"
+    )
+    assert str(parse_passage("요1 3", language=BibleLanguageEnum.KOREAN)) == "1 John 3"
+    with pytest.raises(ParseVerseRefError) as error:
+        parse_passage("23")
+    assert error.value.code == "unknown_book"

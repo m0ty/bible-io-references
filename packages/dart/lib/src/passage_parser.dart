@@ -276,14 +276,21 @@ final class PassageParser {
   }) {
     ParseVerseRefError? lastUnknownBook;
     final digitStarts = <int>[];
-    for (final match in RegExp(r'[0-9]').allMatches(input)) {
+    // A book token ends before a whole number: splitting `Ps 23` into
+    // `Ps 2` and `3` would read a chapter digit as part of the book name.
+    for (final match in _passageNumberPattern.allMatches(input)) {
       if (match.start > 0) digitStarts.add(match.start);
     }
-    for (final position in digitStarts.reversed) {
+    // A book token never contains reference-list punctuation, so a split to
+    // the right of the first colon or comma cannot succeed. Only the leftmost
+    // of those is still resolved, and only to report the same error as before.
+    final firstDelimiter = input.indexOf(_passageListDelimiterPattern);
+    int? leftmostAfterDelimiter;
+    _PassageBookBody? trySplit(int position) {
       final bookToken = input.substring(0, position).trim();
       final body = input.substring(position).trim();
       if (bookToken.isEmpty || !_passageBodyStartsWithNumber.hasMatch(body)) {
-        continue;
+        return null;
       }
       try {
         return _PassageBookBody(
@@ -294,7 +301,27 @@ final class PassageParser {
       } on ParseVerseRefError catch (error) {
         if (error.errorCode != ReferenceParseErrorCode.unknownBook) rethrow;
         lastUnknownBook = error;
+        return null;
       }
+    }
+
+    for (final position in digitStarts.reversed) {
+      if (firstDelimiter >= 0 && position > firstDelimiter) {
+        leftmostAfterDelimiter = position;
+        continue;
+      }
+      final split = trySplit(position);
+      if (split != null) return split;
+    }
+    if (lastUnknownBook == null && leftmostAfterDelimiter != null) {
+      final split = trySplit(leftmostAfterDelimiter);
+      if (split != null) return split;
+    }
+    if (lastUnknownBook == null &&
+        _passageBodyStartsWithNumber.hasMatch(input)) {
+      // Input that opens with a number has no book token at all. Keep
+      // reporting its first digit as the unknown book.
+      trySplit(1);
     }
     throw lastUnknownBook ??
         ParseVerseRefError.typed(
@@ -324,6 +351,8 @@ final _passageVerseSelectionPattern = RegExp(
 final _passageBareVersePattern =
     RegExp(r'^\d+[a-zA-Z]?(?:\s*[-\u2013\u2014\u2015]\s*\d+[a-zA-Z]?)?$');
 final _passageBodyStartsWithNumber = RegExp(r'^\d');
+final _passageNumberPattern = RegExp(r'[0-9]+');
+final _passageListDelimiterPattern = RegExp('[:,]');
 
 final class _ParsedPassage {
   const _ParsedPassage(this.value, this.metadata);

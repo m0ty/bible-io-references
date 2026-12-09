@@ -760,6 +760,13 @@ impl ReferenceParser {
             self.collect_language_candidates(language, &key, &mut candidates);
         }
 
+        // A token ending in whitespace and a number, such as `Ps 2`, reads as
+        // a book followed by a chapter. It matches only aliases spelled with
+        // that space (`Psalm 151`), never a compact alias such as `PS2`.
+        if let Some(spaced) = trailing_spaced_number_term(display_token) {
+            candidates.retain(|candidate| spaced_book_term(&candidate.alias) == spaced);
+        }
+
         let language_priority = self.language_priority();
         candidates.sort_by_key(|candidate| {
             let custom_rank = u8::from(!candidate.custom);
@@ -1005,6 +1012,28 @@ fn normalize_book_term(term: &str) -> String {
         .flat_map(char::to_lowercase)
         .filter(|character| !character.is_whitespace() && *character != '.')
         .collect()
+}
+
+/// Case-folded, period-free form of a book term that keeps single spaces.
+fn spaced_book_term(term: &str) -> String {
+    normalize_syntax(term)
+        .chars()
+        .flat_map(char::to_lowercase)
+        .filter(|character| *character != '.')
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Returns the spaced form of `token` when it ends in a space and a number.
+fn trailing_spaced_number_term(token: &str) -> Option<String> {
+    let spaced = spaced_book_term(token);
+    let (name, number) = spaced.rsplit_once(' ')?;
+    (!name.is_empty()
+        && !number.is_empty()
+        && number.chars().all(|character| character.is_ascii_digit()))
+    .then_some(spaced)
 }
 
 fn deduplicate_candidates(candidates: &mut Vec<BookCandidate>) {
