@@ -110,6 +110,12 @@ class VerseRef extends Reference implements Comparable<VerseRef> {
   /// The verse number with its subdivision, such as `5` or `5a`.
   String get verseLabel => '$verse${subdivision ?? ''}';
 
+  /// Creates a verse reference that is validated in debug builds only.
+  ///
+  /// This constructor stays `const` for compile-time constants, so its checks
+  /// are assertions, which release builds skip. Use [VerseRef.checked] for
+  /// values that come from input or are computed at run time: it throws for
+  /// an invalid chapter, verse, or subdivision in every build mode.
   const VerseRef({
     required this.book,
     required this.chapter,
@@ -311,6 +317,11 @@ class VerseRangeRef extends Reference {
   /// The last verse in the range (inclusive).
   final VerseRef end;
 
+  /// Creates a range without checking that [end] comes after [start].
+  ///
+  /// This constructor stays `const` for compile-time constants, and a const
+  /// constructor cannot compare its endpoints. Use [VerseRangeRef.checked] for
+  /// values that come from input or are computed at run time.
   const VerseRangeRef({
     required this.start,
     required this.end,

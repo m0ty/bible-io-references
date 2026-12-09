@@ -744,27 +744,13 @@ impl ReferenceParser {
             ));
         }
 
-        let mut candidates = Vec::new();
-        for alias in self.aliases.iter().filter(|alias| alias.normalized == key) {
-            candidates.push(BookCandidate {
-                book: alias.book,
-                alias: Arc::clone(&alias.alias),
-                language: None,
-                custom: true,
-            });
-        }
-
-        if language.is_auto() {
-            self.collect_auto_candidates(&key, &mut candidates);
-        } else {
-            self.collect_language_candidates(language, &key, &mut candidates);
-        }
-
-        // A token ending in whitespace and a number, such as `Ps 2`, reads as
-        // a book followed by a chapter. It matches only aliases spelled with
-        // that space (`Psalm 151`), never a compact alias such as `PS2`.
-        if let Some(spaced) = trailing_spaced_number_term(display_token) {
-            candidates.retain(|candidate| spaced_book_term(&candidate.alias) == spaced);
+        let mut candidates = self.collect_candidates(display_token, &key, language);
+        if candidates.is_empty() {
+            // `II Cor`, `2nd Cor` and `Second Corinthians` all name `2 Cor`.
+            if let Some(numbered) = leading_ordinal_term(display_token) {
+                candidates =
+                    self.collect_candidates(&numbered, &normalize_book_term(&numbered), language);
+            }
         }
 
         let language_priority = self.language_priority();
@@ -825,6 +811,32 @@ impl ReferenceParser {
             alternatives: candidates.into_iter().skip(1).collect(),
         });
         Ok(selected.book)
+    }
+
+    fn collect_candidates(&self, token: &str, key: &str, language: Language) -> Vec<BookCandidate> {
+        let mut candidates = Vec::new();
+        for alias in self.aliases.iter().filter(|alias| alias.normalized == key) {
+            candidates.push(BookCandidate {
+                book: alias.book,
+                alias: Arc::clone(&alias.alias),
+                language: None,
+                custom: true,
+            });
+        }
+
+        if language.is_auto() {
+            self.collect_auto_candidates(key, &mut candidates);
+        } else {
+            self.collect_language_candidates(language, key, &mut candidates);
+        }
+
+        // A token ending in whitespace and a number, such as `Ps 2`, reads as
+        // a book followed by a chapter. It matches only aliases spelled with
+        // that space (`Psalm 151`), never a compact alias such as `PS2`.
+        if let Some(spaced) = trailing_spaced_number_term(token) {
+            candidates.retain(|candidate| spaced_book_term(&candidate.alias) == spaced);
+        }
+        candidates
     }
 
     fn collect_auto_candidates(&self, key: &str, candidates: &mut Vec<BookCandidate>) {
@@ -1036,6 +1048,20 @@ fn trailing_spaced_number_term(token: &str) -> Option<String> {
     .then_some(spaced)
 }
 
+/// Rewrites a spelled-out, ordinal, or Roman leading book number as a digit.
+fn leading_ordinal_term(token: &str) -> Option<String> {
+    let spaced = spaced_book_term(token);
+    let (prefix, name) = spaced.split_once(' ')?;
+    let number = match prefix {
+        "first" | "1st" | "i" => 1,
+        "second" | "2nd" | "ii" => 2,
+        "third" | "3rd" | "iii" => 3,
+        "fourth" | "4th" | "iv" => 4,
+        _ => return None,
+    };
+    Some(format!("{number} {name}"))
+}
+
 fn deduplicate_candidates(candidates: &mut Vec<BookCandidate>) {
     let mut seen = HashSet::new();
     candidates
@@ -1109,63 +1135,163 @@ fn register_bundled_alias(
         });
 }
 
-// Common English abbreviations supplement the Dart wire abbreviations. This
-// deliberately omits `Jn`, whose normalized form is the package's canonical
+// Common English names and abbreviations supplement the compact codes. This
+// table is generated from `english_aliases` in data/reference-data.json by
+// tools/generate_data.py; edit the data instead. It deliberately omits `Jn`, whose normalized form is the package's canonical
 // Jonah abbreviation and would make explicit-English parsing unstable.
 const COMMON_ENGLISH_ALIASES: &[(&str, Book)] = &[
     ("Gen", Book::Genesis),
+    ("Ge", Book::Genesis),
     ("Exod", Book::Exodus),
+    ("Exo", Book::Exodus),
     ("Lev", Book::Leviticus),
     ("Num", Book::Numbers),
+    ("Nu", Book::Numbers),
     ("Deut", Book::Deuteronomy),
+    ("Deu", Book::Deuteronomy),
     ("Josh", Book::Joshua),
+    ("Jos", Book::Joshua),
     ("Judg", Book::Judges),
+    ("Jdg", Book::Judges),
+    ("Ru", Book::Ruth),
     ("1 Sam", Book::FirstSamuel),
+    ("1 Sa", Book::FirstSamuel),
     ("2 Sam", Book::SecondSamuel),
+    ("2 Sa", Book::SecondSamuel),
     ("1 Kings", Book::FirstKings),
+    ("1 Kgs", Book::FirstKings),
+    ("1 Kin", Book::FirstKings),
+    ("1 Ki", Book::FirstKings),
     ("2 Kings", Book::SecondKings),
+    ("2 Kgs", Book::SecondKings),
+    ("2 Kin", Book::SecondKings),
+    ("2 Ki", Book::SecondKings),
     ("1 Chr", Book::FirstChronicles),
+    ("1 Chron", Book::FirstChronicles),
     ("2 Chr", Book::SecondChronicles),
+    ("2 Chron", Book::SecondChronicles),
     ("Neh", Book::Nehemiah),
     ("Est", Book::Esther),
+    ("Esth", Book::Esther),
+    ("Psalm", Book::Psalms),
+    ("Psa", Book::Psalms),
+    ("Pss", Book::Psalms),
     ("Prov", Book::Proverbs),
+    ("Pro", Book::Proverbs),
     ("Eccl", Book::Ecclesiastes),
+    ("Eccles", Book::Ecclesiastes),
+    ("Ecc", Book::Ecclesiastes),
+    ("Qoheleth", Book::Ecclesiastes),
+    ("Qoh", Book::Ecclesiastes),
     ("Song", Book::SongOfSolomon),
+    ("Song of Songs", Book::SongOfSolomon),
+    ("Canticles", Book::SongOfSolomon),
+    ("Cant", Book::SongOfSolomon),
     ("Isa", Book::Isaiah),
     ("Jer", Book::Jeremiah),
     ("Lam", Book::Lamentations),
     ("Ezek", Book::Ezekiel),
+    ("Ezk", Book::Ezekiel),
+    ("Eze", Book::Ezekiel),
     ("Dan", Book::Daniel),
     ("Hos", Book::Hosea),
     ("Obad", Book::Obadiah),
+    ("Oba", Book::Obadiah),
+    ("Jon", Book::Jonah),
+    ("Jnh", Book::Jonah),
     ("Mic", Book::Micah),
     ("Nah", Book::Nahum),
     ("Hab", Book::Habakkuk),
     ("Zeph", Book::Zephaniah),
+    ("Zep", Book::Zephaniah),
+    ("Hag", Book::Haggai),
     ("Zech", Book::Zechariah),
+    ("Zec", Book::Zechariah),
+    ("Mal", Book::Malachi),
     ("Matt", Book::Matthew),
+    ("Mat", Book::Matthew),
     ("Mar", Book::Mark),
+    ("Mrk", Book::Mark),
     ("Luk", Book::Luke),
     ("Joh", Book::John),
+    ("Jhn", Book::John),
+    ("Ac", Book::Acts),
+    ("Acts of the Apostles", Book::Acts),
     ("Rom", Book::Romans),
+    ("Ro", Book::Romans),
     ("1 Cor", Book::FirstCorinthians),
     ("2 Cor", Book::SecondCorinthians),
     ("Gal", Book::Galatians),
+    ("Ephes", Book::Ephesians),
     ("Phil", Book::Philippians),
+    ("Php", Book::Philippians),
     ("Col", Book::Colossians),
     ("1 Thess", Book::FirstThessalonians),
+    ("1 Thes", Book::FirstThessalonians),
+    ("1 Th", Book::FirstThessalonians),
     ("2 Thess", Book::SecondThessalonians),
+    ("2 Thes", Book::SecondThessalonians),
+    ("2 Th", Book::SecondThessalonians),
     ("1 Tim", Book::FirstTimothy),
+    ("1 Ti", Book::FirstTimothy),
     ("2 Tim", Book::SecondTimothy),
+    ("2 Ti", Book::SecondTimothy),
+    ("Tit", Book::Titus),
     ("Phlm", Book::Philemon),
+    ("Philem", Book::Philemon),
     ("Heb", Book::Hebrews),
     ("Jas", Book::James),
+    ("Jam", Book::James),
     ("1 Pet", Book::FirstPeter),
+    ("1 Pt", Book::FirstPeter),
     ("2 Pet", Book::SecondPeter),
+    ("2 Pt", Book::SecondPeter),
     ("1 John", Book::FirstJohn),
+    ("1 Jn", Book::FirstJohn),
+    ("1 Jhn", Book::FirstJohn),
+    ("1 Joh", Book::FirstJohn),
     ("2 John", Book::SecondJohn),
+    ("2 Jn", Book::SecondJohn),
+    ("2 Jhn", Book::SecondJohn),
+    ("2 Joh", Book::SecondJohn),
     ("3 John", Book::ThirdJohn),
+    ("3 Jn", Book::ThirdJohn),
+    ("3 Jhn", Book::ThirdJohn),
+    ("3 Joh", Book::ThirdJohn),
     ("Rev", Book::Revelation),
+    ("Rv", Book::Revelation),
+    ("Revelations", Book::Revelation),
+    ("Apocalypse", Book::Revelation),
+    ("Apoc", Book::Revelation),
+    ("Tob", Book::Tobit),
+    ("Jth", Book::Judith),
+    ("Wis", Book::Wisdom),
+    ("Wisdom of Solomon", Book::Wisdom),
+    ("Ecclesiasticus", Book::Sirach),
+    ("Ecclus", Book::Sirach),
+    ("1 Macc", Book::FirstMaccabees),
+    ("1 Mac", Book::FirstMaccabees),
+    ("2 Macc", Book::SecondMaccabees),
+    ("2 Mac", Book::SecondMaccabees),
+    ("Additions to Esther", Book::EstherAdditions),
+    ("Add Esth", Book::EstherAdditions),
+    ("Song of the Three", Book::DanielSongOfThree),
+    ("Song of Three", Book::DanielSongOfThree),
+    ("Prayer of Azariah", Book::DanielSongOfThree),
+    ("Susanna", Book::DanielSusanna),
+    ("Sus", Book::DanielSusanna),
+    ("Bel and the Dragon", Book::DanielBelAndTheDragon),
+    ("Bel", Book::DanielBelAndTheDragon),
+    ("1 Esd", Book::FirstEsdras),
+    ("1 Esdr", Book::FirstEsdras),
+    ("2 Esd", Book::SecondEsdras),
+    ("2 Esdr", Book::SecondEsdras),
+    ("Pr Man", Book::PrayerOfManasseh),
+    ("Ps 151", Book::Psalm151),
+    ("3 Macc", Book::ThirdMaccabees),
+    ("3 Mac", Book::ThirdMaccabees),
+    ("4 Macc", Book::FourthMaccabees),
+    ("4 Mac", Book::FourthMaccabees),
 ];
 
 #[cfg(test)]

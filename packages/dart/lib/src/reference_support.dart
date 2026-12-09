@@ -2,6 +2,9 @@ part of '../references.dart';
 
 final _verseRefPattern =
     RegExp(r'^\s*(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*$');
+
+/// Compiled once: parsing collapses whitespace several times per input.
+final _whitespaceRunPattern = RegExp(r'\s+');
 final _verseTokenPattern = RegExp(r'^(\d+)([a-zA-Z]?)$');
 final _verseSubdivisionPattern = RegExp(r'^[a-z]$');
 
@@ -90,16 +93,21 @@ BibleBookEnum _bookFromJson(Object? value) {
   if (value is! String || value.trim().isEmpty) {
     throw const FormatException('"book" must be a non-empty string');
   }
-  final normalized = value.trim().toLowerCase();
+  final book = _booksByJsonName[value.trim().toLowerCase()];
+  if (book == null) throw FormatException('unknown Bible book: $value');
+  return book;
+}
+
+// Built once; the first book in canonical order keeps a shared spelling.
+final Map<String, BibleBookEnum> _booksByJsonName = () {
+  final lookup = <String, BibleBookEnum>{};
   for (final book in BibleBookEnum.values) {
-    if (book.abbreviation.toLowerCase() == normalized ||
-        book.name.toLowerCase() == normalized ||
-        book.fullName.toLowerCase() == normalized) {
-      return book;
+    for (final name in [book.abbreviation, book.name, book.fullName]) {
+      lookup.putIfAbsent(name.toLowerCase(), () => book);
     }
   }
-  throw FormatException('unknown Bible book: $value');
-}
+  return lookup;
+}();
 
 Map<String, Object?> _jsonObject(Object? value, String component) {
   if (value is! Map) {

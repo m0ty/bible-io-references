@@ -4,6 +4,7 @@ library;
 import 'bible_book_enum.dart';
 import 'bible_language_enum.dart';
 import 'languages.dart';
+import 'languages/english.dart';
 import 'reference_input_normalizer.dart';
 
 // One library preserves public type identity and lets sealed models and parsers

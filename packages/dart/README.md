@@ -280,6 +280,16 @@ final fromCode = VerseRef.parse(
 );
 ```
 
+English accepts each book's full name and compact code plus common names and
+abbreviations such as `Gen`, `Matt`, `Rom`, `Psalm`, and `Song of Songs`. A
+Roman, ordinal, or spelled-out book number works in every language:
+
+```dart
+VerseRef.parse("Matt 5:3", language: BibleLanguageEnum.english);
+VerseRef.parse("II Cor 5:17"); // 2 Corinthians 5:17
+VerseRef.parse("First John 1:9"); // 1 John 1:9
+```
+
 ### Configurable Parsing and Detection Metadata
 
 ```dart

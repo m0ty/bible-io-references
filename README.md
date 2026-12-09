@@ -7,9 +7,9 @@ and shared compatibility fixtures.
 
 | Language | Package | Version | Shared spec | Shared cases |
 | --- | --- | --- | --- | --- |
-| [Dart](packages/dart/README.md) | `bible_io_references` | 1.2.0 | 1.0.0 | 526 passing |
-| [Python](packages/python/README.md) | `bible-io-references` | 1.1.0 | 1.0.0 | 526 passing |
-| [Rust](packages/rust/README.md) | `bible-io-references` | 1.1.1 | 1.0.0 | 526 passing |
+| [Dart](packages/dart/README.md) | `bible_io_references` | 1.2.0 | 1.0.0 | 541 passing |
+| [Python](packages/python/README.md) | `bible-io-references` | 1.1.0 | 1.0.0 | 541 passing |
+| [Rust](packages/rust/README.md) | `bible-io-references` | 1.1.1 | 1.0.0 | 541 passing |
 
 Versions and registry identities are preserved from the original repositories.
 The migrated Python/Rust source includes Dart 1.2 subdivision support; those
@@ -41,7 +41,7 @@ without enforcing any particular canon or versification.
 Start with [development](docs/development.md) and [agent instructions](AGENTS.md).
 Changes to shared behavior require a [specification](spec/README.md) update,
 [fixtures](tests/README.md), and matching native implementations. Existing native
-tests are preserved. The 526 shared cases execute against the actual public
+tests are preserved. The 541 shared cases execute against the actual public
 libraries in each language, including JSON round trips and stable error semantics.
 
 Canonical book/language data lives in [data/](data/README.md); checked-in native

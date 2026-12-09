@@ -2,7 +2,9 @@
 
 `reference-data.json` contains the ordered 83-book inventory (stable native names,
 compact codes, English display names, OSIS and USFM identifiers) and all 12
-localized name/abbreviation tables. English is modeled by the book inventory.
+localized name/abbreviation tables. English is modeled by the book inventory,
+and `english_aliases` adds common English names and abbreviations for parsing
+only; they never change formatting or codes.
 Array order matters for formatting and alias resolution.
 
 Provenance: extracted from `m0ty/bible-io-references-dart` 1.2.0, commit
@@ -18,7 +20,7 @@ canonical terms; the validator rejects lost aliases. Empty overrides mean no
 divergence. These are explicit compatibility exceptions, not alternate canons.
 
 Run `python tools/generate_data.py` from the configured development environment
-to generate 30 native source files/regions; use `--check` to detect drift without
+to generate 33 native source files/regions; use `--check` to detect drift without
 writing. The generator needs Dart 3.11.4 and the pinned Ruff in
 tools/requirements.txt for reproducible formatting. The CI checks regeneration.
 Edit data here, preserve order, regenerate, run native and shared suites, and

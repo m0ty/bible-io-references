@@ -17,11 +17,22 @@
 ### Added
 
 - `ReferenceParser.tryParseBook` to resolve a book name or abbreviation alone
+- Common English names and abbreviations (`Gen`, `Matt`, `Rom`, `Rev`,
+  `Psalm`, `Song of Songs`, `Ecclesiasticus`), so they also parse with
+  `language: BibleLanguageEnum.english` and are detected as English. The
+  generated table is `englishBookAliases` in `languages/english.dart`.
+- Roman, ordinal, and spelled-out book numbers in every language: `II Cor`,
+  `2nd Cor`, `Second Corinthians`, `I John`
 
 ### Changed
 
 - `ReferenceInputNormalizer.normalize` returns already-normalized input
   without building source spans
+- Parsing normalizes and matches each input once, `BibleLanguageEnum.fromStr`
+  and JSON book names use lookup tables, and very long digit-heavy input no
+  longer costs quadratic time
+- Documented that the `const` `VerseRef` and `VerseRangeRef` constructors
+  validate with assertions only; `.checked` validates in every build mode
 
 ## 1.2.0 - 2026-09-22
 

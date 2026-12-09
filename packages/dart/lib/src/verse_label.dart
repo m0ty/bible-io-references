@@ -114,7 +114,7 @@ final class VerseLabel {
   static String _normalize(String label) =>
       ReferenceInputNormalizer.normalize(label)
           .trim()
-          .replaceAll(RegExp(r'\s+'), ' ');
+          .replaceAll(_whitespaceRunPattern, ' ');
 
   static final _pattern =
       RegExp(r'^([0-9]+[a-zA-Z]?)(?:\s*-\s*([0-9]+[a-zA-Z]?))?$');

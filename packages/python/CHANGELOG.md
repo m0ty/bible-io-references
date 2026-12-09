@@ -5,6 +5,8 @@
 - Preserve existing APIs and add 515 shared compatibility cases plus native subdivision regressions.
 - Generate embedded reference data from the shared canonical inventory, retaining native alias supersets.
 - Fix `Ps 23` parsing as Psalm 151 chapter 3: a number after a space is a chapter unless an alias is spelled with that space, and passages are never split between two digits.
+- Add common English names and abbreviations for parsing (`Gen`, `Matt`, `Psalm`, `Song of Songs`), generated from shared data.
+- Accept Roman, ordinal and spelled-out book numbers: `II Cor`, `2nd Cor`, `Second Corinthians`.
 
 # Changelog
 
