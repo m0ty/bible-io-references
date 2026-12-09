@@ -113,6 +113,19 @@ final class ReferenceParser {
   }) =>
       _capture(() => _parseRange(ref, language: language));
 
+  /// Resolves a book name or abbreviation on its own, such as `1 Cor`.
+  ///
+  /// Returns `null` when [name] matches no book for [language], is ambiguous
+  /// under [ReferenceAmbiguityPolicy.reject], or [language] is unsupported.
+  BibleBookEnum? tryParseBook(String name, {BibleLanguageEnum? language}) {
+    try {
+      _validateLanguage(language);
+      return _resolveBook(name, language: language).match.selected.book;
+    } on ParseVerseRefError {
+      return null;
+    }
+  }
+
   ParseResult<T> _capture<T>(_ParsedReference<T> Function() operation) {
     try {
       final parsed = operation();

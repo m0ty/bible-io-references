@@ -629,9 +629,15 @@ class PassageParser:
         language: BibleLanguageEnum | str | None,
     ) -> tuple[str, str, Parsed[BibleBookEnum]]:
         last_error: ParseVerseRefError | None = None
+        # A book token ends before a whole number: splitting ``Ps 23`` into
+        # ``Ps 2`` and ``3`` would read a chapter digit as part of the name.
         positions = [
-            match.start() for match in re.finditer(r"\d", value) if match.start()
+            match.start() for match in re.finditer(r"\d+", value) if match.start()
         ]
+        if not positions and _BODY_START_PATTERN.match(value) is not None:
+            # Input that opens with a number has no book token at all.  Keep
+            # reporting its first digit as the unknown book.
+            positions = [1]
         for position in reversed(positions):
             book_token = value[:position].strip()
             body = value[position:].strip()

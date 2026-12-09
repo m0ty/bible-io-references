@@ -4,6 +4,7 @@
 - Port Dart 1.2 subdivisions and source-preserving VerseLabel throughout parsing, ranges, passages, formatting, identifiers, extraction, JSON, and CLI.
 - Preserve existing APIs and add 515 shared compatibility cases plus native subdivision regressions.
 - Generate embedded reference data from the shared canonical inventory, retaining native alias supersets.
+- Fix `Ps 23` parsing as Psalm 151 chapter 3: a number after a space is a chapter unless an alias is spelled with that space, and passages are never split between two digits.
 
 # Changelog
 

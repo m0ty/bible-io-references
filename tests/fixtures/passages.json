@@ -263,5 +263,209 @@
       "osis": "Obad.1.3-Obad.1.4",
       "usfm": "OBA 1:3-4"
     }
+  },
+  {
+    "id": "passage_spaced_number_ps_23",
+    "operation": "parse_passage",
+    "description": "A number after a space is a chapter, never part of the compact Psalm 151 alias PS2.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Ps 23"
+    },
+    "expected": {
+      "value": {
+        "type": "chapter",
+        "book": "ps",
+        "startChapter": 23,
+        "endChapter": null
+      },
+      "display": "Psalms 23",
+      "osis": "Ps.23",
+      "usfm": "PSA 23"
+    }
+  },
+  {
+    "id": "passage_spaced_number_ps_2",
+    "operation": "parse_passage",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Ps 2"
+    },
+    "expected": {
+      "value": {
+        "type": "chapter",
+        "book": "ps",
+        "startChapter": 2,
+        "endChapter": null
+      },
+      "display": "Psalms 2",
+      "osis": "Ps.2",
+      "usfm": "PSA 2"
+    }
+  },
+  {
+    "id": "passage_spaced_number_ps_2_fr",
+    "operation": "parse_passage",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Ps 2",
+      "language": "fr"
+    },
+    "expected": {
+      "value": {
+        "type": "chapter",
+        "book": "ps",
+        "startChapter": 2,
+        "endChapter": null
+      },
+      "display": "Psalms 2",
+      "osis": "Ps.2",
+      "usfm": "PSA 2"
+    }
+  },
+  {
+    "id": "passage_spaced_number_ps_23_1",
+    "operation": "parse_passage",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Ps 23:1"
+    },
+    "expected": {
+      "value": {
+        "type": "verses",
+        "selections": [
+          {
+            "type": "verse",
+            "book": "ps",
+            "chapter": 23,
+            "verse": 1
+          }
+        ]
+      },
+      "display": "Psalms 23:1",
+      "osis": "Ps.23.1",
+      "usfm": "PSA 23:1"
+    }
+  },
+  {
+    "id": "passage_spaced_number_ko_john_13",
+    "operation": "parse_passage",
+    "description": "The compact 1 John alias 요1 does not absorb the chapter of 요 13.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "요 13",
+      "language": "ko"
+    },
+    "expected": {
+      "value": {
+        "type": "chapter",
+        "book": "jo",
+        "startChapter": 13,
+        "endChapter": null
+      },
+      "display": "John 13",
+      "osis": "John.13",
+      "usfm": "JHN 13"
+    }
+  },
+  {
+    "id": "passage_spaced_alias_psalm_151",
+    "operation": "parse_passage",
+    "description": "An alias spelled with a space before its number still names the book.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Psalm 151"
+    },
+    "expected": {
+      "value": {
+        "type": "book",
+        "book": "ps151"
+      },
+      "display": "Psalm 151",
+      "osis": "AddPs",
+      "usfm": "PS2"
+    }
+  },
+  {
+    "id": "passage_spaced_alias_ps_151_fr",
+    "operation": "parse_passage",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Ps 151",
+      "language": "fr"
+    },
+    "expected": {
+      "value": {
+        "type": "book",
+        "book": "ps151"
+      },
+      "display": "Psalm 151",
+      "osis": "AddPs",
+      "usfm": "PS2"
+    }
+  },
+  {
+    "id": "passage_spaced_alias_psalm_151_verse",
+    "operation": "parse_passage",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Psalm 151 1:2"
+    },
+    "expected": {
+      "value": {
+        "type": "verses",
+        "selections": [
+          {
+            "type": "verse",
+            "book": "ps151",
+            "chapter": 1,
+            "verse": 2
+          }
+        ]
+      },
+      "display": "Psalm 151 1:2",
+      "osis": "AddPs.1.2",
+      "usfm": "PS2 1:2"
+    }
+  },
+  {
+    "id": "passage_compact_alias_ps2_chapter",
+    "operation": "parse_passage",
+    "description": "A compact alias is matched when written without the space.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "PS2 3"
+    },
+    "expected": {
+      "value": {
+        "type": "chapter",
+        "book": "ps151",
+        "startChapter": 3,
+        "endChapter": null
+      },
+      "display": "Psalm 151 3",
+      "osis": "AddPs.3",
+      "usfm": "PS2 3"
+    }
+  },
+  {
+    "id": "passage_compact_alias_ko_1_john",
+    "operation": "parse_passage",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "요1 3",
+      "language": "ko"
+    },
+    "expected": {
+      "value": {
+        "type": "chapter",
+        "book": "1jo",
+        "startChapter": 3,
+        "endChapter": null
+      },
+      "display": "1 John 3",
+      "osis": "1John.3",
+      "usfm": "1JN 3"
+    }
   }
 ]

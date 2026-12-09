@@ -5,8 +5,31 @@
 /// whitespace runs unchanged.
 abstract final class ReferenceInputNormalizer {
   /// Returns [input] with common compatibility characters normalized.
-  static String normalize(String input) =>
-      normalizeDetailed(input).normalizedText;
+  static String normalize(String input) => _isAlreadyNormalized(input)
+      ? input
+      : normalizeDetailed(input).normalizedText;
+
+  /// Whether normalization would return [input] unchanged.
+  ///
+  /// Most input is plain text, and parsers normalize every candidate, so this
+  /// avoids building source spans that [normalize] would then discard.
+  static bool _isAlreadyNormalized(String input) {
+    var offset = 0;
+    while (offset < input.length) {
+      // ASCII is never removed or replaced.
+      if (input.codeUnitAt(offset) < 0x80) {
+        offset++;
+        continue;
+      }
+      final decoded = _decodeCodePoint(input, offset);
+      if (_isRemovedCodePoint(decoded.value) ||
+          _normalizeCodePoint(decoded.value) != decoded.value) {
+        return false;
+      }
+      offset += decoded.width;
+    }
+    return true;
+  }
 
   /// Normalizes [input] and preserves the UTF-16 source span of every output
   /// code unit.

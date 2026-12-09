@@ -110,5 +110,34 @@
       "text": "No references here."
     },
     "expected": []
+  },
+  {
+    "id": "extract_spaced_number_psalms",
+    "operation": "extract",
+    "description": "Chapters after a space stay with Psalms in prose.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Read Ps 23 and Ps 2 today."
+    },
+    "expected": [
+      {
+        "source": "Ps 23",
+        "value": {
+          "type": "chapter",
+          "book": "ps",
+          "startChapter": 23,
+          "endChapter": null
+        }
+      },
+      {
+        "source": "Ps 2",
+        "value": {
+          "type": "chapter",
+          "book": "ps",
+          "startChapter": 2,
+          "endChapter": null
+        }
+      }
+    ]
   }
 ]

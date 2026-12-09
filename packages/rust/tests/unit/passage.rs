@@ -220,3 +220,60 @@ fn rejects_empty_and_descending_expressions() {
         ParseErrorKind::SameBookRangeNotAscending
     );
 }
+
+#[test]
+fn spaced_number_is_a_chapter_not_part_of_a_compact_alias() {
+    // `PS2` is the USFM code for Psalm 151 and must not absorb a chapter.
+    for (input, expected) in [
+        ("Ps 2", "Psalms 2"),
+        ("Ps 21", "Psalms 21"),
+        ("Ps 23", "Psalms 23"),
+        ("Ps23", "Psalms 23"),
+        ("Ps 23:1", "Psalms 23:1"),
+    ] {
+        assert_eq!(Passage::parse(input).unwrap().to_string(), expected);
+    }
+    assert_eq!(
+        Passage::parse_with_language("Ps 2", Language::French)
+            .unwrap()
+            .to_string(),
+        "Psalms 2"
+    );
+    assert_eq!(
+        Passage::parse_with_language("요 13", Language::Korean)
+            .unwrap()
+            .to_string(),
+        "John 13"
+    );
+}
+
+#[test]
+fn aliases_that_contain_a_number_still_resolve() {
+    for (input, expected) in [
+        ("Psalm 151", "Psalm 151"),
+        ("PS2", "Psalm 151"),
+        ("Ps151", "Psalm 151"),
+        ("PS2 3", "Psalm 151 3"),
+        ("Psalm 151 1:2", "Psalm 151 1:2"),
+        ("1 John 3", "1 John 3"),
+        ("1John 3:16", "1 John 3:16"),
+    ] {
+        assert_eq!(Passage::parse(input).unwrap().to_string(), expected);
+    }
+    assert_eq!(
+        Passage::parse_with_language("Ps 151", Language::French)
+            .unwrap()
+            .to_string(),
+        "Psalm 151"
+    );
+    assert_eq!(
+        Passage::parse_with_language("요1 3", Language::Korean)
+            .unwrap()
+            .to_string(),
+        "1 John 3"
+    );
+    assert_eq!(
+        Passage::parse("23").unwrap_err().kind(),
+        ParseErrorKind::UnknownBook
+    );
+}

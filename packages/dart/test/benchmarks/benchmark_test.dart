@@ -145,6 +145,35 @@ void main() {
       expect(observedEntries, greaterThan(0));
     });
 
+    test('extraction performance - prose with numbers', () {
+      const paragraph = 'In the beginning (Genesis 1:1) God created; later in '
+          '1999 about 250 people met at 10:30 on 5 May. See John 3:16-18 and '
+          'Rom 8:28, also 1 Cor 13:4-7. It cost 45.50 for 3 items, call '
+          '555-1234. ';
+      // Numbering each paragraph keeps the text from repeating exactly.
+      final source = [
+        for (var index = 0; index < 100; index++) '$index. $paragraph',
+      ].join();
+      final extractor = ReferenceExtractor();
+      extractor.extract(paragraph);
+
+      final stopwatch = Stopwatch()..start();
+      final matches = extractor.extract(source);
+      stopwatch.stop();
+
+      final microsecondsPerCharacter =
+          stopwatch.elapsedMicroseconds / source.length;
+      print('Extracted ${matches.length} passages from ${source.length} '
+          'characters in ${stopwatch.elapsedMilliseconds}ms');
+      print('Average time per character: '
+          '${microsecondsPerCharacter.toStringAsFixed(2)}μs');
+
+      expect(matches, hasLength(400));
+      // The unpruned search needed more than 10ms per character here.
+      expect(microsecondsPerCharacter, lessThan(500),
+          reason: 'Extraction should stay near-linear in the source length');
+    });
+
     test('enum parsing performance', () {
       final testBooks = BibleBookEnum.values.take(10).toList();
       final iterations = 10000;
