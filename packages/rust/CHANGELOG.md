@@ -1,22 +1,67 @@
-## Unreleased
-
-- Consolidate into BibleIO References monorepo with preserved package identity/version.
-- Port Dart 1.2 subdivisions and source-preserving VerseLabel throughout parsing, ranges, passages, formatting, identifiers, extraction, JSON, and CLI.
-- Preserve existing APIs and add 515 shared compatibility cases plus native subdivision regressions.
-- Generate embedded reference data from the shared canonical inventory, retaining native alias supersets.
-- Fix `Ps 23` parsing as Psalm 151 chapter 3: a number after a space is a chapter unless an alias is spelled with that space, and passages are never split between two digits.
-- Generate the common English alias table from shared data and extend it (`Psalm`, `Song of Songs`, `Ecclesiasticus`).
-- Accept Roman, ordinal and spelled-out book numbers: `II Cor`, `2nd Cor`, `Second Corinthians`.
-- **Breaking:** Jonah's compact code is now `jon` instead of `jn` (JSON `book` value and short English display). Stored `jn` codes still load as Jonah.
-- **Breaking:** typed `Jn` is now John in English and auto mode; write `Jon` for Jonah. `Jo` is still John, and Portuguese keeps `Jn` for Jonas.
-- Match Dart 2.0.0 (parity pin advanced from Dart 1.2.0):
-  - Add `ReferenceParser::try_parse_book` and `try_parse_book_with_language` to resolve a book name or abbreviation on its own, like Dart's `tryParseBook`.
-  - `ReferenceExtractor` searches only from offsets that begin with a book name and reuses parse results, as Dart 2.0 does. 10 KB of reference-dense prose drops from about 17 s to 0.2 s, with the same matches.
-  - Passage parsing no longer resolves a book for every number in long verse lists: a 5,000-item list drops from 1.5 s to under 2 ms.
-  - Extraction follows Dart at two edges: a dash before another book's dotted reference (`John 3:16 - Hos.1.1`) is treated like a failed cross-book range, and with bare books enabled a book directly before punctuation and a number (`Zephaniah:1 Kings 1:1`) is extracted.
-  - Deprecate `ReferenceExtractor::find_all`, `linkify`, `markdown_linkify` (and their `_with_language` forms) and `PassageMatch::start_offset`/`end_offset`, as Dart 2.0 does. Use `extract`, `replace_matches`, `linkify_markdown`, `start` and `end`.
-
 # Changelog
+
+## 2.0.0 - 2026-12-09
+
+This release brings the crate to parity with the Dart package 2.0.0 and the
+shared specification 1.0.0, now maintained in the BibleIO References monorepo.
+
+### Breaking changes
+
+- Jonah's compact code is now `jon` instead of `jn`. It is the value of
+  `Book::Jonah.abbreviation()`, of `book` in serde JSON, and of the short
+  English display. `Book::from_abbreviation("jn")` and stored JSON with
+  `"book": "jn"` still read as Jonah.
+- Typed `Jn` now means John in English and auto mode (`Jn 3:16`), where it
+  used to mean Jonah. Write `Jon` or `Jonah` for Jonah. `Jo` is still John.
+  Portuguese keeps `Jn` for Jonas when selected.
+
+### Added
+
+- Verse subdivisions (`5a`) and the source-preserving `VerseLabel` throughout
+  parsing, ranges, passages, formatting, OSIS/USFM identifiers, extraction,
+  JSON and the CLI, ported from Dart 1.2
+- `ReferenceParser::try_parse_book` and `try_parse_book_with_language` to
+  resolve a book name or abbreviation on its own, like Dart's `tryParseBook`
+- Common English names and abbreviations generated from shared data
+  (`Psalm`, `Song of Songs`, `Ecclesiasticus`)
+- Roman, ordinal and spelled-out book numbers: `II Cor`, `2nd Cor`,
+  `Second Corinthians`
+- 547 shared compatibility cases run in the native test suite (with the
+  `serde` feature), plus native subdivision regressions
+
+### Fixed
+
+- `Ps 23` no longer parses as Psalm 151 chapter 3. A number after a space is
+  a chapter unless an alias is spelled with that space, and passages are never
+  split between two digits.
+- `ReferenceExtractor` searches only from offsets that begin with a book name
+  and reuses parse results. 10 KB of reference-dense prose drops from about
+  17 s to 0.2 s, with the same matches.
+- Passage parsing no longer resolves a book for every number in long verse
+  lists: a 5,000-item list drops from 1.5 s to under 2 ms.
+- Extraction follows Dart at two edges: a dash before another book's dotted
+  reference (`John 3:16 - Hos.1.1`) is treated like a failed cross-book range,
+  and with bare books enabled a book directly before punctuation and a number
+  (`Zephaniah:1 Kings 1:1`) is extracted.
+
+### Deprecated
+
+These still work and will be removed in a future major version.
+
+- `ReferenceExtractor::find_all` and `find_all_with_language`: use `extract`
+  and `extract_with_language`
+- `ReferenceExtractor::linkify` and `linkify_with_language`: use
+  `replace_matches` and `replace_matches_with_language`
+- `ReferenceExtractor::markdown_linkify` and `markdown_linkify_with_language`:
+  use `linkify_markdown` and `linkify_markdown_with_language`
+- `PassageMatch::start_offset` and `end_offset`: use `start` and `end`
+
+### Changed
+
+- Consolidated into the BibleIO References monorepo with the same crate name
+- Embedded reference data is generated from the shared canonical inventory,
+  keeping the crate's documented extra aliases
+- The Dart parity pin is Dart 2.0.0
 
 ## 1.1.1 - 2026-08-13
 
