@@ -49,7 +49,7 @@ enum BibleBookEnum {
   joel("jl", "Joel"),
   amos("am", "Amos"),
   obadiah("ob", "Obadiah"),
-  jonah("jn", "Jonah"),
+  jonah("jon", "Jonah"),
   micah("mi", "Micah"),
   nahum("na", "Nahum"),
   habakkuk("hk", "Habakkuk"),
@@ -128,6 +128,7 @@ enum BibleBookEnum {
   /// - "gn" → Genesis
   /// - "mt" → Matthew
   /// - "jo" → John
+  /// - "jon" → Jonah (the earlier code "jn" is still accepted)
   /// - "rm" → Romans
   /// - "re" → Revelation
   ///
@@ -162,6 +163,17 @@ enum BibleBookEnum {
 // Build a fast lookup (once) after the Enum is defined
 final Map<String, BibleBookEnum> _abbrToBook = {
   for (final book in BibleBookEnum.values) book.abbreviation: book,
+  ...legacyBookAbbreviations,
+};
+
+/// Compact codes written by earlier versions that now read differently.
+///
+/// Jonah's code was `jn` before it became `jon`. As a stored code, such as a
+/// JSON `book` value or a [BibleBookEnum.fromStr] argument, `jn` still means
+/// Jonah so that existing data keeps loading. Typed text is different: the
+/// reference parsers read `Jn 3:16` as John.
+const Map<String, BibleBookEnum> legacyBookAbbreviations = {
+  'jn': BibleBookEnum.jonah,
 };
 
 /// Error raised when parsing an unknown or unsupported Bible book abbreviation.

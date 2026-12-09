@@ -23,10 +23,8 @@ void main() {
     test('parse references with context-dependent book names', () {
       // Test books that might be confused in auto mode
       final refs = [
-        (
-          'jn 1:1',
-          BibleBookEnum.jonah
-        ), // Should prefer Jonah due to precedence
+        ('jn 1:1', BibleBookEnum.john), // English reads Jn as John
+        ('jon 1:1', BibleBookEnum.jonah),
         ('jud 1:1', BibleBookEnum.judges), // Should prefer Judges
         (
           'so 1:1',

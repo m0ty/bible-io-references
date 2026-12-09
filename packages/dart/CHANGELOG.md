@@ -1,5 +1,15 @@
 ## Unreleased
 
+### Changed
+
+- **Breaking:** Jonah's compact code is now `jon` instead of `jn`. It is the
+  value of `BibleBookEnum.jonah.abbreviation` and of `book` in JSON output.
+  `BibleBookEnum.fromStr('jn')` and stored JSON with `"book": "jn"` still read
+  as Jonah (see `legacyBookAbbreviations`).
+- **Breaking:** typed `Jn` now means John in English and auto mode
+  (`Jn 3:16`), where it used to mean Jonah. Write `Jon` or `Jonah` for Jonah.
+  `Jo` is still John. Portuguese keeps `Jn` for Jonas when selected.
+
 ### Fixed
 
 - `Passage.parse('Ps 23')` and prose extraction no longer return Psalm 151

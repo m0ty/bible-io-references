@@ -19,6 +19,9 @@ and `end`. Passage variants are `book`, `chapter` (startChapter/endChapter),
 `verses` (selections), and `sequence` (passages). Null/absent subdivisions both
 mean whole verse. Old wire shapes remain valid.
 
+Jonah's compact code is `jon` and John's is `jo`. Readers of stored codes also
+accept Jonah's earlier code `jn`; writers always emit `jon`.
+
 Book order, compact codes, English names, OSIS/USFM identifiers and localized
 terms are recorded centrally under data/. The 83-book inventory is not a claim
 that every edition includes every book. No verse counts or versification maps

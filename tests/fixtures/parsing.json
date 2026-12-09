@@ -589,7 +589,7 @@
     }
   },
   {
-    "id": "verse_jn",
+    "id": "verse_jon",
     "operation": "parse_reference",
     "input": {
       "text": "Jonah 1:1",
@@ -598,7 +598,7 @@
     "expected": {
       "value": {
         "type": "verse",
-        "book": "jn",
+        "book": "jon",
         "chapter": 1,
         "verse": 1
       },
@@ -2694,5 +2694,125 @@
       "text": "II Mark 1:1"
     },
     "expected_error": "unknown_book"
+  },
+  {
+    "id": "typed_jn_is_john",
+    "operation": "parse_reference",
+    "description": "Typed Jn is John; Jonah is Jon. Jonah's earlier compact code jn survives only as a stored code.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Jn 3:16"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16
+      },
+      "display": "John 3:16",
+      "osis": "John.3.16",
+      "usfm": "JHN 3:16"
+    }
+  },
+  {
+    "id": "typed_jn_is_john_en",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "jn 3:16",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16
+      },
+      "display": "John 3:16",
+      "osis": "John.3.16",
+      "usfm": "JHN 3:16"
+    }
+  },
+  {
+    "id": "typed_jo_is_john",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Jo 3:16",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16
+      },
+      "display": "John 3:16",
+      "osis": "John.3.16",
+      "usfm": "JHN 3:16"
+    }
+  },
+  {
+    "id": "typed_jon_is_jonah",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Jon 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jon",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Jonah 1:1",
+      "osis": "Jonah.1.1",
+      "usfm": "JON 1:1"
+    }
+  },
+  {
+    "id": "typed_jon_is_jonah_auto",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "jon 1:1"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jon",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Jonah 1:1",
+      "osis": "Jonah.1.1",
+      "usfm": "JON 1:1"
+    }
+  },
+  {
+    "id": "typed_jn_is_jonah_pt",
+    "operation": "parse_reference",
+    "description": "Portuguese keeps its own convention: Jn is Jonas and Jo is João.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Jn 1:1",
+      "language": "pt"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jon",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Jonah 1:1",
+      "osis": "Jonah.1.1",
+      "usfm": "JON 1:1"
+    }
   }
 ]

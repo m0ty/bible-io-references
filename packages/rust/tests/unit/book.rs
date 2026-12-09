@@ -35,6 +35,10 @@ fn identifier_lookups_are_strict() {
     assert_eq!(Book::from_abbreviation("gN"), Some(Book::Genesis));
     assert_eq!(Book::from_abbreviation(" gn"), None);
     assert_eq!(Book::from_abbreviation("Gen"), None);
+    assert_eq!(Book::Jonah.abbreviation(), "jon");
+    assert_eq!(Book::from_abbreviation("jon"), Some(Book::Jonah));
+    assert_eq!(Book::from_abbreviation("jn"), Some(Book::Jonah));
+    assert_eq!(Book::from_abbreviation("jo"), Some(Book::John));
 
     assert_eq!(Book::from_osis("John"), Some(Book::John));
     assert_eq!(Book::from_osis("john"), None);

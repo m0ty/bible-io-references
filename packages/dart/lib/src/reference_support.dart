@@ -106,6 +106,10 @@ final Map<String, BibleBookEnum> _booksByJsonName = () {
       lookup.putIfAbsent(name.toLowerCase(), () => book);
     }
   }
+  // Data stored by earlier versions keeps its meaning.
+  for (final entry in legacyBookAbbreviations.entries) {
+    lookup.putIfAbsent(entry.key, () => entry.value);
+  }
   return lookup;
 }();
 

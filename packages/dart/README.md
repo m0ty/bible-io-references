@@ -401,7 +401,8 @@ for (final book in BibleBookEnum.values) {
 }
 
 // Parse from abbreviation
-final book = BibleBookEnum.fromStr("jn"); // BibleBookEnum.jonah
+final book = BibleBookEnum.fromStr("jon"); // BibleBookEnum.jonah
+// Jonah's earlier code "jn" is still accepted here and in stored JSON.
 ```
 
 ### Auto Language Collisions
@@ -409,9 +410,11 @@ final book = BibleBookEnum.fromStr("jn"); // BibleBookEnum.jonah
 The library handles ambiguous abbreviations intelligently:
 
 ```dart
-// "jn" could be Jonah or John - auto mode prefers Jonah due to precedence
-final jonahRef = VerseRef.parse("jn 1:1");
-print(jonahRef.book); // BibleBookEnum.jonah
+// "jn" is John in English, French and Spanish but Jonah in Portuguese.
+// Auto mode prefers English, so it is John; write "jon" for Jonah.
+final johnRef = VerseRef.parse("jn 1:1");
+print(johnRef.book); // BibleBookEnum.john
+print(VerseRef.parse("jon 1:1").book); // BibleBookEnum.jonah
 
 // "jud" prefers Judges over Jude
 final judgesRef = VerseRef.parse("jud 1:1");

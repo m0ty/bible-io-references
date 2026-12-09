@@ -12,17 +12,17 @@ but their hosted runs have not occurred locally.
 | packages/dart | `dart pub get --enforce-lockfile` | Passed |
 | packages/dart | `dart format --output=none --set-exit-if-changed .` | 72 files, no changes |
 | packages/dart | `dart analyze --fatal-infos` | No issues |
-| packages/dart | `dart test --reporter expanded` | **3,171 passed**, including all **541 shared cases** |
-| root | `python -m pytest packages/python/test -q` with workspace temporary/cache paths below | **3,263 passed**, including all **541 shared cases** |
+| packages/dart | `dart test --reporter expanded` | **3,178 passed**, including all **547 shared cases** |
+| root | `python -m pytest packages/python/test -q` with workspace temporary/cache paths below | **3,272 passed**, including all **547 shared cases** |
 | root | `python -m mypy --strict packages/python/src` | 28 source files, no issues |
 | root | `python -m ruff format --check tools packages/python` | 65 files already formatted |
 | packages/rust | `cargo fmt --all -- --check` | Passed |
 | packages/rust | `cargo clippy --all-targets --all-features --locked -- -D warnings` | Passed |
-| packages/rust | `cargo test --all-features --locked` | **114 native harness tests passed**, including one adapter executing all **541 shared cases** |
+| packages/rust | `cargo test --all-features --locked` | **115 native harness tests passed**, including one adapter executing all **547 shared cases** |
 | packages/rust | `cargo test --no-default-features --locked` | **105 passed**; serde-based shared adapter intentionally absent |
 | packages/rust | `cargo doc --all-features --no-deps --locked` | Passed with `RUSTDOCFLAGS='-D warnings -D missing_docs'` |
 | packages/rust | `cargo +1.85.0 check --all-targets --all-features --locked` | MSRV passed |
-| root | `python tools/validate_shared.py` | 541 unique cases, schema/declarations/data valid |
+| root | `python tools/validate_shared.py` | 547 unique cases, schema/declarations/data valid |
 | root | `python tools/generate_data.py --check` | 33 embedded data files verified |
 | root | `python -m unittest discover -s tools -p 'test_*.py'` | 3 tooling regression tests passed |
 | root | `.migration/actionlint.exe -color` | actionlint 1.7.12: all four root workflows valid |
@@ -41,8 +41,8 @@ Windows bootstrap wrapper. Temporary migration logs were removed after the
 results were recorded here. Initial baselines are in assessment.md.
 
 The Rust all-feature breakdown is 84 library tests, 11 CLI tests, 13 integration
-tests and 6 doctests. Its single shared integration test executes 541 fixture
-cases internally; these are not reported as 541 additional native test functions.
+tests and 6 doctests. Its single shared integration test executes 547 fixture
+cases internally; these are not reported as 547 additional native test functions.
 
 ## Distributables and independent installs
 

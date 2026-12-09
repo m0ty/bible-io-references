@@ -149,6 +149,44 @@ void main() {
       );
     });
 
+    test('Jonah is stored as jon and the earlier jn code still loads', () {
+      const jonah = VerseRef(
+        book: BibleBookEnum.jonah,
+        chapter: 1,
+        verse: 1,
+      );
+      expect(BibleBookEnum.jonah.abbreviation, 'jon');
+      expect(jonah.toJson()['book'], 'jon');
+      expect(BibleBookEnum.fromStr('jon'), BibleBookEnum.jonah);
+      expect(BibleBookEnum.fromStr('jn'), BibleBookEnum.jonah);
+      expect(BibleBookEnum.fromStr('jo'), BibleBookEnum.john);
+      for (final code in ['jon', 'jn', 'JN']) {
+        expect(
+          VerseRef.fromJson({'book': code, 'chapter': 1, 'verse': 1}),
+          jonah,
+          reason: code,
+        );
+      }
+      expect(
+        VerseRef.fromJson({'book': 'jo', 'chapter': 1, 'verse': 1}).book,
+        BibleBookEnum.john,
+      );
+      // Typed text is different: Jn is the usual English short form of John.
+      for (final language in [
+        BibleLanguageEnum.english,
+        BibleLanguageEnum.auto
+      ]) {
+        expect(
+          VerseRef.parse('Jn 3:16', language: language).book,
+          BibleBookEnum.john,
+        );
+        expect(
+          VerseRef.parse('Jon 1:1', language: language).book,
+          BibleBookEnum.jonah,
+        );
+      }
+    });
+
     test('very long digit-heavy input fails quickly', () {
       final input = List.filled(20000, '1').join(' ');
       final stopwatch = Stopwatch()..start();

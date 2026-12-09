@@ -1137,8 +1137,8 @@ fn register_bundled_alias(
 
 // Common English names and abbreviations supplement the compact codes. This
 // table is generated from `english_aliases` in data/reference-data.json by
-// tools/generate_data.py; edit the data instead. It deliberately omits `Jn`, whose normalized form is the package's canonical
-// Jonah abbreviation and would make explicit-English parsing unstable.
+// tools/generate_data.py; edit the data instead. Typed `Jn` is John here;
+// Jonah is `Jon`, and its earlier compact code `jn` is only read from stored data.
 const COMMON_ENGLISH_ALIASES: &[(&str, Book)] = &[
     ("Gen", Book::Genesis),
     ("Ge", Book::Genesis),
@@ -1197,7 +1197,6 @@ const COMMON_ENGLISH_ALIASES: &[(&str, Book)] = &[
     ("Hos", Book::Hosea),
     ("Obad", Book::Obadiah),
     ("Oba", Book::Obadiah),
-    ("Jon", Book::Jonah),
     ("Jnh", Book::Jonah),
     ("Mic", Book::Micah),
     ("Nah", Book::Nahum),
@@ -1215,6 +1214,7 @@ const COMMON_ENGLISH_ALIASES: &[(&str, Book)] = &[
     ("Luk", Book::Luke),
     ("Joh", Book::John),
     ("Jhn", Book::John),
+    ("Jn", Book::John),
     ("Ac", Book::Acts),
     ("Acts of the Apostles", Book::Acts),
     ("Rom", Book::Romans),
