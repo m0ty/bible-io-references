@@ -87,7 +87,7 @@ class _BookTermLookup {
 
     if (language == BibleLanguageEnum.auto) {
       try {
-        return BibleBookEnum.fromStr(compact);
+        return BibleBookEnum.fromAbbreviation(compact);
       } on ParseBibleBookError {
         throw ParseVerseRefError(
             code: 'unknown_book',
@@ -105,7 +105,7 @@ class _BookTermLookup {
     final lookup = <String, BibleBookEnum>{};
     for (final book in BibleBookEnum.values) {
       lookup[book.fullName.toLowerCase()] = book;
-      lookup[book.asStr().toLowerCase()] = book;
+      lookup[book.abbreviation.toLowerCase()] = book;
     }
     return lookup;
   }

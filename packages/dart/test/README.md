@@ -64,8 +64,9 @@ dart test test/property/property_test.dart
 # Run with coverage (if available)
 dart test --coverage=coverage
 
-# Run benchmarks only
-dart test --tags performance
+# Run benchmarks only. They are skipped in the normal pass because their
+# timing assertions depend on the machine.
+dart test --tags performance --run-skipped
 ```
 
 ## Test Categories

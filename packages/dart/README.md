@@ -276,7 +276,7 @@ final spanish = VerseRef.parse(
 // Language from string
 final fromCode = VerseRef.parse(
   "Juan 3:16",
-  language: BibleLanguageEnum.fromStr("es"),
+  language: BibleLanguageEnum.parse("es"),
 );
 ```
 
@@ -397,11 +397,11 @@ try {
 ```dart
 // Get all books
 for (final book in BibleBookEnum.values) {
-  print("${book.fullName} (${book.asStr()})");
+  print("${book.fullName} (${book.abbreviation})");
 }
 
 // Parse from abbreviation
-final book = BibleBookEnum.fromStr("jon"); // BibleBookEnum.jonah
+final book = BibleBookEnum.fromAbbreviation("jon"); // BibleBookEnum.jonah
 // Jonah's earlier code "jn" is still accepted here and in stored JSON.
 ```
 
@@ -473,6 +473,18 @@ Existing verse/range JSON remains unchanged. Rich single-input JSON uses the
 `book`, `chapter`, `verses`, or `sequence` passage shape; batch success records
 contain `reference` for the narrow legacy shapes and `passage` for rich shapes.
 Batch JSON uses JSON Lines and includes a record for every success or failure.
+
+JSON output has two shapes, which matches the Python and Rust CLIs:
+
+| Case | Shape |
+| --- | --- |
+| Single input, success | The bare value: `{"type":"verse","book":"jo",...}` |
+| Single input, failure | `{"ok":false,"input":...,"error":{"code":...,"details":...}}` |
+| Batch line, success | `{"line":n,"input":...,"ok":true,"reference":{...}}` or `"passage"` |
+| Batch line, failure | `{"line":n,"input":...,"ok":false,"error":{...}}` |
+
+A single-input consumer can tell the two apart by the `ok` key, which a
+successful value never has.
 Exit codes are `0` for success, `64` for usage errors, `65` when parsing fails,
 and `66` when input cannot be read or decoded.
 
@@ -494,8 +506,8 @@ dart test
 # Run with coverage
 dart test --coverage=coverage
 
-# Run specific test groups
-dart test --tags performance
+# Run the benchmarks, which the normal pass skips
+dart test --tags performance --run-skipped
 ```
 
 ## Contributing
@@ -542,19 +554,20 @@ Contributions are welcome! Please:
 
 ### Publishing a release
 
-Push a tag named `Release-x.x.x` whose version matches `pubspec.yaml`:
+Releases are tagged from the monorepo root as `dart-vX.Y.Z`, matching the
+version in `pubspec.yaml`:
 
 ```bash
-# After committing the release changes, including this workflow:
-git tag Release-1.2.0
-git push origin Release-1.2.0
+# After the release commit is merged to main:
+git tag dart-v1.3.0
+git push origin dart-v1.3.0
 ```
 
-The tag runs CI on Linux and Windows. Once both pass, the publish job uses
+The tag runs the full CI workflow and checks that it matches the package
+version. Publishing to pub.dev then uses
 [Dart's official publishing workflow](https://dart.dev/tools/pub/automated-publishing)
-to validate and publish the package to pub.dev. Branch pushes and pull requests
-run checks without publishing. Release tags with a mismatched version or an
-invalid `Release-x.x.x` format fail validation.
+and only runs when the repository variable `ENABLE_DART_PUBLISH` is `true`.
+See [docs/releasing.md](https://github.com/m0ty/bible-io-references/blob/main/docs/releasing.md).
 
 In the package's pub.dev Admin settings, automated publishing must be enabled
 for `m0ty/bible-io-references-dart`, with tag pattern `Release-{{version}}` and

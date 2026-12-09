@@ -51,10 +51,13 @@ sealed class Passage {
 
 /// A passage covering an entire Bible book.
 final class BookPassage extends Passage {
+  /// Creates a passage covering all of [book].
   const BookPassage(this.book);
 
+  /// The book.
   final BibleBookEnum book;
 
+  /// Restores a book passage produced by [toJson].
   static BookPassage fromJson(Map<String, Object?> json) =>
       BookPassage(_bookFromJson(json['book']));
 
@@ -77,6 +80,10 @@ final class BookPassage extends Passage {
 
 /// A passage covering one chapter or an inclusive range of chapters.
 final class ChapterPassage extends Passage {
+  /// Creates a chapter passage.
+  ///
+  /// Throws [ArgumentError] when a chapter is out of range or [endChapter]
+  /// does not come after [startChapter].
   factory ChapterPassage(
     BibleBookEnum book,
     int startChapter, [
@@ -114,10 +121,16 @@ final class ChapterPassage extends Passage {
   }) =>
       ChapterPassage(book, startChapter, endChapter);
 
+  /// The book.
   final BibleBookEnum book;
+
+  /// The first chapter.
   final int startChapter;
+
+  /// The last chapter, inclusive, or `null` for a single chapter.
   final int? endChapter;
 
+  /// Restores a chapter passage produced by [toJson].
   static ChapterPassage fromJson(Map<String, Object?> json) {
     final end = json['endChapter'];
     if (end != null && end is! int) {
@@ -157,6 +170,7 @@ final class ChapterPassage extends Passage {
 
 /// One or more discrete verse references belonging to one passage expression.
 final class VersePassage extends Passage {
+  /// Creates a verse passage from a non-empty list of references.
   factory VersePassage(List<Reference> selections) {
     if (selections.isEmpty) {
       throw ArgumentError.value(
@@ -176,8 +190,10 @@ final class VersePassage extends Passage {
   }) =>
       VersePassage(List<Reference>.of(selections));
 
+  /// The verses and ranges, in source order. Unmodifiable.
   final List<Reference> selections;
 
+  /// Restores a verse passage produced by [toJson].
   static VersePassage fromJson(Map<String, Object?> json) {
     final values = json['selections'];
     if (values is! List) {
@@ -221,6 +237,7 @@ final class VersePassage extends Passage {
 
 /// A source-ordered sequence of passage expressions.
 final class PassageSequence extends Passage {
+  /// Creates a sequence from a non-empty list of passages.
   factory PassageSequence(List<Passage> passages) {
     if (passages.isEmpty) {
       throw ArgumentError.value(
@@ -240,8 +257,10 @@ final class PassageSequence extends Passage {
   }) =>
       PassageSequence(List<Passage>.of(passages));
 
+  /// The passages, in source order. Unmodifiable.
   final List<Passage> passages;
 
+  /// Restores a sequence produced by [toJson].
   static PassageSequence fromJson(Map<String, Object?> json) {
     final values = json['passages'];
     if (values is! List) {

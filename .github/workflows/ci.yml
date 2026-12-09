@@ -55,6 +55,33 @@ jobs:
       - run: python tools/verify_packages.py dart
         working-directory: .
 
+  dart-min-sdk:
+    name: Dart 3.0 (minimum SDK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.0.7'
+      # The dev dependencies need a newer SDK, so the library is checked as a
+      # consumer would use it: from another package on the oldest allowed SDK.
+      - run: |
+          mkdir -p "$RUNNER_TEMP/consumer/bin"
+          cd "$RUNNER_TEMP/consumer"
+          printf '%s\n' \
+            'name: min_sdk_consumer' \
+            'publish_to: none' \
+            'environment:' \
+            "  sdk: '>=3.0.0 <4.0.0'" \
+            'dependencies:' \
+            '  bible_io_references:' \
+            "    path: $GITHUB_WORKSPACE/packages/dart" > pubspec.yaml
+          cp "$GITHUB_WORKSPACE/packages/dart/example/bible_io_references_example.dart" bin/main.dart
+          dart pub get
+          dart analyze --fatal-warnings
+          dart run bin/main.dart
+          dart run bible_io_references:bible_io_references --format json "Jn 3:16-18; Jon 1"
+
   python:
     name: Python ${{ matrix.python }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -124,11 +151,11 @@ jobs:
   required:
     name: Required checks
     if: always()
-    needs: [shared, dart, python, rust, rust-msrv]
+    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv]
     runs-on: ubuntu-latest
     steps:
       - name: Require every language and shared check
         env:
           RESULTS: ${{ join(needs.*.result, ',') }}
         run: |
-          test "$RESULTS" = 'success,success,success,success,success'
+          test "$RESULTS" = 'success,success,success,success,success,success'

@@ -1,14 +1,26 @@
-## Unreleased
+## 1.3.0 - 2026-12-09
 
-### Changed
+### Breaking changes
 
-- **Breaking:** Jonah's compact code is now `jon` instead of `jn`. It is the
-  value of `BibleBookEnum.jonah.abbreviation` and of `book` in JSON output.
-  `BibleBookEnum.fromStr('jn')` and stored JSON with `"book": "jn"` still read
-  as Jonah (see `legacyBookAbbreviations`).
-- **Breaking:** typed `Jn` now means John in English and auto mode
-  (`Jn 3:16`), where it used to mean Jonah. Write `Jon` or `Jonah` for Jonah.
-  `Jo` is still John. Portuguese keeps `Jn` for Jonas when selected.
+- Jonah's compact code is now `jon` instead of `jn`. It is the value of
+  `BibleBookEnum.jonah.abbreviation` and of `book` in JSON output.
+  `BibleBookEnum.fromAbbreviation('jn')` and stored JSON with `"book": "jn"`
+  still read as Jonah (see `legacyBookAbbreviations`).
+- Typed `Jn` now means John in English and auto mode (`Jn 3:16`), where it
+  used to mean Jonah. Write `Jon` or `Jonah` for Jonah. `Jo` is still John.
+  Portuguese keeps `Jn` for Jonas when selected.
+
+### Added
+
+- Common English names and abbreviations (`Gen`, `Matt`, `Rom`, `Rev`,
+  `Psalm`, `Song of Songs`, `Ecclesiasticus`), so they also parse with
+  `language: BibleLanguageEnum.english` and are detected as English. The
+  generated table is `englishBookAliases` in `languages/english.dart`.
+- Roman, ordinal, and spelled-out book numbers in every language: `II Cor`,
+  `2nd Cor`, `Second Corinthians`, `I John`
+- `ReferenceParser.tryParseBook` to resolve a book name or abbreviation alone
+- `BibleBookEnum.fromAbbreviation` and `tryFromAbbreviation`
+- `BibleLanguageEnum.parse` and `tryParse`
 
 ### Fixed
 
@@ -24,25 +36,31 @@
   results, which turns minutes into milliseconds for long prose and returns
   the same matches.
 
-### Added
+### Deprecated
 
-- `ReferenceParser.tryParseBook` to resolve a book name or abbreviation alone
-- Common English names and abbreviations (`Gen`, `Matt`, `Rom`, `Rev`,
-  `Psalm`, `Song of Songs`, `Ecclesiasticus`), so they also parse with
-  `language: BibleLanguageEnum.english` and are detected as English. The
-  generated table is `englishBookAliases` in `languages/english.dart`.
-- Roman, ordinal, and spelled-out book numbers in every language: `II Cor`,
-  `2nd Cor`, `Second Corinthians`, `I John`
+These still work and will be removed in the next major version.
+
+- `BibleBookEnum.fromStr` and `asStr()`: use `fromAbbreviation` and
+  `abbreviation`
+- `BibleLanguageEnum.fromStr`: use `BibleLanguageEnum.parse`
+- `ReferenceExtractor.findAll`, `linkify` and `markdownLinkify`: use
+  `extract`, `replaceMatches` and `linkifyMarkdown`
+- `PassageMatch.startOffset` and `endOffset`: use `start` and `end`
 
 ### Changed
 
+- `ParseBibleBookError` also implements `Exception`, so `on Exception`
+  handlers catch it like the other parse failures. It still extends `Error`.
+- Parsing normalizes and matches each input once, language and JSON book
+  lookups use tables, and very long digit-heavy input no longer costs
+  quadratic time
 - `ReferenceInputNormalizer.normalize` returns already-normalized input
   without building source spans
-- Parsing normalizes and matches each input once, `BibleLanguageEnum.fromStr`
-  and JSON book names use lookup tables, and very long digit-heavy input no
-  longer costs quadratic time
-- Documented that the `const` `VerseRef` and `VerseRangeRef` constructors
-  validate with assertions only; `.checked` validates in every build mode
+- Every public member has a doc comment, and the `const` `VerseRef` and
+  `VerseRangeRef` constructors are documented as validating with assertions
+  only; `.checked` validates in every build mode
+- Removed the unused `bin/package.dart` wrapper. The `bible_io_references`
+  executable is unchanged.
 
 ## 1.2.0 - 2026-09-22
 

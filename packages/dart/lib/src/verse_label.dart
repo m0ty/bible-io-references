@@ -157,6 +157,10 @@ final class VerseLabel {
     );
   }
 
+  /// Labels are equal when their exact [source] spelling is equal, as the
+  /// shared specification requires, so `5a`, `5A` and ` 5a` are three
+  /// different labels. Compare [displayString] to ask whether two labels
+  /// name the same verses.
   @override
   bool operator ==(Object other) =>
       identical(this, other) || other is VerseLabel && source == other.source;

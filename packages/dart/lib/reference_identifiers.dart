@@ -9,6 +9,7 @@ import 'references.dart';
 /// The USFM values follow the official USFM book identifier vocabulary:
 /// https://ubsicap.github.io/usfm/usfm3.0/identification/books.html
 final class BibleBookIdentifiers {
+  /// Pairs the OSIS and USFM identifiers of one book.
   const BibleBookIdentifiers({required this.osis, required this.usfm});
 
   /// The case-sensitive OSIS book identifier, such as `John` or `1Cor`.
@@ -230,7 +231,7 @@ extension ReferenceMachineIdentifiers on Reference {
 extension PassageMachineIdentifiers on Passage {
   /// Encodes this passage using OSIS book and coordinate identifiers.
   ///
-  /// Verse selections retain their complete [Reference.osisIdentifier]
+  /// Verse selections retain their complete [ReferenceMachineIdentifiers.osisIdentifier]
   /// values. Multiple OSIS values are conventionally separated by spaces.
   String get osisIdentifier => switch (this) {
         BookPassage passage => passage.book.osisIdentifier,
@@ -247,7 +248,7 @@ extension PassageMachineIdentifiers on Passage {
   ///
   /// Same-book, same-chapter verse selections use compact comma notation,
   /// such as `JHN 3:16,18-20`. A selection whose book or chapter changes
-  /// retains its complete [Reference.usfmIdentifier]. Passage sequences are
+  /// retains its complete [ReferenceMachineIdentifiers.usfmIdentifier]. Passage sequences are
   /// separated by `; `.
   String get usfmIdentifier => switch (this) {
         BookPassage passage => passage.book.usfmIdentifier,

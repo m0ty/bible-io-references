@@ -2,18 +2,43 @@ part of '../references.dart';
 
 /// A typed classification for reference parsing failures.
 enum ReferenceParseErrorCode {
+  /// The input is empty or only whitespace.
   emptyReference('empty_reference'),
+
+  /// The input does not have the shape of a reference.
   patternMismatch('pattern_mismatch'),
+
+  /// The book name or abbreviation is not recognized.
   unknownBook('unknown_book'),
+
+  /// A chapter or verse is not a valid number.
   invalidNumericToken('invalid_numeric_token'),
+
+  /// A chapter or verse is zero or negative.
   nonPositiveNumericToken('non_positive_numeric_token'),
+
+  /// A chapter or verse exceeds the broad sanity limits.
   numericTokenOutOfRange('numeric_token_out_of_range'),
+
+  /// The book token is empty after normalization.
   emptyBookToken('empty_book_token'),
+
+  /// Several books match under [ReferenceAmbiguityPolicy.reject].
   ambiguousBook('ambiguous_book'),
+
+  /// The selected language has no parser data.
   unsupportedLanguage('unsupported_language'),
+
+  /// A range within one book ends at or before its start.
   sameBookRangeNotAscending('same_book_range_not_ascending'),
+
+  /// A range across books ends at or before its start.
   crossBookRangeNotAscending('cross_book_range_not_ascending'),
+
+  /// A required chapter or verse is missing.
   missingNumericToken('missing_numeric_token'),
+
+  /// A string code this version does not know.
   unknown('unknown');
 
   const ReferenceParseErrorCode(this.wireName);
@@ -34,10 +59,13 @@ enum ReferenceParseErrorCode {
 sealed class ParseResult<T> {
   const ParseResult();
 
+  /// Whether parsing succeeded.
   bool get isSuccess;
 
+  /// The parsed value, or `null` when parsing failed.
   T? get valueOrNull;
 
+  /// The failure, or `null` when parsing succeeded.
   ParseVerseRefError? get errorOrNull;
 
   /// Metadata recorded while parsing, or `null` when parsing failed.
@@ -46,11 +74,13 @@ sealed class ParseResult<T> {
 
 /// A successful [ParseResult].
 final class ParseSuccess<T> extends ParseResult<T> {
+  /// Wraps a parsed [value] and its [metadata].
   const ParseSuccess(
     this.value, {
     this.metadata = ReferenceParseMetadata.empty,
   });
 
+  /// The parsed value.
   final T value;
 
   /// Information about normalization, language detection, and book matching.
@@ -71,8 +101,10 @@ final class ParseSuccess<T> extends ParseResult<T> {
 
 /// A failed [ParseResult].
 final class ParseFailure<T> extends ParseResult<T> {
+  /// Wraps the [error] that stopped parsing.
   const ParseFailure(this.error);
 
+  /// Why parsing failed.
   final ParseVerseRefError error;
 
   @override
@@ -126,11 +158,13 @@ class ParseVerseRefError implements Exception {
   ReferenceParseErrorCode get errorCode =>
       ReferenceParseErrorCode.fromWireName(code);
 
+  /// Creates an error from a string [code].
   ParseVerseRefError({
     required this.code,
     this.details,
   });
 
+  /// Creates an error from a typed [code].
   ParseVerseRefError.typed({
     required ReferenceParseErrorCode code,
     this.details,
@@ -153,6 +187,7 @@ enum ReferenceAmbiguityPolicy {
 
 /// A single possible interpretation of a parsed book token.
 final class ReferenceBookCandidate {
+  /// Creates a candidate.
   const ReferenceBookCandidate({
     required this.book,
     required this.alias,
@@ -172,6 +207,7 @@ final class ReferenceBookCandidate {
   /// Whether this candidate came from caller-provided aliases.
   final bool isCustom;
 
+  /// Returns a JSON-compatible map of this candidate.
   Map<String, Object?> toJson() => {
         'book': book.abbreviation,
         'alias': alias,
@@ -194,6 +230,7 @@ final class ReferenceBookCandidate {
 
 /// Match information for one explicit book token in the source text.
 final class ReferenceBookTokenMatch {
+  /// Creates a match; [alternatives] is copied into an unmodifiable list.
   ReferenceBookTokenMatch({
     required this.input,
     required this.selected,
@@ -216,6 +253,7 @@ final class ReferenceBookTokenMatch {
   bool get isAmbiguous =>
       alternatives.any((candidate) => candidate.book != selected.book);
 
+  /// Returns a JSON-compatible map of this match.
   Map<String, Object?> toJson() => {
         'input': input,
         'selected': selected.toJson(),
@@ -239,6 +277,7 @@ final class ReferenceBookTokenMatch {
 
 /// Metadata captured while a reference is parsed successfully.
 final class ReferenceParseMetadata {
+  /// Creates metadata; [bookMatches] is copied into an unmodifiable list.
   ReferenceParseMetadata({
     required this.normalizedInput,
     Iterable<ReferenceBookTokenMatch> bookMatches = const [],
@@ -282,6 +321,7 @@ final class ReferenceParseMetadata {
   /// Whether any explicit token matched more than one distinct book.
   bool get hasAmbiguity => bookMatches.any((match) => match.isAmbiguous);
 
+  /// Returns a JSON-compatible map of this metadata.
   Map<String, Object?> toJson() => {
         'normalizedInput': normalizedInput,
         'detectedLanguage': detectedLanguage?.code,

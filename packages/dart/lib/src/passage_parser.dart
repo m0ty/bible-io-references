@@ -2,6 +2,11 @@ part of '../references.dart';
 
 /// A reusable parser for book, chapter, verse-list, and passage sequences.
 final class PassageParser {
+  /// Creates a parser.
+  ///
+  /// [referenceParser] resolves book names and defaults to
+  /// [ReferenceParser.standard]. In [singleChapterBooks], such as Jude, a lone
+  /// number is a verse of chapter 1.
   factory PassageParser({
     ReferenceParser? referenceParser,
     Set<BibleBookEnum>? singleChapterBooks,
@@ -21,12 +26,15 @@ final class PassageParser {
   /// Books for which a bare number is interpreted as a verse in chapter one.
   final Set<BibleBookEnum> singleChapterBooks;
 
+  /// Parses [input], throwing [ParseVerseRefError] on failure.
   Passage parse(String input, {BibleLanguageEnum? language}) =>
       _parse(input, language: language).value;
 
+  /// Parses [input], returning `null` on failure.
   Passage? tryParse(String input, {BibleLanguageEnum? language}) =>
       parseResult(input, language: language).valueOrNull;
 
+  /// Parses [input] without throwing and keeps the failure or metadata.
   ParseResult<Passage> parseResult(
     String input, {
     BibleLanguageEnum? language,

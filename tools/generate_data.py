@@ -55,6 +55,7 @@ def main():
         r"  // --- Protestant Canon.*?fourthMaccabees\([^;]+;",
         "  // --- Protestant Canon and additional books; generated from data/.\n"
         + "\n".join(
+            f"  /// {b['name']}, compact code `{b['code']}`.\n"
             f"  {b['dart']}({dartquote(b['code'])}, {dartquote(b['name'])})"
             + (";" if i == len(books) - 1 else ",")
             for i, b in enumerate(books)
@@ -166,7 +167,11 @@ def main():
                     ("names", "Names"),
                     ("abbreviations", "Abbreviations"),
                 ]:
-                    text += f"\nconst Map<BibleBookEnum, List<String>> {name}Book{suffix} = {{\n"
+                    text += (
+                        f"\n/// {name.capitalize()} book {field} accepted by the parser,"
+                        " preferred spelling first.\n"
+                        f"const Map<BibleBookEnum, List<String>> {name}Book{suffix} = {{\n"
+                    )
                     for b in books:
                         text += f"  BibleBookEnum.{b['dart']}: [{', '.join(dartquote(t) for t in entries[b['code']][field])}],\n"
                     text += "};\n"

@@ -44,7 +44,7 @@ Future<int> runCli(
         return _usageError('Missing value for $argument.', errors);
       }
       try {
-        language = BibleLanguageEnum.fromStr(arguments[++index]);
+        language = BibleLanguageEnum.parse(arguments[++index]);
       } on ArgumentError catch (error) {
         return _usageError(
           error.message?.toString() ?? error.toString(),
@@ -53,7 +53,7 @@ Future<int> runCli(
       }
     } else if (argument.startsWith('--language=')) {
       try {
-        language = BibleLanguageEnum.fromStr(argument.substring(11));
+        language = BibleLanguageEnum.parse(argument.substring(11));
       } on ArgumentError catch (error) {
         return _usageError(
           error.message?.toString() ?? error.toString(),

@@ -203,7 +203,7 @@ void main() {
   if (verse.subdivision != 'a' || VerseLabel.parse('5A–5b').displayString != '5a-5b') throw StateError('subdivision');
   for (final entry in bookNamesByLanguage.entries) {
     final localized='${entry.value[BibleBookEnum.john]!.first} 1:5a';
-    if (VerseRef.parse(localized,language:BibleLanguageEnum.fromStr(entry.key)) != verse) throw StateError(entry.key);
+    if (VerseRef.parse(localized,language:BibleLanguageEnum.parse(entry.key)) != verse) throw StateError(entry.key);
   }
 }
 """,

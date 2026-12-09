@@ -78,7 +78,7 @@ final class ReferenceFormatter {
 
     return switch (bookNameStyle) {
       ReferenceBookNameStyle.long => book.fullName,
-      ReferenceBookNameStyle.short => book.asStr(),
+      ReferenceBookNameStyle.short => book.abbreviation,
     };
   }
 

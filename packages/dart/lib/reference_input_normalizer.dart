@@ -270,6 +270,7 @@ final class ReferenceInputNormalization {
 
 /// A half-open UTF-16 source span.
 final class ReferenceInputSpan {
+  /// Creates the span `[start, end)`.
   const ReferenceInputSpan(this.start, this.end)
       : assert(start >= 0),
         assert(end >= start);

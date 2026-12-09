@@ -12,7 +12,7 @@ but their hosted runs have not occurred locally.
 | packages/dart | `dart pub get --enforce-lockfile` | Passed |
 | packages/dart | `dart format --output=none --set-exit-if-changed .` | 72 files, no changes |
 | packages/dart | `dart analyze --fatal-infos` | No issues |
-| packages/dart | `dart test --reporter expanded` | **3,178 passed**, including all **547 shared cases** |
+| packages/dart | `dart test --reporter expanded` | **3,177 passed** (benchmarks skipped), including all **547 shared cases** |
 | root | `python -m pytest packages/python/test -q` with workspace temporary/cache paths below | **3,272 passed**, including all **547 shared cases** |
 | root | `python -m mypy --strict packages/python/src` | 28 source files, no issues |
 | root | `python -m ruff format --check tools packages/python` | 65 files already formatted |
