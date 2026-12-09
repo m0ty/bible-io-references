@@ -1,5 +1,5 @@
 > This package now lives in the [BibleIO References monorepo](https://github.com/m0ty/bible-io-references).
-> Use the root [development](../../docs/development.md), [testing](../../docs/testing.md) and [release](../../docs/releasing.md) instructions. Registry versions remain unchanged; migrated source changes are unreleased.
+> Use the root [development](../../docs/development.md), [testing](../../docs/testing.md) and [release](../../docs/releasing.md) instructions. Version 2.0.0 is prepared for release from this monorepo; see the [changelog](CHANGELOG.md).
 
 # bible-io-references
 
