@@ -6,6 +6,12 @@ part of '../references.dart';
 /// aliases. [aliasesByLanguage] adds localized aliases that are considered
 /// only in auto mode or when that language is explicitly selected.
 final class ReferenceParser {
+  /// Creates a parser.
+  ///
+  /// [preferredLanguages] are tried first in auto mode, and [ambiguityPolicy]
+  /// decides what happens when an alias names several books. Throws
+  /// [ArgumentError] when [BibleLanguageEnum.auto] is used as an alias
+  /// language or a preferred language.
   factory ReferenceParser({
     Map<String, BibleBookEnum> aliases = const {},
     Map<BibleLanguageEnum, Map<String, BibleBookEnum>> aliasesByLanguage =
@@ -77,36 +83,45 @@ final class ReferenceParser {
   final List<BibleLanguageEnum> _languagePriority;
   final _ParserBookIndex _bookIndex;
 
+  /// Parses a verse or range, throwing [ParseVerseRefError] on failure.
   Reference parse(String ref, {BibleLanguageEnum? language}) =>
       _parseReference(ref, language: language).value;
 
+  /// Parses a verse or range, returning `null` on failure.
   Reference? tryParse(String ref, {BibleLanguageEnum? language}) =>
       parseResult(ref, language: language).valueOrNull;
 
+  /// Parses a verse or range without throwing.
   ParseResult<Reference> parseResult(
     String ref, {
     BibleLanguageEnum? language,
   }) =>
       _capture(() => _parseReference(ref, language: language));
 
+  /// Parses a single verse, throwing [ParseVerseRefError] on failure.
   VerseRef parseVerse(String ref, {BibleLanguageEnum? language}) =>
       _parseVerse(ref, language: language).value;
 
+  /// Parses a single verse, returning `null` on failure.
   VerseRef? tryParseVerse(String ref, {BibleLanguageEnum? language}) =>
       parseVerseResult(ref, language: language).valueOrNull;
 
+  /// Parses a single verse without throwing.
   ParseResult<VerseRef> parseVerseResult(
     String ref, {
     BibleLanguageEnum? language,
   }) =>
       _capture(() => _parseVerse(ref, language: language));
 
+  /// Parses a verse range, throwing [ParseVerseRefError] on failure.
   VerseRangeRef parseRange(String ref, {BibleLanguageEnum? language}) =>
       _parseRange(ref, language: language).value;
 
+  /// Parses a verse range, returning `null` on failure.
   VerseRangeRef? tryParseRange(String ref, {BibleLanguageEnum? language}) =>
       parseRangeResult(ref, language: language).valueOrNull;
 
+  /// Parses a verse range without throwing.
   ParseResult<VerseRangeRef> parseRangeResult(
     String ref, {
     BibleLanguageEnum? language,

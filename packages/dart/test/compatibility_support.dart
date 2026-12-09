@@ -4,12 +4,12 @@ Object? executeFixture(Map<String, dynamic> fixture) {
   final args = fixture['input'] as Map<String, dynamic>;
   final text = args['text'] as String;
   final language =
-      BibleLanguageEnum.fromStr(args['language'] as String? ?? 'auto');
+      BibleLanguageEnum.parse(args['language'] as String? ?? 'auto');
   final parser = ReferenceParser(
     aliases: {
       for (final entry
           in (args['aliases'] as Map<String, dynamic>? ?? {}).entries)
-        entry.key: BibleBookEnum.fromStr(entry.value as String)
+        entry.key: BibleBookEnum.fromAbbreviation(entry.value as String)
     },
     ambiguityPolicy: args['ambiguity'] == 'reject'
         ? ReferenceAmbiguityPolicy.reject
@@ -43,8 +43,8 @@ Object? executeFixture(Map<String, dynamic> fixture) {
     case 'format_reference':
       final ref = parser.parse(text, language: language);
       return ref.format(
-        language: BibleLanguageEnum.fromStr(
-            args['output_language'] as String? ?? 'en'),
+        language:
+            BibleLanguageEnum.parse(args['output_language'] as String? ?? 'en'),
         bookNameStyle: args['style'] == 'short'
             ? ReferenceBookNameStyle.short
             : ReferenceBookNameStyle.long,
@@ -53,7 +53,7 @@ Object? executeFixture(Map<String, dynamic> fixture) {
     case 'book_lookup':
       final book = parser.parseVerse('$text 1:1', language: language).book;
       return {
-        'code': book.asStr(),
+        'code': book.abbreviation,
         'name': book.fullName,
         'osis': bibleBookIdentifiers[book]!.osis,
         'usfm': bibleBookIdentifiers[book]!.usfm
@@ -80,7 +80,8 @@ Object? executeFixture(Map<String, dynamic> fixture) {
         'display': label.displayString,
         'reference': label
             .toReference(
-                book: BibleBookEnum.fromStr(args['book'] as String? ?? 'jo'),
+                book: BibleBookEnum.fromAbbreviation(
+                    args['book'] as String? ?? 'jo'),
                 chapter: args['chapter'] as int? ?? 1)
             .toJson()
       };

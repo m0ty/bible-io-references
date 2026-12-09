@@ -181,7 +181,7 @@ void main() {
       final start = DateTime.now();
       for (var i = 0; i < iterations; i++) {
         for (final book in testBooks) {
-          final parsed = BibleBookEnum.fromStr(book.asStr());
+          final parsed = BibleBookEnum.fromAbbreviation(book.abbreviation);
           assert(parsed == book);
         }
       }

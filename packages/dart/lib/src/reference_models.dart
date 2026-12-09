@@ -6,6 +6,8 @@ part of '../references.dart';
 /// traditions. They reject pathological numeric input without claiming that a
 /// particular verse exists in a specific edition.
 const int maxReferenceChapterNumber = 999;
+
+/// Largest verse number accepted; see [maxReferenceChapterNumber].
 const int maxReferenceVerseNumber = 999;
 
 /// Base class for all Bible reference types.
@@ -390,6 +392,7 @@ class VerseRangeRef extends Reference {
     return VerseRangeRef.checked(start: start, end: end);
   }
 
+  /// Returns a checked copy with the given endpoints replaced.
   VerseRangeRef copyWith({
     VerseRef? start,
     VerseRef? end,

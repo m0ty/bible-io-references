@@ -5,6 +5,7 @@ import 'references.dart';
 
 /// A successfully parsed passage and its exact location in a source string.
 final class PassageMatch {
+  /// Creates a match. [ReferenceExtractor] builds these; tests may too.
   const PassageMatch({
     required this.passage,
     required this.start,
@@ -28,10 +29,15 @@ final class PassageMatch {
   /// Metadata produced by the passage parser.
   final ReferenceParseMetadata metadata;
 
+  /// Earlier name of [start].
+  @Deprecated('Use start instead')
   int get startOffset => start;
 
+  /// Earlier name of [end].
+  @Deprecated('Use end instead')
   int get endOffset => end;
 
+  /// Number of UTF-16 code units covered by the match.
   int get length => end - start;
 
   @override
@@ -60,6 +66,11 @@ typedef PassageUriBuilder = Uri Function(PassageMatch match);
 /// regular expression. Matches are returned from left to right, never overlap,
 /// and prefer the longest parse that begins at a given source offset.
 final class ReferenceExtractor {
+  /// Creates an extractor.
+  ///
+  /// [parser] defaults to a standard [PassageParser]. [maxLookBehind] and
+  /// [maxLookAhead] bound, in UTF-16 code units, how far a passage may extend
+  /// before and after its first number.
   ReferenceExtractor({
     PassageParser? parser,
     this.includeBareBooks = false,
@@ -156,7 +167,8 @@ final class ReferenceExtractor {
     return List.unmodifiable(selected);
   }
 
-  /// Alias for [extract].
+  /// Earlier name of [extract].
+  @Deprecated('Use extract instead')
   List<PassageMatch> findAll(
     String source, {
     BibleLanguageEnum? language,
@@ -183,7 +195,8 @@ final class ReferenceExtractor {
     return output.toString();
   }
 
-  /// Linkifies matches with a caller-provided renderer.
+  /// Earlier name of [replaceMatches].
+  @Deprecated('Use replaceMatches instead')
   String linkify(
     String source,
     PassageReplacement linkBuilder, {
@@ -211,7 +224,8 @@ final class ReferenceExtractor {
     );
   }
 
-  /// Alias for [linkifyMarkdown].
+  /// Earlier name of [linkifyMarkdown].
+  @Deprecated('Use linkifyMarkdown instead')
   String markdownLinkify(
     String source, {
     required PassageUriBuilder uriBuilder,

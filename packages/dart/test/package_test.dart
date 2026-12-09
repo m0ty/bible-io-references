@@ -249,15 +249,15 @@ void main() {
         expect(ref.verse, 1);
       });
 
-      test('parse ${book.asStr()} with colon separator', () {
-        final ref = verseRefFromStr('${book.asStr()} 1:1');
+      test('parse ${book.abbreviation} with colon separator', () {
+        final ref = verseRefFromStr('${book.abbreviation} 1:1');
         expect(ref.book, book);
         expect(ref.chapter, 1);
         expect(ref.verse, 1);
       });
 
-      test('parse ${book.asStr()} with dot separator', () {
-        final ref = verseRefFromStr('${book.asStr()} 1.1');
+      test('parse ${book.abbreviation} with dot separator', () {
+        final ref = verseRefFromStr('${book.abbreviation} 1.1');
         expect(ref.book, book);
         expect(ref.chapter, 1);
         expect(ref.verse, 1);

@@ -1,2 +1,5 @@
 tags:
-  performance: {}
+  performance:
+    # Timing assertions depend on the machine, so they are opt-in:
+    #   dart test --tags performance --run-skipped
+    skip: "benchmark; run with --tags performance --run-skipped"

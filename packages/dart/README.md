@@ -276,7 +276,7 @@ final spanish = VerseRef.parse(
 // Language from string
 final fromCode = VerseRef.parse(
   "Juan 3:16",
-  language: BibleLanguageEnum.fromStr("es"),
+  language: BibleLanguageEnum.parse("es"),
 );
 ```
 
@@ -397,11 +397,11 @@ try {
 ```dart
 // Get all books
 for (final book in BibleBookEnum.values) {
-  print("${book.fullName} (${book.asStr()})");
+  print("${book.fullName} (${book.abbreviation})");
 }
 
 // Parse from abbreviation
-final book = BibleBookEnum.fromStr("jon"); // BibleBookEnum.jonah
+final book = BibleBookEnum.fromAbbreviation("jon"); // BibleBookEnum.jonah
 // Jonah's earlier code "jn" is still accepted here and in stored JSON.
 ```
 
@@ -473,6 +473,18 @@ Existing verse/range JSON remains unchanged. Rich single-input JSON uses the
 `book`, `chapter`, `verses`, or `sequence` passage shape; batch success records
 contain `reference` for the narrow legacy shapes and `passage` for rich shapes.
 Batch JSON uses JSON Lines and includes a record for every success or failure.
+
+JSON output has two shapes, which matches the Python and Rust CLIs:
+
+| Case | Shape |
+| --- | --- |
+| Single input, success | The bare value: `{"type":"verse","book":"jo",...}` |
+| Single input, failure | `{"ok":false,"input":...,"error":{"code":...,"details":...}}` |
+| Batch line, success | `{"line":n,"input":...,"ok":true,"reference":{...}}` or `"passage"` |
+| Batch line, failure | `{"line":n,"input":...,"ok":false,"error":{...}}` |
+
+A single-input consumer can tell the two apart by the `ok` key, which a
+successful value never has.
 Exit codes are `0` for success, `64` for usage errors, `65` when parsing fails,
 and `66` when input cannot be read or decoded.
 
@@ -494,8 +506,8 @@ dart test
 # Run with coverage
 dart test --coverage=coverage
 
-# Run specific test groups
-dart test --tags performance
+# Run the benchmarks, which the normal pass skips
+dart test --tags performance --run-skipped
 ```
 
 ## Contributing

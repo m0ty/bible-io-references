@@ -1,5 +1,31 @@
 ## Unreleased
 
+### Deprecated
+
+These still work and will be removed in the next major version.
+
+- `BibleBookEnum.fromStr` and `asStr()`: use `BibleBookEnum.fromAbbreviation`
+  (or the new `tryFromAbbreviation`) and `abbreviation`
+- `BibleLanguageEnum.fromStr`: use `BibleLanguageEnum.parse` (or the new
+  `tryParse`)
+- `ReferenceExtractor.findAll`, `linkify` and `markdownLinkify`: use
+  `extract`, `replaceMatches` and `linkifyMarkdown`
+- `PassageMatch.startOffset` and `endOffset`: use `start` and `end`
+
+### Maintenance
+
+- `ParseBibleBookError` also implements `Exception`, so `on Exception`
+  handlers catch it like the other parse failures. It still extends `Error`.
+- Every public member has a doc comment, enforced by
+  `public_member_api_docs`; analysis now uses strict casts, inference and raw
+  types. `dart doc` reports no broken references.
+- Removed the unused `bin/package.dart` wrapper. The `bible_io_references`
+  executable is unchanged.
+- Benchmarks with timing assertions no longer run in the default `dart test`
+  pass. Run them with `dart test --tags performance --run-skipped`.
+- CI now also builds and runs the library on Dart 3.0, the lowest SDK the
+  pubspec allows.
+
 ### Changed
 
 - **Breaking:** Jonah's compact code is now `jon` instead of `jn`. It is the

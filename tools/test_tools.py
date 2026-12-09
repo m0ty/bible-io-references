@@ -63,7 +63,7 @@ class ToolingTests(unittest.TestCase):
         self.assertNotIn("paths", ci["on"]["pull_request"] or {})
         self.assertEqual(
             set(ci["jobs"]["required"]["needs"]),
-            {"shared", "dart", "python", "rust", "rust-msrv"},
+            {"shared", "dart", "dart-min-sdk", "python", "rust", "rust-msrv"},
         )
         for language in ["dart", "python", "rust"]:
             workflow = yaml.load(

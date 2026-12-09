@@ -118,7 +118,7 @@ void main() {
 
     test('stress test - many concurrent operations', () async {
       final operations = 1000;
-      final futures = <Future>[];
+      final futures = <Future<void>>[];
 
       for (var i = 0; i < operations; i++) {
         futures.add(Future(() async {

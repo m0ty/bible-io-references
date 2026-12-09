@@ -124,11 +124,11 @@ void main() {
 
   group('lookup tables', () {
     test('language names and JSON book names resolve as before', () {
-      expect(BibleLanguageEnum.fromStr(' ES '), BibleLanguageEnum.spanish);
-      expect(BibleLanguageEnum.fromStr('zh-Hant'), BibleLanguageEnum.chinese);
-      expect(BibleLanguageEnum.fromStr('fil'), BibleLanguageEnum.tagalog);
-      expect(BibleLanguageEnum.fromStr('Global'), BibleLanguageEnum.auto);
-      expect(() => BibleLanguageEnum.fromStr('xx'), throwsArgumentError);
+      expect(BibleLanguageEnum.parse(' ES '), BibleLanguageEnum.spanish);
+      expect(BibleLanguageEnum.parse('zh-Hant'), BibleLanguageEnum.chinese);
+      expect(BibleLanguageEnum.parse('fil'), BibleLanguageEnum.tagalog);
+      expect(BibleLanguageEnum.parse('Global'), BibleLanguageEnum.auto);
+      expect(() => BibleLanguageEnum.parse('xx'), throwsArgumentError);
 
       for (final book in BibleBookEnum.values) {
         for (final name in [book.abbreviation, book.name, book.fullName]) {
@@ -157,9 +157,9 @@ void main() {
       );
       expect(BibleBookEnum.jonah.abbreviation, 'jon');
       expect(jonah.toJson()['book'], 'jon');
-      expect(BibleBookEnum.fromStr('jon'), BibleBookEnum.jonah);
-      expect(BibleBookEnum.fromStr('jn'), BibleBookEnum.jonah);
-      expect(BibleBookEnum.fromStr('jo'), BibleBookEnum.john);
+      expect(BibleBookEnum.fromAbbreviation('jon'), BibleBookEnum.jonah);
+      expect(BibleBookEnum.fromAbbreviation('jn'), BibleBookEnum.jonah);
+      expect(BibleBookEnum.fromAbbreviation('jo'), BibleBookEnum.john);
       for (final code in ['jon', 'jn', 'JN']) {
         expect(
           VerseRef.fromJson({'book': code, 'chapter': 1, 'verse': 1}),
