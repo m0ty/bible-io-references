@@ -40,7 +40,7 @@ Local `dart` commands used the installed SDK executable directly at
 Windows bootstrap wrapper. Temporary migration logs were removed after the
 results were recorded here. Initial baselines are in assessment.md.
 
-The Rust all-feature breakdown is 84 library tests, 11 CLI tests, 13 integration
+The Rust all-feature breakdown is 85 library tests, 11 CLI tests, 13 integration
 tests and 6 doctests. Its single shared integration test executes 547 fixture
 cases internally; these are not reported as 547 additional native test functions.
 
