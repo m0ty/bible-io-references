@@ -159,3 +159,88 @@ fn markdown_linkification_supports_explicit_languages() {
     );
     assert_eq!(linked, "Read [Jn 3:16](/john)");
 }
+
+fn dense_prose(length: usize) -> String {
+    let mut text = String::new();
+    let mut index = 0;
+    while text.len() < length {
+        index += 1;
+        text.push_str(&format!(
+            "The fox jumped {index} times in year {}. See John 3:16 and Gen 1:{} too. ",
+            1900 + index,
+            index % 30 + 1
+        ));
+    }
+    text
+}
+
+#[test]
+fn extraction_of_dense_prose_finds_every_reference() {
+    let text = dense_prose(4000);
+    let expected = text.matches("John 3:16").count() * 2;
+    let matches = ReferenceExtractor::new().extract(&text);
+    assert_eq!(matches.len(), expected);
+    assert!(matches.iter().all(|found| {
+        let passage = found.passage().to_string();
+        found.source_text() == passage.replace("Genesis", "Gen")
+    }));
+    let bare = ReferenceExtractor::new()
+        .with_include_bare_books(true)
+        .extract(&text);
+    assert_eq!(bare, matches);
+}
+
+/// Run with `cargo test --release -- --ignored extraction_performance`.
+#[test]
+#[ignore = "performance benchmark"]
+fn extraction_performance_is_linear_in_practice() {
+    let text = dense_prose(10_000);
+    let started = std::time::Instant::now();
+    let matches = ReferenceExtractor::new().extract(&text);
+    let elapsed = started.elapsed();
+    eprintln!(
+        "{} bytes, {} matches, {elapsed:?}",
+        text.len(),
+        matches.len()
+    );
+    assert!(elapsed < std::time::Duration::from_secs(5));
+}
+
+fn extracted(extractor: &ReferenceExtractor, text: &str) -> Vec<String> {
+    extractor
+        .extract(text)
+        .into_iter()
+        .map(|found| found.source_text().to_owned())
+        .collect()
+}
+
+#[test]
+fn a_dash_before_another_books_dotted_reference_is_a_failed_range() {
+    let extractor = ReferenceExtractor::new();
+    // Like `John 3:16 - Acts 1:2`, a descending cross-book range is not
+    // shortened into its first verse, whichever separator the second uses.
+    assert_eq!(extracted(&extractor, "John 3:16 - Hos.1.1 ok"), ["Hos.1.1"]);
+    assert_eq!(
+        extracted(&extractor, "Zephaniah 1:1 - Amos.1.1 x"),
+        ["Amos.1.1"]
+    );
+    assert_eq!(
+        extracted(&extractor, "John 3:16 - Acts 1:2"),
+        ["John 3:16 - Acts 1:2"]
+    );
+    assert_eq!(extracted(&extractor, "Read John 3, 5 times"), ["John 3"]);
+}
+
+#[test]
+fn bare_books_may_precede_punctuation_and_a_number() {
+    let extractor = ReferenceExtractor::new().with_include_bare_books(true);
+    assert_eq!(
+        extracted(&extractor, "Zephaniah:1 Kings 1:1"),
+        ["Zephaniah", "1 Kings 1:1"]
+    );
+    assert_eq!(
+        extracted(&extractor, "Isaiah - 1Pet.1.1"),
+        ["Isaiah", "1Pet.1.1"]
+    );
+    assert_eq!(extracted(&extractor, "John 1:5abc"), ["John"]);
+}

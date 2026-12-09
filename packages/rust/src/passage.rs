@@ -11,6 +11,7 @@ use crate::{
     Book, BookMatch, Language, ParseError, ParseErrorKind, ParseMetadata, Parsed, Reference,
     ReferenceParser, VerseRange, VerseRef,
     normalize::normalize_for_parsing,
+    parser::significant_len,
     reference::{MAX_CHAPTER_NUMBER, MAX_VERSE_NUMBER},
 };
 
@@ -739,28 +740,42 @@ impl PassageParser {
             digit_starts.push(1);
         }
         let mut last_unknown_book = None;
-
-        for position in digit_starts.into_iter().rev() {
-            let book_token = input[..position].trim();
-            let body = input[position..].trim();
-            if book_token.is_empty()
-                || !body.starts_with(|character: char| character.is_ascii_digit())
+        // A book token never contains reference-list punctuation, so a split
+        // to the right of the first colon or comma cannot succeed. Nor is it
+        // longer than every known alias, which keeps long runs of numbers from
+        // resolving one ever-longer prefix per number. Only the leftmost split
+        // that is ruled out is still resolved, and only to report the same
+        // error as before.
+        let first_delimiter = input.find([':', ',']);
+        let longest_token = self.reference_parser.longest_book_token();
+        let mut viable = digit_starts.len();
+        let mut leftmost_ruled_out = None;
+        let mut significant = 0;
+        let mut scanned = 0;
+        for (index, &position) in digit_starts.iter().enumerate() {
+            significant += significant_len(&input[scanned..position]);
+            scanned = position;
+            if first_delimiter.is_some_and(|delimiter| position > delimiter)
+                || significant > longest_token
             {
-                continue;
+                viable = index;
+                leftmost_ruled_out = Some(position);
+                break;
             }
-            match self.parse_book(book_token, language) {
-                Ok((book, book_matches)) => {
-                    return Ok(BookAndBody {
-                        book_token,
-                        body,
-                        book,
-                        book_matches,
-                    });
-                }
-                Err(error) if error.kind() == ParseErrorKind::UnknownBook => {
-                    last_unknown_book = Some(error);
-                }
-                Err(error) => return Err(error),
+        }
+
+        for &position in digit_starts[..viable].iter().rev() {
+            if let Some(split) =
+                self.try_split(input, position, language, &mut last_unknown_book)?
+            {
+                return Ok(split);
+            }
+        }
+        if let Some(position) = leftmost_ruled_out.filter(|_| last_unknown_book.is_none()) {
+            if let Some(split) =
+                self.try_split(input, position, language, &mut last_unknown_book)?
+            {
+                return Ok(split);
             }
         }
 
@@ -770,6 +785,35 @@ impl PassageParser {
                 format!("passage {input:?} does not match expected format"),
             )
         }))
+    }
+
+    /// Resolve `input[..position]` as a book, recording an unknown book.
+    fn try_split<'a>(
+        &self,
+        input: &'a str,
+        position: usize,
+        language: Language,
+        last_unknown_book: &mut Option<ParseError>,
+    ) -> Result<Option<BookAndBody<'a>>, ParseError> {
+        let book_token = input[..position].trim();
+        let body = input[position..].trim();
+        if book_token.is_empty() || !body.starts_with(|character: char| character.is_ascii_digit())
+        {
+            return Ok(None);
+        }
+        match self.parse_book(book_token, language) {
+            Ok((book, book_matches)) => Ok(Some(BookAndBody {
+                book_token,
+                body,
+                book,
+                book_matches,
+            })),
+            Err(error) if error.kind() == ParseErrorKind::UnknownBook => {
+                *last_unknown_book = Some(error);
+                Ok(None)
+            }
+            Err(error) => Err(error),
+        }
     }
 
     fn parse_book(

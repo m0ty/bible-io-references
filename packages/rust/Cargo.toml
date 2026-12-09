@@ -33,5 +33,5 @@ all-features = true
 [package.metadata.dart-parity]
 repository = "https://github.com/m0ty/bible-io-references"
 branch = "main"
-commit = "9a3ac68cdf65ffcfc3ed52a707df0dd93d16b5a4"
-version = "1.2.0"
+commit = "9d82cb57ece9529058ad46cc0c39910e236e50e8"
+version = "2.0.0"

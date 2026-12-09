@@ -246,3 +246,42 @@ fn every_bundled_localized_alias_parses_explicitly() {
         }
     }
 }
+
+#[test]
+fn try_parse_book_resolves_a_book_on_its_own() {
+    let parser = ReferenceParser::new();
+    assert_eq!(parser.try_parse_book("1 Cor"), Some(Book::FirstCorinthians));
+    assert_eq!(
+        parser.try_parse_book("II Cor"),
+        Some(Book::SecondCorinthians)
+    );
+    assert_eq!(parser.try_parse_book("Jn"), Some(Book::John));
+    assert_eq!(parser.try_parse_book("Jon"), Some(Book::Jonah));
+    assert_eq!(parser.try_parse_book("John 3"), None);
+    assert_eq!(parser.try_parse_book("Nowhere"), None);
+    assert_eq!(parser.try_parse_book(""), None);
+    assert_eq!(
+        parser.try_parse_book_with_language("Jn", Language::Portuguese),
+        Some(Book::Jonah)
+    );
+    assert_eq!(
+        parser.try_parse_book_with_language("Juan", Language::Spanish),
+        Some(Book::John)
+    );
+    assert_eq!(
+        parser.try_parse_book_with_language("Genesis", Language::Finnish),
+        None
+    );
+}
+
+#[test]
+fn try_parse_book_returns_none_for_rejected_ambiguity() {
+    let parser = ReferenceParser::builder()
+        .alias("Foo", Book::John)
+        .alias("Foo", Book::Acts)
+        .ambiguity_policy(AmbiguityPolicy::Reject)
+        .build()
+        .unwrap();
+    assert_eq!(parser.try_parse_book("Foo"), None);
+    assert_eq!(parser.try_parse_book("Acts"), Some(Book::Acts));
+}

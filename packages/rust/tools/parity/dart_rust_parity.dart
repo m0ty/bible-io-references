@@ -237,7 +237,7 @@ Future<void> main(List<String> arguments) async {
   if (totalTerms != 6040) failures.add('expected 6040 localized terms');
   const expectedCollisions = {
     'jc': {'jm', 'jud'},
-    'jn': {'jn', 'jo'},
+    'jn': {'jon', 'jo'},
     'jud': {'jud', 'jd'},
     'so': {'so', 'zp'},
   };

@@ -9,6 +9,12 @@
 - Accept Roman, ordinal and spelled-out book numbers: `II Cor`, `2nd Cor`, `Second Corinthians`.
 - **Breaking:** Jonah's compact code is now `jon` instead of `jn` (JSON `book` value and short English display). Stored `jn` codes still load as Jonah.
 - **Breaking:** typed `Jn` is now John in English and auto mode; write `Jon` for Jonah. `Jo` is still John, and Portuguese keeps `Jn` for Jonas.
+- Match Dart 2.0.0 (parity pin advanced from Dart 1.2.0):
+  - Add `ReferenceParser::try_parse_book` and `try_parse_book_with_language` to resolve a book name or abbreviation on its own, like Dart's `tryParseBook`.
+  - `ReferenceExtractor` searches only from offsets that begin with a book name and reuses parse results, as Dart 2.0 does. 10 KB of reference-dense prose drops from about 17 s to 0.2 s, with the same matches.
+  - Passage parsing no longer resolves a book for every number in long verse lists: a 5,000-item list drops from 1.5 s to under 2 ms.
+  - Extraction follows Dart at two edges: a dash before another book's dotted reference (`John 3:16 - Hos.1.1`) is treated like a failed cross-book range, and with bare books enabled a book directly before punctuation and a number (`Zephaniah:1 Kings 1:1`) is extracted.
+  - Deprecate `ReferenceExtractor::find_all`, `linkify`, `markdown_linkify` (and their `_with_language` forms) and `PassageMatch::start_offset`/`end_offset`, as Dart 2.0 does. Use `extract`, `replace_matches`, `linkify_markdown`, `start` and `end`.
 
 # Changelog
 
