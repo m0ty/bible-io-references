@@ -2,7 +2,8 @@
 
 The root coordinates development; packages/dart, packages/python and
 packages/rust remain native packages with their original internal layouts and
-registry identities. There is no heavyweight monorepo framework, root runtime
+registry identities. packages/typescript was written in this monorepo as a
+port of Dart 2.0.0 with JavaScript naming; it has no earlier history. There is no heavyweight monorepo framework, root runtime
 package, cross-language runtime bridge, or dependency between implementations.
 
 The behavioral contract lives in spec/, versioned independently from package
@@ -13,16 +14,18 @@ only wire representation or documented native error conventions.
 
 data/reference-data.json is the canonical book/alias source. Explicit native
 alias overrides preserve preexisting supersets. tools/generate_data.py emits
-native enums, identifier tables and localized constants/arrays into packages;
+native enums, identifier tables and localized constants/arrays into packages
+(for TypeScript, modules under src/generated/);
 CI detects drift. Consumers use those embedded structures directly.
 
 Native tests cover each language's contracts and platform semantics. Shared
 fixtures cover cross-language behavior. tools/verify_packages.py inspects built
 artifacts and exercises installs outside the source tree, including both Python
-distribution formats and Rust's default and serde builds.
+distribution formats, Rust's default and serde builds, and the npm tarball
+under Node.js plus Deno and Bun when they are installed.
 
 Root GitHub Actions are authoritative. CI deliberately always runs shared,
-Dart, Python, Rust and MSRV jobs for every change; no path filters can miss a
+Dart, Python, Rust, MSRV and TypeScript jobs for every change; no path filters can miss a
 shared change or leave required checks pending. This modest project favors
 correctness over conditional change detection. Required checks aggregates all
 results. Publishing workflows call CI, verify namespaced tags, and build only

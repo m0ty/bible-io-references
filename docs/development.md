@@ -1,11 +1,15 @@
 # Development
 
 Install Python 3.14 for repository tooling, Dart SDK 3.11.4 for reproducible
-formatting/testing, and stable Rust with rustfmt/clippy. Python runtime support
+formatting/testing, stable Rust with rustfmt/clippy, and Node.js 22.12 or later
+with npm for the TypeScript package. Python runtime support
 remains >=3.10 and Rust MSRV remains 1.85. Dart runtime metadata remains >=3.0;
 the current development test/lint lockfile requires >=3.11. CI covers Python
 3.10–3.14 and Linux/Windows, Dart on Linux/Windows and Rust on Linux/Windows plus
-the MSRV. Local verification versions are recorded separately.
+the MSRV, and TypeScript on Node.js 22, 24 and 26 on Linux plus Node.js 24 on
+Windows. The built TypeScript package itself supports Node.js 18 and later,
+current browsers, Deno and Bun; a CI job runs the packed package on Node.js 18,
+Deno and Bun. Local verification versions are recorded separately.
 
 From the repository root:
 
@@ -18,7 +22,8 @@ python -m pip install -e './packages/python[dev]' build hatchling
 ```
 
 In packages/dart run `dart pub get --enforce-lockfile`; Cargo resolves locked
-development dependencies during tests. Each package also works with its native
+development dependencies during tests. In packages/typescript run `npm ci`,
+which installs the locked TypeScript, Vitest, Prettier and esbuild versions. Each package also works with its native
 tools from its own directory. Python's existing uv.lock is retained; pip is the
 documented common setup and CI path. No global Git configuration is required.
 If Git reports sandbox ownership differences, use a command-local
@@ -31,8 +36,9 @@ Keep constructors, imports, registry names, old wire shapes and language-specifi
 aliases compatible. Breaking changes require a deliberate versioned contract.
 
 For data changes edit data/reference-data.json (or a justified native override),
-run `python tools/generate_data.py`, then validate and run all three suites.
-Do not edit generated language maps or enum/identifier regions manually.
+run `python tools/generate_data.py`, then validate and run all four suites.
+Do not edit generated language maps or enum/identifier regions manually; that
+includes everything under packages/typescript/src/generated/.
 The generator requires the SDK/formatter versions stated above. Use
 `python tools/generate_data.py --check` before committing.
 
