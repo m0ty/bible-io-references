@@ -11,6 +11,7 @@ from typing import Callable, Generic, Iterable, Mapping, TypeVar
 from .bible_book_enums import BibleBookEnum
 from .language_enums import BibleLanguageEnum
 from .languages import BOOK_ABBREVIATIONS_BY_LANGUAGE, BOOK_NAMES_BY_LANGUAGE
+from .languages.english import BOOK_ALIASES as ENGLISH_BOOK_ALIASES
 from .normalization import normalize_for_parsing, normalize_reference_input
 from .references import (
     MAX_CHAPTER_NUMBER,
@@ -251,6 +252,24 @@ def _alias_keys(value: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(key for key in keys if key))
 
 
+# A spelled-out, ordinal, or Roman book number in front of a book name.
+_LEADING_ORDINAL = re.compile(
+    r"^(first|second|third|fourth|1st|2nd|3rd|4th|iii|ii|iv|i)\.? +(?=[^ ])"
+)
+_LEADING_ORDINAL_NUMBERS = {
+    "first": 1,
+    "1st": 1,
+    "i": 1,
+    "second": 2,
+    "2nd": 2,
+    "ii": 2,
+    "third": 3,
+    "3rd": 3,
+    "iii": 3,
+    "fourth": 4,
+    "4th": 4,
+    "iv": 4,
+}
 _TRAILING_SPACED_NUMBER = re.compile(r"\s[0-9]+$")
 
 
@@ -439,6 +458,9 @@ class ReferenceParser:
         for book in BibleBookEnum:
             register(book.full_name, book, BibleLanguageEnum.ENGLISH)
             register(book.as_str(), book, BibleLanguageEnum.ENGLISH)
+        for book, terms in ENGLISH_BOOK_ALIASES.items():
+            for term in terms:
+                register(term, book, BibleLanguageEnum.ENGLISH)
         for language in BibleLanguageEnum:
             if language in (BibleLanguageEnum.AUTO, BibleLanguageEnum.ENGLISH):
                 continue
@@ -467,6 +489,24 @@ class ReferenceParser:
             details=f"unsupported language code: {language.code}",
         )
 
+    def _candidates_for_keys(
+        self,
+        keys: tuple[str, ...],
+        language: BibleLanguageEnum,
+    ) -> tuple[ReferenceBookCandidate, ...]:
+        for key in keys:
+            key_candidates = self._candidates_by_key.get(key, ())
+            if language is not BibleLanguageEnum.AUTO:
+                key_candidates = tuple(
+                    candidate
+                    for candidate in key_candidates
+                    if candidate.language is language
+                    or (candidate.is_custom and candidate.language is None)
+                )
+            if key_candidates:
+                return key_candidates
+        return ()
+
     def _resolve_book(
         self,
         token: str,
@@ -479,19 +519,16 @@ class ReferenceParser:
                 code=ReferenceParseErrorCode.EMPTY_BOOK_TOKEN,
                 details="book token is empty after normalization",
             )
-        candidates: tuple[ReferenceBookCandidate, ...] = ()
-        for key in keys:
-            key_candidates = self._candidates_by_key.get(key, ())
-            if language is not BibleLanguageEnum.AUTO:
-                key_candidates = tuple(
-                    candidate
-                    for candidate in key_candidates
-                    if candidate.language is language
-                    or (candidate.is_custom and candidate.language is None)
+        candidates = self._candidates_for_keys(keys, language)
+        if not candidates:
+            # ``II Cor``, ``2nd Cor`` and ``Second Corinthians`` name ``2 Cor``.
+            ordinal = _LEADING_ORDINAL.match(keys[0])
+            if ordinal is not None:
+                number = _LEADING_ORDINAL_NUMBERS[ordinal[1]]
+                candidates = self._candidates_for_keys(
+                    _lookup_keys(f"{number} {keys[0][ordinal.end() :]}"),
+                    language,
                 )
-            if key_candidates:
-                candidates = key_candidates
-                break
         if not candidates:
             target = (
                 "known books"

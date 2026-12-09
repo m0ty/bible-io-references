@@ -100,9 +100,10 @@ void main() {
       expect(ref.book, BibleBookEnum.songOfSolomon);
     });
 
-    test('auto language prefers English for Jonah', () {
-      final ref = verseRefFromStr('jn 1:1');
-      expect(ref.book, BibleBookEnum.jonah);
+    test('Jn is John and Jon is Jonah', () {
+      expect(verseRefFromStr('jn 1:1').book, BibleBookEnum.john);
+      expect(verseRefFromStr('jon 1:1').book, BibleBookEnum.jonah);
+      expect(verseRefFromStr('jo 1:1').book, BibleBookEnum.john);
     });
 
     test('auto language falls back to non-English terms', () {

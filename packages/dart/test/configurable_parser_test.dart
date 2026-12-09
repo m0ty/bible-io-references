@@ -143,7 +143,7 @@ void main() {
         autoResult.errorOrNull?.errorCode,
         ReferenceParseErrorCode.ambiguousBook,
       );
-      expect((englishResult.valueOrNull as VerseRef).book, BibleBookEnum.jonah);
+      expect((englishResult.valueOrNull as VerseRef).book, BibleBookEnum.john);
     });
 
     test('reject mode still permits an intentional custom override', () {

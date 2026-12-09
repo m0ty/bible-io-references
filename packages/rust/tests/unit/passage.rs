@@ -277,3 +277,39 @@ fn aliases_that_contain_a_number_still_resolve() {
         ParseErrorKind::UnknownBook
     );
 }
+
+#[test]
+fn english_aliases_and_leading_book_numbers_resolve() {
+    for (input, expected) in [
+        ("Gen 1:1", "Genesis 1:1"),
+        ("Matt 5:3", "Matthew 5:3"),
+        ("Rev. 21:1", "Revelation 21:1"),
+        ("Psalm 23", "Psalms 23"),
+        ("Song of Songs 2:1", "Song of Solomon 2:1"),
+        ("II Cor 5:17", "2 Corinthians 5:17"),
+        ("2nd Cor. 5:17", "2 Corinthians 5:17"),
+        ("Second Corinthians 5:17", "2 Corinthians 5:17"),
+        ("I John 1:9", "1 John 1:9"),
+        ("iv macc 1:1", "4 Maccabees 1:1"),
+    ] {
+        assert_eq!(Passage::parse(input).unwrap().to_string(), expected);
+        assert_eq!(
+            Passage::parse_with_language(input, Language::English)
+                .unwrap()
+                .to_string(),
+            expected
+        );
+    }
+    assert_eq!(
+        Passage::parse_with_language("III Juan 4", Language::Spanish)
+            .unwrap()
+            .to_string(),
+        "3 John 1:4"
+    );
+    for input in ["II Mark 1:1", "I am 3:3"] {
+        assert_eq!(
+            Passage::parse(input).unwrap_err().kind(),
+            ParseErrorKind::UnknownBook
+        );
+    }
+}

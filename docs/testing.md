@@ -46,7 +46,7 @@ No verification command publishes a package.
 For only the shared cases use `dart test test/compatibility_test.dart`,
 `python -m pytest packages/python/test/test_compatibility.py`, and
 `cargo test --all-features --test compatibility -- --nocapture` in the appropriate
-package/root directories. The Rust adapter prints its 526 case count, while
+package/root directories. The Rust adapter prints its 547 case count, while
 the other frameworks count individual fixture IDs. Rust's default tests omit
 the serde-based shared adapter; CI runs both feature configurations.
 

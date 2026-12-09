@@ -251,7 +251,7 @@
     {
       "dart": "jonah",
       "native": "Jonah",
-      "code": "jn",
+      "code": "jon",
       "name": "Jonah",
       "osis": "Jonah",
       "usfm": "JON"
@@ -665,6 +665,320 @@
       "usfm": "4MA"
     }
   ],
+  "english_aliases": {
+    "gn": [
+      "Gen",
+      "Ge"
+    ],
+    "ex": [
+      "Exod",
+      "Exo"
+    ],
+    "lv": [
+      "Lev"
+    ],
+    "nm": [
+      "Num",
+      "Nu"
+    ],
+    "dt": [
+      "Deut",
+      "Deu"
+    ],
+    "js": [
+      "Josh",
+      "Jos"
+    ],
+    "jud": [
+      "Judg",
+      "Jdg"
+    ],
+    "rt": [
+      "Ru"
+    ],
+    "1sm": [
+      "1 Sam",
+      "1 Sa"
+    ],
+    "2sm": [
+      "2 Sam",
+      "2 Sa"
+    ],
+    "1kgs": [
+      "1 Kings",
+      "1 Kgs",
+      "1 Kin",
+      "1 Ki"
+    ],
+    "2kgs": [
+      "2 Kings",
+      "2 Kgs",
+      "2 Kin",
+      "2 Ki"
+    ],
+    "1ch": [
+      "1 Chr",
+      "1 Chron"
+    ],
+    "2ch": [
+      "2 Chr",
+      "2 Chron"
+    ],
+    "ezr": [],
+    "ne": [
+      "Neh"
+    ],
+    "et": [
+      "Est",
+      "Esth"
+    ],
+    "job": [],
+    "ps": [
+      "Psalm",
+      "Psa",
+      "Pss"
+    ],
+    "prv": [
+      "Prov",
+      "Pro"
+    ],
+    "ec": [
+      "Eccl",
+      "Eccles",
+      "Ecc",
+      "Qoheleth",
+      "Qoh"
+    ],
+    "so": [
+      "Song",
+      "Song of Songs",
+      "Canticles",
+      "Cant"
+    ],
+    "is": [
+      "Isa"
+    ],
+    "jr": [
+      "Jer"
+    ],
+    "lm": [
+      "Lam"
+    ],
+    "ez": [
+      "Ezek",
+      "Ezk",
+      "Eze"
+    ],
+    "dn": [
+      "Dan"
+    ],
+    "ho": [
+      "Hos"
+    ],
+    "jl": [],
+    "am": [],
+    "ob": [
+      "Obad",
+      "Oba"
+    ],
+    "jon": [
+      "Jnh"
+    ],
+    "mi": [
+      "Mic"
+    ],
+    "na": [
+      "Nah"
+    ],
+    "hk": [
+      "Hab"
+    ],
+    "zp": [
+      "Zeph",
+      "Zep"
+    ],
+    "hg": [
+      "Hag"
+    ],
+    "zc": [
+      "Zech",
+      "Zec"
+    ],
+    "ml": [
+      "Mal"
+    ],
+    "mt": [
+      "Matt",
+      "Mat"
+    ],
+    "mk": [
+      "Mar",
+      "Mrk"
+    ],
+    "lk": [
+      "Luk"
+    ],
+    "jo": [
+      "Joh",
+      "Jhn",
+      "Jn"
+    ],
+    "act": [
+      "Ac",
+      "Acts of the Apostles"
+    ],
+    "rm": [
+      "Rom",
+      "Ro"
+    ],
+    "1co": [
+      "1 Cor"
+    ],
+    "2co": [
+      "2 Cor"
+    ],
+    "gl": [
+      "Gal"
+    ],
+    "eph": [
+      "Ephes"
+    ],
+    "ph": [
+      "Phil",
+      "Php"
+    ],
+    "cl": [
+      "Col"
+    ],
+    "1ts": [
+      "1 Thess",
+      "1 Thes",
+      "1 Th"
+    ],
+    "2ts": [
+      "2 Thess",
+      "2 Thes",
+      "2 Th"
+    ],
+    "1tm": [
+      "1 Tim",
+      "1 Ti"
+    ],
+    "2tm": [
+      "2 Tim",
+      "2 Ti"
+    ],
+    "tt": [
+      "Tit"
+    ],
+    "phm": [
+      "Phlm",
+      "Philem"
+    ],
+    "hb": [
+      "Heb"
+    ],
+    "jm": [
+      "Jas",
+      "Jam"
+    ],
+    "1pe": [
+      "1 Pet",
+      "1 Pt"
+    ],
+    "2pe": [
+      "2 Pet",
+      "2 Pt"
+    ],
+    "1jo": [
+      "1 John",
+      "1 Jn",
+      "1 Jhn",
+      "1 Joh"
+    ],
+    "2jo": [
+      "2 John",
+      "2 Jn",
+      "2 Jhn",
+      "2 Joh"
+    ],
+    "3jo": [
+      "3 John",
+      "3 Jn",
+      "3 Jhn",
+      "3 Joh"
+    ],
+    "jd": [],
+    "re": [
+      "Rev",
+      "Rv",
+      "Revelations",
+      "Apocalypse",
+      "Apoc"
+    ],
+    "tb": [
+      "Tob"
+    ],
+    "jdt": [
+      "Jth"
+    ],
+    "ws": [
+      "Wis",
+      "Wisdom of Solomon"
+    ],
+    "sir": [
+      "Ecclesiasticus",
+      "Ecclus"
+    ],
+    "bar": [],
+    "1mc": [
+      "1 Macc",
+      "1 Mac"
+    ],
+    "2mc": [
+      "2 Macc",
+      "2 Mac"
+    ],
+    "etg": [
+      "Additions to Esther",
+      "Add Esth"
+    ],
+    "dn3": [
+      "Song of the Three",
+      "Song of Three",
+      "Prayer of Azariah"
+    ],
+    "dns": [
+      "Susanna",
+      "Sus"
+    ],
+    "dnb": [
+      "Bel and the Dragon",
+      "Bel"
+    ],
+    "1es": [
+      "1 Esd",
+      "1 Esdr"
+    ],
+    "2es": [
+      "2 Esd",
+      "2 Esdr"
+    ],
+    "pmn": [
+      "Pr Man"
+    ],
+    "ps151": [
+      "Ps 151"
+    ],
+    "3mc": [
+      "3 Macc",
+      "3 Mac"
+    ],
+    "4mc": [
+      "4 Macc",
+      "4 Mac"
+    ]
+  },
   "languages": {
     "ar": {
       "gn": {
@@ -1051,7 +1365,7 @@
           "عو"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "يونان",
           "سفر يونان"
@@ -2046,7 +2360,7 @@
           "俄"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "约拿书",
           "約拿書",
@@ -3048,7 +3362,7 @@
           "עו"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "יונה"
         ],
@@ -4080,7 +4394,7 @@
           "ओब."
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "योना",
           "योनाह"
@@ -5008,7 +5322,7 @@
           "ob"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "Yunus"
         ],
@@ -6079,7 +6393,7 @@
           "Obad"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "요나"
         ],
@@ -7037,7 +7351,7 @@
           "OBA"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "Jonas"
         ],
@@ -7977,7 +8291,7 @@
           "Obad"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "Jonás",
           "Jonas"
@@ -9125,7 +9439,7 @@
           "ob"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "Jonas",
           "Livre de Jonas"
@@ -10230,7 +10544,7 @@
           "OBA"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "Jona"
         ],
@@ -11174,7 +11488,7 @@
           "авд"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "Иона",
           "Книга пророка Ионы"
@@ -12091,7 +12405,7 @@
           "Obad"
         ]
       },
-      "jn": {
+      "jon": {
         "names": [
           "Jonas"
         ],

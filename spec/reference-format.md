@@ -12,6 +12,14 @@ Arabic-Indic digits, combining/vocalization marks, RTL controls and spacing.
 Localized names and abbreviations may be selected explicitly or autodetected.
 Custom aliases, language priority and ambiguity rejection are configurable.
 
+English accepts each book's name and compact code plus the common names and
+abbreviations recorded under `english_aliases` in data/ (`Gen`, `Matt`, `Rom`,
+`Psalm`, `Song of Songs`). A leading Roman, ordinal or spelled-out book number
+equals its digit when the token is otherwise unknown: `II Cor`, `2nd Cor` and
+`Second Corinthians` are `2 Corinthians` in every language. Typed English `Jn`
+and `Jo` are John and `Jon` is Jonah; other languages keep their own
+conventions (Portuguese `Jn` is Jonas).
+
 Book tokens ignore case, periods and spacing, so `1John`, `1 John` and `1 Jn.`
 are equivalent. A number that follows whitespace at the end of a token is a
 coordinate unless an alias is spelled with that space: `Ps 2` and `Ps 23` are

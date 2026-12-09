@@ -31,7 +31,9 @@ def test_parse_reference(reference, expected):
     [
         ("jud 1:1", BibleBookEnum.Judges),
         ("so 1:1", BibleBookEnum.SongOfSolomon),
-        ("jn 1:1", BibleBookEnum.Jonah),
+        ("jn 1:1", BibleBookEnum.John),
+        ("jo 1:1", BibleBookEnum.John),
+        ("jon 1:1", BibleBookEnum.Jonah),
     ],
 )
 def test_auto_language_prefers_english_abbreviations_on_collisions(

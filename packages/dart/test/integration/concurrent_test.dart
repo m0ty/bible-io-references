@@ -93,7 +93,8 @@ void main() {
         ('Jean 3:16', BibleBookEnum.john, 3, 16), // French
         ('João 3:16', BibleBookEnum.john, 3, 16), // Portuguese
         ('John 3:16', BibleBookEnum.john, 3, 16), // English
-        ('jn 1:1', BibleBookEnum.jonah, 1, 1), // Collision case
+        ('jn 1:1', BibleBookEnum.john, 1, 1), // Collision case
+        ('jon 1:1', BibleBookEnum.jonah, 1, 1),
       ];
 
       final futures = <Future<VerseRef>>[];

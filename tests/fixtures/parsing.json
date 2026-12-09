@@ -589,7 +589,7 @@
     }
   },
   {
-    "id": "verse_jn",
+    "id": "verse_jon",
     "operation": "parse_reference",
     "input": {
       "text": "Jonah 1:1",
@@ -598,7 +598,7 @@
     "expected": {
       "value": {
         "type": "verse",
-        "book": "jn",
+        "book": "jon",
         "chapter": 1,
         "verse": 1
       },
@@ -2403,6 +2403,416 @@
       "display": "John 3:16a",
       "osis": "John.3.16!a",
       "usfm": "JHN 3:16a"
+    }
+  },
+  {
+    "id": "english_alias_gen",
+    "operation": "parse_reference",
+    "description": "English accepts common abbreviations besides names and compact codes.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Gen 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "gn",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Genesis 1:1",
+      "osis": "Gen.1.1",
+      "usfm": "GEN 1:1"
+    }
+  },
+  {
+    "id": "english_alias_matt",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Matt 5:3",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "mt",
+        "chapter": 5,
+        "verse": 3
+      },
+      "display": "Matthew 5:3",
+      "osis": "Matt.5.3",
+      "usfm": "MAT 5:3"
+    }
+  },
+  {
+    "id": "english_alias_rom",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Rom 8:28",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "rm",
+        "chapter": 8,
+        "verse": 28
+      },
+      "display": "Romans 8:28",
+      "osis": "Rom.8.28",
+      "usfm": "ROM 8:28"
+    }
+  },
+  {
+    "id": "english_alias_rev",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Rev. 21:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "re",
+        "chapter": 21,
+        "verse": 1
+      },
+      "display": "Revelation 21:1",
+      "osis": "Rev.21.1",
+      "usfm": "REV 21:1"
+    }
+  },
+  {
+    "id": "english_alias_psalm",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Psalm 23:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "ps",
+        "chapter": 23,
+        "verse": 1
+      },
+      "display": "Psalms 23:1",
+      "osis": "Ps.23.1",
+      "usfm": "PSA 23:1"
+    }
+  },
+  {
+    "id": "english_alias_song_of_songs",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Song of Songs 2:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "so",
+        "chapter": 2,
+        "verse": 1
+      },
+      "display": "Song of Solomon 2:1",
+      "osis": "Song.2.1",
+      "usfm": "SNG 2:1"
+    }
+  },
+  {
+    "id": "english_alias_ecclesiasticus",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Ecclesiasticus 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "sir",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Sirach 1:1",
+      "osis": "Sir.1.1",
+      "usfm": "SIR 1:1"
+    }
+  },
+  {
+    "id": "english_alias_1_jn",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "1 Jn 1:9",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1jo",
+        "chapter": 1,
+        "verse": 9
+      },
+      "display": "1 John 1:9",
+      "osis": "1John.1.9",
+      "usfm": "1JN 1:9"
+    }
+  },
+  {
+    "id": "ordinal_roman_ii_cor",
+    "operation": "parse_reference",
+    "description": "A Roman, ordinal or spelled-out book number equals its digit.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "II Cor 5:17",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2co",
+        "chapter": 5,
+        "verse": 17
+      },
+      "display": "2 Corinthians 5:17",
+      "osis": "2Cor.5.17",
+      "usfm": "2CO 5:17"
+    }
+  },
+  {
+    "id": "ordinal_2nd_cor",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "2nd Cor 5:17",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2co",
+        "chapter": 5,
+        "verse": 17
+      },
+      "display": "2 Corinthians 5:17",
+      "osis": "2Cor.5.17",
+      "usfm": "2CO 5:17"
+    }
+  },
+  {
+    "id": "ordinal_second_corinthians",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Second Corinthians 5:17",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "2co",
+        "chapter": 5,
+        "verse": 17
+      },
+      "display": "2 Corinthians 5:17",
+      "osis": "2Cor.5.17",
+      "usfm": "2CO 5:17"
+    }
+  },
+  {
+    "id": "ordinal_roman_i_john",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "I John 1:9"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1jo",
+        "chapter": 1,
+        "verse": 9
+      },
+      "display": "1 John 1:9",
+      "osis": "1John.1.9",
+      "usfm": "1JN 1:9"
+    }
+  },
+  {
+    "id": "ordinal_1st_john",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "1st John 1:9"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "1jo",
+        "chapter": 1,
+        "verse": 9
+      },
+      "display": "1 John 1:9",
+      "osis": "1John.1.9",
+      "usfm": "1JN 1:9"
+    }
+  },
+  {
+    "id": "ordinal_roman_iii_juan",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "III Juan 1:4",
+      "language": "es"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "3jo",
+        "chapter": 1,
+        "verse": 4
+      },
+      "display": "3 John 1:4",
+      "osis": "3John.1.4",
+      "usfm": "3JN 1:4"
+    }
+  },
+  {
+    "id": "ordinal_without_numbered_book",
+    "operation": "parse_reference",
+    "description": "A leading ordinal only helps when the numbered book exists.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "II Mark 1:1"
+    },
+    "expected_error": "unknown_book"
+  },
+  {
+    "id": "typed_jn_is_john",
+    "operation": "parse_reference",
+    "description": "Typed Jn is John; Jonah is Jon. Jonah's earlier compact code jn survives only as a stored code.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Jn 3:16"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16
+      },
+      "display": "John 3:16",
+      "osis": "John.3.16",
+      "usfm": "JHN 3:16"
+    }
+  },
+  {
+    "id": "typed_jn_is_john_en",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "jn 3:16",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16
+      },
+      "display": "John 3:16",
+      "osis": "John.3.16",
+      "usfm": "JHN 3:16"
+    }
+  },
+  {
+    "id": "typed_jo_is_john",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Jo 3:16",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jo",
+        "chapter": 3,
+        "verse": 16
+      },
+      "display": "John 3:16",
+      "osis": "John.3.16",
+      "usfm": "JHN 3:16"
+    }
+  },
+  {
+    "id": "typed_jon_is_jonah",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Jon 1:1",
+      "language": "en"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jon",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Jonah 1:1",
+      "osis": "Jonah.1.1",
+      "usfm": "JON 1:1"
+    }
+  },
+  {
+    "id": "typed_jon_is_jonah_auto",
+    "operation": "parse_reference",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "jon 1:1"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jon",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Jonah 1:1",
+      "osis": "Jonah.1.1",
+      "usfm": "JON 1:1"
+    }
+  },
+  {
+    "id": "typed_jn_is_jonah_pt",
+    "operation": "parse_reference",
+    "description": "Portuguese keeps its own convention: Jn is Jonas and Jo is João.",
+    "spec": "spec/reference-format.md",
+    "input": {
+      "text": "Jn 1:1",
+      "language": "pt"
+    },
+    "expected": {
+      "value": {
+        "type": "verse",
+        "book": "jon",
+        "chapter": 1,
+        "verse": 1
+      },
+      "display": "Jonah 1:1",
+      "osis": "Jonah.1.1",
+      "usfm": "JON 1:1"
     }
   }
 ]

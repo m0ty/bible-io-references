@@ -42,7 +42,9 @@ fn handles_language_detection_and_collisions() {
         parsed.metadata().detected_language(),
         Some(Language::Spanish)
     );
-    assert_eq!(parser.parse("jn 1:1").unwrap().start().book(), Book::Jonah);
+    assert_eq!(parser.parse("jn 1:1").unwrap().start().book(), Book::John);
+    assert_eq!(parser.parse("jo 1:1").unwrap().start().book(), Book::John);
+    assert_eq!(parser.parse("jon 1:1").unwrap().start().book(), Book::Jonah);
 }
 
 #[test]

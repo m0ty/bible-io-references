@@ -283,9 +283,13 @@ final class PassageParser {
     }
     // A book token never contains reference-list punctuation, so a split to
     // the right of the first colon or comma cannot succeed. Only the leftmost
-    // of those is still resolved, and only to report the same error as before.
+    // split that is ruled out is still resolved, and only to report the same
+    // error as before.
     final firstDelimiter = input.indexOf(_passageListDelimiterPattern);
-    int? leftmostAfterDelimiter;
+    // Nor is it longer than every known alias, which keeps long runs of
+    // numbers from resolving one ever-longer prefix per number.
+    final longestToken = referenceParser._bookIndex.longestTokenLength;
+    int? leftmostRuledOut;
     _PassageBookBody? trySplit(int position) {
       final bookToken = input.substring(0, position).trim();
       final body = input.substring(position).trim();
@@ -305,16 +309,26 @@ final class PassageParser {
       }
     }
 
-    for (final position in digitStarts.reversed) {
-      if (firstDelimiter >= 0 && position > firstDelimiter) {
-        leftmostAfterDelimiter = position;
-        continue;
+    var viable = digitStarts.length;
+    var significant = 0;
+    var scanned = 0;
+    for (var index = 0; index < digitStarts.length; index++) {
+      final position = digitStarts[index];
+      significant += _significantLength(input.substring(scanned, position));
+      scanned = position;
+      if ((firstDelimiter >= 0 && position > firstDelimiter) ||
+          significant > longestToken) {
+        viable = index;
+        leftmostRuledOut = position;
+        break;
       }
+    }
+    for (final position in digitStarts.take(viable).toList().reversed) {
       final split = trySplit(position);
       if (split != null) return split;
     }
-    if (lastUnknownBook == null && leftmostAfterDelimiter != null) {
-      final split = trySplit(leftmostAfterDelimiter);
+    if (lastUnknownBook == null && leftmostRuledOut != null) {
+      final split = trySplit(leftmostRuledOut);
       if (split != null) return split;
     }
     if (lastUnknownBook == null &&
@@ -381,4 +395,4 @@ final class _PassageBookBody {
 }
 
 String _normalizePassageWhitespace(String input) =>
-    input.trim().replaceAll(RegExp(r'\s+'), ' ');
+    input.trim().replaceAll(_whitespaceRunPattern, ' ');

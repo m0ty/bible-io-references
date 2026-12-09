@@ -42,6 +42,12 @@ def main():
                     not isinstance(term, str) or not term.strip() for term in terms
                 ):
                     raise ValueError("Empty language term")
+    english = data["english_aliases"]
+    if set(english) != codes:
+        raise ValueError("Incomplete English aliases")
+    for terms in english.values():
+        if any(not isinstance(term, str) or not term.strip() for term in terms):
+            raise ValueError("Empty English alias")
     for language in ["python", "rust"]:
         overrides = json.loads(
             (ROOT / f"data/{language}-overrides.json").read_text(encoding="utf8")

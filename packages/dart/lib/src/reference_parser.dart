@@ -141,19 +141,28 @@ final class ReferenceParser {
   }) {
     final normalizedRef = ReferenceInputNormalizer.normalize(ref);
     _ensureReferenceIsNotEmpty(normalizedRef);
-    if (_flexibleVerseRangeRefPattern.hasMatch(normalizedRef)) {
-      final parsed = _parseRange(ref, language: language);
+    // Hand the normalized text and range match on, so neither is redone.
+    final rangeMatch = _flexibleVerseRangeRefPattern.firstMatch(normalizedRef);
+    if (rangeMatch != null) {
+      final parsed = _parseRange(
+        ref,
+        language: language,
+        normalized: normalizedRef,
+        normalizedMatch: rangeMatch,
+      );
       return _ParsedReference(parsed.value, parsed.metadata);
     }
-    final parsed = _parseVerse(ref, language: language);
+    final parsed =
+        _parseVerse(ref, language: language, normalized: normalizedRef);
     return _ParsedReference(parsed.value, parsed.metadata);
   }
 
   _ParsedReference<VerseRef> _parseVerse(
     String ref, {
     BibleLanguageEnum? language,
+    String? normalized,
   }) {
-    final normalizedRef = ReferenceInputNormalizer.normalize(ref);
+    final normalizedRef = normalized ?? ReferenceInputNormalizer.normalize(ref);
     _ensureReferenceIsNotEmpty(normalizedRef);
     _validateLanguage(language);
     final match = _verseRefPattern.firstMatch(normalizedRef);
@@ -189,11 +198,14 @@ final class ReferenceParser {
   _ParsedReference<VerseRangeRef> _parseRange(
     String ref, {
     BibleLanguageEnum? language,
+    String? normalized,
+    RegExpMatch? normalizedMatch,
   }) {
-    final normalizedRef = ReferenceInputNormalizer.normalize(ref);
+    final normalizedRef = normalized ?? ReferenceInputNormalizer.normalize(ref);
     _ensureReferenceIsNotEmpty(normalizedRef);
     _validateLanguage(language);
-    final match = _flexibleVerseRangeRefPattern.firstMatch(normalizedRef);
+    final match = normalizedMatch ??
+        _flexibleVerseRangeRefPattern.firstMatch(normalizedRef);
     if (match == null) {
       throw ParseVerseRefError.typed(
         code: ReferenceParseErrorCode.patternMismatch,
@@ -378,7 +390,7 @@ final class ReferenceParser {
     Iterable<ReferenceBookTokenMatch> matches,
   ) =>
       ReferenceParseMetadata(
-        normalizedInput: input.trim().replaceAll(RegExp(r'\s+'), ' '),
+        normalizedInput: input.trim().replaceAll(_whitespaceRunPattern, ' '),
         bookMatches: matches,
       );
 }

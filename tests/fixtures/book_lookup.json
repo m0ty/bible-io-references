@@ -434,14 +434,14 @@
     }
   },
   {
-    "id": "book_jn",
+    "id": "book_jon",
     "operation": "book_lookup",
     "input": {
       "text": "Jonah",
       "language": "en"
     },
     "expected": {
-      "code": "jn",
+      "code": "jon",
       "name": "Jonah",
       "osis": "Jonah",
       "usfm": "JON"

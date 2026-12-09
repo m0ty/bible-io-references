@@ -340,3 +340,31 @@ def test_aliases_that_contain_a_number_still_resolve():
     with pytest.raises(ParseVerseRefError) as error:
         parse_passage("23")
     assert error.value.code == "unknown_book"
+
+
+def test_english_aliases_and_leading_book_numbers():
+    english = BibleLanguageEnum.ENGLISH
+    for text, expected in (
+        ("Gen 1:1", "Genesis 1:1"),
+        ("Matt 5:3", "Matthew 5:3"),
+        ("Rom 8:28", "Romans 8:28"),
+        ("Rev. 21:1", "Revelation 21:1"),
+        ("Psalm 23", "Psalms 23"),
+        ("Song of Songs 2:1", "Song of Solomon 2:1"),
+        ("II Cor 5:17", "2 Corinthians 5:17"),
+        ("2nd Cor. 5:17", "2 Corinthians 5:17"),
+        ("Second Corinthians 5:17", "2 Corinthians 5:17"),
+        ("I John 1:9", "1 John 1:9"),
+        ("iv macc 1:1", "4 Maccabees 1:1"),
+    ):
+        assert str(parse_passage(text, language=english)) == expected
+        assert str(parse_passage(text)) == expected
+    assert str(parse_passage("III Juan 4", language=BibleLanguageEnum.SPANISH)) == (
+        "3 John 1:4"
+    )
+    # The French abbreviation keeps its auto-detected meaning.
+    assert str(parse_passage("Sg 1:1")) == "Wisdom 1:1"
+    for text in ("II Mark 1:1", "I am 3:3"):
+        with pytest.raises(ParseVerseRefError) as error:
+            parse_passage(text)
+        assert error.value.code == "unknown_book"

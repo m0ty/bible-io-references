@@ -47,15 +47,23 @@ enum BibleLanguageEnum {
     }
     final normalized = value.trim().toLowerCase();
     final identifierPrefix = normalized.split('-').first;
-    for (final lang in values) {
-      if (lang.allAliases.contains(normalized) ||
-          lang.allAliases.contains(identifierPrefix)) {
-        return lang;
-      }
-    }
-    throw ArgumentError('unknown language: $value');
+    final language =
+        _languagesByAlias[normalized] ?? _languagesByAlias[identifierPrefix];
+    if (language == null) throw ArgumentError('unknown language: $value');
+    return language;
   }
 
   @override
   String toString() => displayName;
 }
+
+// Built once; the first language in declaration order keeps a shared alias.
+final Map<String, BibleLanguageEnum> _languagesByAlias = () {
+  final lookup = <String, BibleLanguageEnum>{};
+  for (final language in BibleLanguageEnum.values) {
+    for (final alias in language.allAliases) {
+      lookup.putIfAbsent(alias, () => language);
+    }
+  }
+  return lookup;
+}();

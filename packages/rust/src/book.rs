@@ -65,12 +65,15 @@ macro_rules! define_books {
             /// Resolve an exact compact abbreviation, ignoring only ASCII case.
             ///
             /// Surrounding whitespace and alternate abbreviations are rejected.
+            /// Jonah's earlier code `jn` is still accepted so stored data keeps
+            /// loading; the current code is `jon`.
             #[must_use]
             pub fn from_abbreviation(value: &str) -> Option<Self> {
                 Self::ALL
                     .iter()
                     .copied()
                     .find(|book| book.abbreviation().eq_ignore_ascii_case(value))
+                    .or_else(|| Self::from_legacy_abbreviation(value))
             }
 
             /// Resolve an exact, case-sensitive OSIS book identifier.
@@ -289,7 +292,7 @@ define_books! {
         usfm: "OBA",
     },
     Jonah => {
-        abbreviation: "jn",
+        abbreviation: "jon",
         full_name: "Jonah",
         osis: "Jonah",
         usfm: "JON",
@@ -629,6 +632,14 @@ impl fmt::Display for ParseBookError {
 }
 
 impl std::error::Error for ParseBookError {}
+
+impl Book {
+    /// Compact codes from earlier releases that are still read from stored
+    /// data. Typed text never goes through this table: typed `Jn` is John.
+    pub(crate) fn from_legacy_abbreviation(value: &str) -> Option<Self> {
+        value.eq_ignore_ascii_case("jn").then_some(Self::Jonah)
+    }
+}
 
 impl FromStr for Book {
     type Err = ParseBookError;

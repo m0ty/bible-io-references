@@ -33,6 +33,7 @@ impl<'de> Deserialize<'de> for Book {
                     || book.full_name().eq_ignore_ascii_case(normalized)
                     || format!("{book:?}").eq_ignore_ascii_case(normalized)
             })
+            .or_else(|| Book::from_legacy_abbreviation(normalized))
             .ok_or_else(|| D::Error::custom(format!("unknown Bible book: {value}")))
     }
 }

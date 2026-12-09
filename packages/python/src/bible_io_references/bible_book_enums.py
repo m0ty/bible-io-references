@@ -48,7 +48,7 @@ class BibleBookEnum(Enum):
     Joel = ("jl", "Joel")
     Amos = ("am", "Amos")
     Obadiah = ("ob", "Obadiah")
-    Jonah = ("jn", "Jonah")
+    Jonah = ("jon", "Jonah")
     Micah = ("mi", "Micah")
     Nahum = ("na", "Nahum")
     Habakkuk = ("hk", "Habakkuk")
@@ -201,6 +201,11 @@ class BibleBookEnum(Enum):
 
 # Build a fast lookup (once) after the Enum is defined
 _ABBR_TO_BOOK: dict[str, BibleBookEnum] = {b.as_str(): b for b in BibleBookEnum}
+
+# Compact codes from earlier releases that are still accepted when reading
+# stored data. Jonah was "jn" before it became "jon"; typed "Jn" is John.
+LEGACY_BOOK_ABBREVIATIONS: dict[str, BibleBookEnum] = {"jn": BibleBookEnum.Jonah}
+_ABBR_TO_BOOK.update(LEGACY_BOOK_ABBREVIATIONS)
 
 
 __all__ = ["BibleBookEnum", "ParseBibleBookError"]

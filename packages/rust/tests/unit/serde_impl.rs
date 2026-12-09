@@ -18,6 +18,20 @@ fn references_use_dart_compatible_json() {
 }
 
 #[test]
+fn jonah_is_stored_as_jon_and_the_earlier_jn_code_still_loads() {
+    let jonah: Reference = "Jonah 1:1".parse().unwrap();
+    assert_eq!(to_value(jonah).unwrap()["book"], "jon");
+    for code in ["jon", "jn", "JN"] {
+        let stored = json!({"type": "verse", "book": code, "chapter": 1, "verse": 1});
+        assert_eq!(serde_json::from_value::<Reference>(stored).unwrap(), jonah);
+    }
+    assert_eq!("jn".parse::<Book>().unwrap(), Book::Jonah);
+    // Typed text is different: Jn is the usual English short form of John.
+    let typed: Reference = "Jn 3:16".parse().unwrap();
+    assert_eq!(typed.start().book(), Book::John);
+}
+
+#[test]
 fn passages_round_trip_with_stable_tags() {
     for input in ["John", "John 3-4", "John 3:16,18-20", "John 3:16; Acts 2"] {
         let passage: Passage = input.parse().unwrap();

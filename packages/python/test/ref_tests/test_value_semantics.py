@@ -88,6 +88,24 @@ def test_nested_passage_json_and_pickle_preserve_value_semantics() -> None:
     assert hash(restored_from_pickle) == hash(passage)
 
 
+def test_jonah_is_stored_as_jon_and_the_earlier_jn_code_still_loads() -> None:
+    jonah = VerseRef(BibleBookEnum.Jonah, 1, 1)
+
+    assert BibleBookEnum.Jonah.abbreviation == "jon"
+    assert jonah.to_dict()["book"] == "jon"
+    assert BibleBookEnum.from_str("jn") is BibleBookEnum.Jonah
+    assert BibleBookEnum.from_str("jo") is BibleBookEnum.John
+    for code in ("jon", "jn", "JN"):
+        stored = {"type": "verse", "book": code, "chapter": 1, "verse": 1}
+        assert reference_from_dict(stored) == jonah
+        assert Passage.from_dict({"type": "book", "book": code}) == Passage.from_dict(
+            {"type": "book", "book": "jon"}
+        )
+    # Typed text is different: Jn is the usual English short form of John.
+    assert VerseRef.from_str("Jn 3:16").book is BibleBookEnum.John
+    assert VerseRef.from_str("Jon 1:1").book is BibleBookEnum.Jonah
+
+
 def test_reference_hashing_and_order_follow_canonical_book_order() -> None:
     verses = tuple(VerseRef(book, 1, 1) for book in ALL_BOOKS)
     equivalent = tuple(reference_from_dict(verse.to_dict()) for verse in verses)
