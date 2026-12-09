@@ -3,7 +3,11 @@
 from importlib.metadata import PackageNotFoundError, version
 from .verse_label import VerseLabel
 
-from .bible_book_enums import BibleBookEnum, ParseBibleBookError
+from .bible_book_enums import (
+    LEGACY_BOOK_ABBREVIATIONS,
+    BibleBookEnum,
+    ParseBibleBookError,
+)
 from .extraction import (
     DEFAULT_MAX_LOOKAHEAD,
     DEFAULT_MAX_LOOKBEHIND,
@@ -122,6 +126,7 @@ __all__ = [
     "IdentifierFormat",
     "Language",
     "LanguageTermAuditReport",
+    "LEGACY_BOOK_ABBREVIATIONS",
     "MAX_CHAPTER_NUMBER",
     "MAX_LOOKAROUND",
     "MAX_VERSE_NUMBER",

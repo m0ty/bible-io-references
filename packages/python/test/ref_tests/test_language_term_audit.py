@@ -45,7 +45,7 @@ def test_builtin_language_tables_have_no_blocking_quality_issues():
 def test_every_registered_localized_name_and_abbreviation_parses() -> None:
     checked = 0
     for code, names in BOOK_NAMES_BY_LANGUAGE.items():
-        language = BibleLanguageEnum.from_str(code)
+        language = BibleLanguageEnum.parse(code)
         abbreviations = BOOK_ABBREVIATIONS_BY_LANGUAGE[code]
         for source in (names, abbreviations):
             for expected_book, terms in source.items():

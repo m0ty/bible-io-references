@@ -164,11 +164,31 @@ def normalize_reference_input(value: str) -> str:
     are removed.
     """
     value = _require_string(value, "value")
-    return "".join(
-        _normalize_character(character)
-        for character in value
-        if not _is_removed_code_point(ord(character))
-    )
+    # ASCII is never removed or replaced, so most input is returned as is.
+    if value.isascii():
+        return value
+    return "".join(map(_mapped_character, value))
+
+
+# Non-ASCII characters seen so far and their normalized replacement, which is
+# the empty string for a removed character. Inputs reuse few distinct
+# characters, so this stays small while saving the range checks per call.
+_MAPPED_CHARACTERS: dict[str, str] = {}
+
+
+def _mapped_character(character: str) -> str:
+    if character < "\x80":
+        return character
+    mapped = _MAPPED_CHARACTERS.get(character)
+    if mapped is None:
+        mapped = (
+            ""
+            if _is_removed_code_point(ord(character))
+            else _normalize_character(character)
+        )
+        if len(_MAPPED_CHARACTERS) < 4096:
+            _MAPPED_CHARACTERS[character] = mapped
+    return mapped
 
 
 def collapse_whitespace(value: str) -> str:

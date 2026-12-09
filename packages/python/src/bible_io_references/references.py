@@ -223,7 +223,7 @@ class VerseRef:
         """Serialize to the stable Dart/Rust-compatible mapping."""
         return {
             "type": "verse",
-            "book": self.book.as_str(),
+            "book": self.book.abbreviation,
             "chapter": self.chapter,
             "verse": self.verse,
             **(

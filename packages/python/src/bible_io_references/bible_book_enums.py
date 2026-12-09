@@ -1,4 +1,7 @@
+import warnings
+from collections.abc import Mapping
 from enum import Enum
+from types import MappingProxyType
 
 
 class ParseBibleBookError(ValueError):
@@ -118,9 +121,13 @@ class BibleBookEnum(Enum):
     def as_str(self) -> str:
         """Return the compact abbreviation for the Bible book.
 
-        Returns:
-            str: The short abbreviation (e.g., "gn", "jdt", "ps151").
+        .. deprecated:: Use :attr:`abbreviation` instead.
         """
+        warnings.warn(
+            "BibleBookEnum.as_str() is deprecated; use .abbreviation",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         return self.abbreviation
 
     def __str__(self) -> str:
@@ -129,28 +136,45 @@ class BibleBookEnum(Enum):
         Returns:
             str: The short abbreviation used as the canonical string form.
         """
-        return self.as_str()
+        return self.abbreviation
+
+    @classmethod
+    def from_abbreviation(cls, abbreviation: str) -> "BibleBookEnum":
+        """Return the book for a compact abbreviation, ignoring case.
+
+        Common codes include ``"gn"`` (Genesis), ``"mt"`` (Matthew), ``"jo"``
+        (John) and ``"jon"`` (Jonah; the earlier code ``"jn"`` is still
+        accepted, see :data:`LEGACY_BOOK_ABBREVIATIONS`).  Only compact codes
+        are accepted here: use :meth:`parse` for names and OSIS/USFM codes, or
+        :meth:`ReferenceParser.try_parse_book` for names as people type them.
+
+        Raises:
+            ParseBibleBookError: If ``abbreviation`` is not a known code.
+        """
+        book = cls.try_from_abbreviation(abbreviation)
+        if book is None:
+            raise ParseBibleBookError()
+        return book
+
+    @classmethod
+    def try_from_abbreviation(cls, abbreviation: str) -> "BibleBookEnum | None":
+        """Like :meth:`from_abbreviation`, but return ``None`` if unknown."""
+        if not isinstance(abbreviation, str) or not abbreviation:
+            return None
+        return _ABBR_TO_BOOK.get(abbreviation.lower())
 
     @classmethod
     def from_str(cls, s: str) -> "BibleBookEnum":
         """Create an enum member from a compact abbreviation.
 
-        Args:
-            s (str): The case-insensitive abbreviation to resolve.
-
-        Returns:
-            BibleBookEnum: The enumeration member matching the abbreviation.
-
-        Raises:
-            ParseBibleBookError: If ``s`` is not a known Bible book abbreviation.
+        .. deprecated:: Use :meth:`from_abbreviation` instead.
         """
-        if not isinstance(s, str) or not s:
-            raise ParseBibleBookError()
-        key = s.lower()
-        try:
-            return _ABBR_TO_BOOK[key]
-        except KeyError as e:
-            raise ParseBibleBookError() from e
+        warnings.warn(
+            "BibleBookEnum.from_str() is deprecated; use from_abbreviation()",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return cls.from_abbreviation(s)
 
     @classmethod
     def parse(cls, value: str) -> "BibleBookEnum":
@@ -164,7 +188,7 @@ class BibleBookEnum(Enum):
             raise ParseBibleBookError()
         value = value.strip()
         try:
-            return cls.from_str(value)
+            return cls.from_abbreviation(value)
         except ParseBibleBookError:
             pass
         folded = value.casefold()
@@ -200,12 +224,14 @@ class BibleBookEnum(Enum):
 
 
 # Build a fast lookup (once) after the Enum is defined
-_ABBR_TO_BOOK: dict[str, BibleBookEnum] = {b.as_str(): b for b in BibleBookEnum}
+_ABBR_TO_BOOK: dict[str, BibleBookEnum] = {b.abbreviation: b for b in BibleBookEnum}
 
 # Compact codes from earlier releases that are still accepted when reading
 # stored data. Jonah was "jn" before it became "jon"; typed "Jn" is John.
-LEGACY_BOOK_ABBREVIATIONS: dict[str, BibleBookEnum] = {"jn": BibleBookEnum.Jonah}
+LEGACY_BOOK_ABBREVIATIONS: Mapping[str, BibleBookEnum] = MappingProxyType(
+    {"jn": BibleBookEnum.Jonah}
+)
 _ABBR_TO_BOOK.update(LEGACY_BOOK_ABBREVIATIONS)
 
 
-__all__ = ["BibleBookEnum", "ParseBibleBookError"]
+__all__ = ["BibleBookEnum", "LEGACY_BOOK_ABBREVIATIONS", "ParseBibleBookError"]

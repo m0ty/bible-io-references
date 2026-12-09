@@ -93,8 +93,8 @@ def test_jonah_is_stored_as_jon_and_the_earlier_jn_code_still_loads() -> None:
 
     assert BibleBookEnum.Jonah.abbreviation == "jon"
     assert jonah.to_dict()["book"] == "jon"
-    assert BibleBookEnum.from_str("jn") is BibleBookEnum.Jonah
-    assert BibleBookEnum.from_str("jo") is BibleBookEnum.John
+    assert BibleBookEnum.from_abbreviation("jn") is BibleBookEnum.Jonah
+    assert BibleBookEnum.from_abbreviation("jo") is BibleBookEnum.John
     for code in ("jon", "jn", "JN"):
         stored = {"type": "verse", "book": code, "chapter": 1, "verse": 1}
         assert reference_from_dict(stored) == jonah

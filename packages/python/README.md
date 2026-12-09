@@ -113,6 +113,19 @@ assert parsed.is_success
 assert parsed.metadata_or_none.book_matches[0].selected.is_custom
 ```
 
+To resolve a book name on its own, or a stored compact code, use:
+
+```python
+from bible_io_references import Book, Language, ReferenceParser
+
+assert ReferenceParser.standard.try_parse_book("II Cor") is Book.SecondCorinthians
+assert ReferenceParser.standard.try_parse_book("Ps 2") is None  # book + chapter
+assert Book.from_abbreviation("jon") is Book.Jonah  # "jn" still reads as Jonah
+assert Book.try_from_abbreviation("John") is None  # compact codes only
+assert Language.parse("pt-BR") is Language.PORTUGUESE
+assert Language.try_parse("xx") is None
+```
+
 Custom global aliases outrank bundled terms. Language-specific aliases can be supplied with `aliases_by_language`. Parser inputs are copied into immutable mappings, so a configured parser is safe to reuse.
 
 ## Unicode input and source spans
@@ -195,7 +208,7 @@ linked = extractor.linkify_markdown(
 )
 ```
 
-Extraction returns the longest deterministic non-overlapping matches and never rescans replacements. Bare-book matching is opt-in. Conservative automatic-mode filters suppress common prose words and lowercase short aliases; use an explicit language when such an alias is intentional.
+Use `replace_matches` for any other replacement. Extraction returns the longest deterministic non-overlapping matches and never rescans replacements. Bare-book matching is opt-in. Conservative automatic-mode filters suppress common prose words and lowercase short aliases; use an explicit language when such an alias is intentional.
 
 ## Command line
 

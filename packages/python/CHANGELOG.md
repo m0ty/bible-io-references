@@ -9,6 +9,11 @@
 - Accept Roman, ordinal and spelled-out book numbers: `II Cor`, `2nd Cor`, `Second Corinthians`.
 - **Breaking:** Jonah's compact code is now `jon` instead of `jn` (JSON `book` value and short English display). Stored `jn` codes still load as Jonah.
 - **Breaking:** typed `Jn` is now John in English and auto mode; write `Jon` for Jonah. `Jo` is still John, and Portuguese keeps `Jn` for Jonas.
+- Add `ReferenceParser.try_parse_book` and `parse_book_result` to resolve a book name or abbreviation on its own (`1 Cor`, `II Cor`, `Juan`).
+- Add `BibleBookEnum.from_abbreviation` and `try_from_abbreviation`, `BibleLanguageEnum.parse` and `try_parse`, and export `LEGACY_BOOK_ABBREVIATIONS` (read-only).
+- Deprecate, with a `DeprecationWarning`, names that duplicate the ones above, as the Dart package does: `BibleBookEnum.from_str` and `as_str()` (use `from_abbreviation` and `abbreviation`), `BibleLanguageEnum.from_str` (use `parse`), `ReferenceExtractor.find_all`, `linkify` and `markdown_linkify` (use `extract`, `replace_matches` and `linkify_markdown`), and `PassageMatch.start_offset`/`end_offset` (use `start`/`end`). They still work.
+- Speed up parsing and extraction: input that is already normalized is not rebuilt, the passage parser stops trying ever-longer book tokens past the longest known alias, a chapter regex no longer backtracks through every digit, and the extractor checks candidate starts with a book lookup instead of a full passage parse. A 40,000-character run of numbers fails in milliseconds instead of minutes, and 2,000 numbers of prose take under a second instead of 13.
+- Fix extraction differences from the Dart package: a lowercase common word (`is`, `am`, `mark`) is no longer read as the end book of a cross-book range (`Gen 1:1 - is.1.3`); with bare books enabled, a book directly before `:` or ` - ` followed by a reference is still found (`Isaiah - 1Pet.1.1`); and a cross-book range with a dotted end (`John 1.2 - Jean 3.4`) parses instead of failing with a range error.
 
 # Changelog
 
