@@ -8,7 +8,7 @@ and shared compatibility fixtures.
 | Language | Package | Version | Shared spec | Shared cases |
 | --- | --- | --- | --- | --- |
 | [Dart](packages/dart/README.md) | `bible_io_references` | 2.0.0 | 1.0.0 | 547 passing |
-| [Python](packages/python/README.md) | `bible-io-references` | 1.1.0 | 1.0.0 | 547 passing |
+| [Python](packages/python/README.md) | `bible-io-references` | 2.0.0 | 1.0.0 | 547 passing |
 | [Rust](packages/rust/README.md) | `bible-io-references` | 1.1.1 | 1.0.0 | 547 passing |
 
 Versions and registry identities are preserved from the original repositories.

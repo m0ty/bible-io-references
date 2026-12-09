@@ -1,21 +1,38 @@
-## Unreleased
-
-- Consolidate into BibleIO References monorepo with preserved package identity/version.
-- Port Dart 1.2 subdivisions and source-preserving VerseLabel throughout parsing, ranges, passages, formatting, identifiers, extraction, JSON, and CLI.
-- Preserve existing APIs and add 515 shared compatibility cases plus native subdivision regressions.
-- Generate embedded reference data from the shared canonical inventory, retaining native alias supersets.
-- Fix `Ps 23` parsing as Psalm 151 chapter 3: a number after a space is a chapter unless an alias is spelled with that space, and passages are never split between two digits.
-- Add common English names and abbreviations for parsing (`Gen`, `Matt`, `Psalm`, `Song of Songs`), generated from shared data.
-- Accept Roman, ordinal and spelled-out book numbers: `II Cor`, `2nd Cor`, `Second Corinthians`.
-- **Breaking:** Jonah's compact code is now `jon` instead of `jn` (JSON `book` value and short English display). Stored `jn` codes still load as Jonah.
-- **Breaking:** typed `Jn` is now John in English and auto mode; write `Jon` for Jonah. `Jo` is still John, and Portuguese keeps `Jn` for Jonas.
-- Add `ReferenceParser.try_parse_book` and `parse_book_result` to resolve a book name or abbreviation on its own (`1 Cor`, `II Cor`, `Juan`).
-- Add `BibleBookEnum.from_abbreviation` and `try_from_abbreviation`, `BibleLanguageEnum.parse` and `try_parse`, and export `LEGACY_BOOK_ABBREVIATIONS` (read-only).
-- Deprecate, with a `DeprecationWarning`, names that duplicate the ones above, as the Dart package does: `BibleBookEnum.from_str` and `as_str()` (use `from_abbreviation` and `abbreviation`), `BibleLanguageEnum.from_str` (use `parse`), `ReferenceExtractor.find_all`, `linkify` and `markdown_linkify` (use `extract`, `replace_matches` and `linkify_markdown`), and `PassageMatch.start_offset`/`end_offset` (use `start`/`end`). They still work.
-- Speed up parsing and extraction: input that is already normalized is not rebuilt, the passage parser stops trying ever-longer book tokens past the longest known alias, a chapter regex no longer backtracks through every digit, and the extractor checks candidate starts with a book lookup instead of a full passage parse. A 40,000-character run of numbers fails in milliseconds instead of minutes, and 2,000 numbers of prose take under a second instead of 13.
-- Fix extraction differences from the Dart package: a lowercase common word (`is`, `am`, `mark`) is no longer read as the end book of a cross-book range (`Gen 1:1 - is.1.3`); with bare books enabled, a book directly before `:` or ` - ` followed by a reference is still found (`Isaiah - 1Pet.1.1`); and a cross-book range with a dotted end (`John 1.2 - Jean 3.4`) parses instead of failing with a range error.
-
 # Changelog
+
+## 2.0.0 - 2026-12-09
+
+### Breaking changes
+
+- Jonah's compact code is now `jon` instead of `jn`. It is the value of `BibleBookEnum.Jonah.abbreviation`, of `book` in JSON-shaped dictionaries, and of the short English display. `BibleBookEnum.from_abbreviation("jn")` and stored dictionaries with `"book": "jn"` still read as Jonah (see `LEGACY_BOOK_ABBREVIATIONS`).
+- Typed `Jn` now means John in English and auto mode (`Jn 3:16`), where it used to mean Jonah. Write `Jon` or `Jonah` for Jonah. `Jo` is still John, and Portuguese keeps `Jn` for Jonas when selected.
+
+### Added
+
+- Dart 1.2 subdivisions (`VerseRef.subdivision`, labels such as `5a`) and source-preserving `VerseLabel`, throughout parsing, ranges, passages, formatting, identifiers, extraction, JSON-shaped dictionaries, and the CLI.
+- Common English names and abbreviations for parsing (`Gen`, `Matt`, `Psalm`, `Song of Songs`, `Ecclesiasticus`), generated from shared data.
+- Roman, ordinal and spelled-out book numbers in every language: `II Cor`, `2nd Cor`, `Second Corinthians`, `I John`.
+- `ReferenceParser.try_parse_book` and `parse_book_result` to resolve a book name or abbreviation on its own (`1 Cor`, `II Cor`, `Juan`).
+- `BibleBookEnum.from_abbreviation` and `try_from_abbreviation`, `BibleLanguageEnum.parse` and `try_parse`, and the read-only `LEGACY_BOOK_ABBREVIATIONS` mapping.
+
+### Fixed
+
+- `Ps 23` no longer parses as Psalm 151 chapter 3. A number after a space is a chapter unless an alias is spelled with that space, and a passage is never split between two digits. A few aliases that end in a number change with this: `Sal 151` and `Mzm 151` are now Psalms chapter 151, where `Sal151` and `Psalm 151` still name the book.
+- Extraction now matches the Dart package on three edge cases: a lowercase common word (`is`, `am`, `mark`) is no longer read as the end book of a cross-book range (`Gen 1:1 - is.1.3`); with bare books enabled, a book directly before `:` or ` - ` followed by a reference is still found (`Isaiah - 1Pet.1.1`); and a cross-book range with a dotted end (`John 1.2 - Jean 3.4`) parses instead of failing with a range error.
+
+### Deprecated
+
+These still work, emit a `DeprecationWarning`, and will be removed in a future major version. They are the names the Dart package deprecated in 2.0.0.
+
+- `BibleBookEnum.from_str` and `as_str()`: use `from_abbreviation` and `abbreviation`
+- `BibleLanguageEnum.from_str`: use `BibleLanguageEnum.parse`
+- `ReferenceExtractor.find_all`, `linkify` and `markdown_linkify`: use `extract`, `replace_matches` and `linkify_markdown`
+- `PassageMatch.start_offset` and `end_offset`: use `start` and `end`
+
+### Changed
+
+- Parsing and extraction are much faster on long input. Already-normalized text is not rebuilt, the passage parser stops trying ever-longer book tokens past the longest known alias, chapter patterns no longer backtrack through every digit of a long number, and the extractor checks candidate starts with a book lookup instead of a full passage parse. A 40,000-character run of numbers fails in milliseconds instead of minutes.
+- The package moved into the BibleIO References monorepo with its identity preserved. Its embedded reference data is generated from the shared canonical inventory, keeping Python's extra aliases, and it runs the 547 shared compatibility cases.
 
 ## 1.1.0 - 2026-08-13
 
