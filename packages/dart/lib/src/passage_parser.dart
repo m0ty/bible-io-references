@@ -51,7 +51,7 @@ final class PassageParser {
     String input, {
     BibleLanguageEnum? language,
   }) {
-    final normalizedInput = ReferenceInputNormalizer.normalize(input);
+    final normalizedInput = _normalizeForParsing(input);
     _ensureReferenceIsNotEmpty(normalizedInput);
     referenceParser._validateLanguage(language);
 

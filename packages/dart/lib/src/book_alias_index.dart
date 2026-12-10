@@ -128,25 +128,40 @@ final class _ParserBookIndex {
     }
   }
 
-  List<ReferenceBookCandidate> lookup(String input) {
+  /// Returns the candidates for [input] that [accept] allows.
+  ///
+  /// The spellings of [input] are tried from the most to the least exact
+  /// (as typed, without periods, without spaces); the first one with an
+  /// accepted candidate wins, so a language's compact alias (`2Esd`) is
+  /// still found when another language spells the token exactly (`2 Esd`).
+  List<ReferenceBookCandidate> lookup(
+    String input,
+    bool Function(ReferenceBookCandidate candidate) accept,
+  ) {
     final normalized = _normalizeParserAlias(input);
     if (normalized.isEmpty) return const [];
-    final direct = _lookupNormalized(normalized);
+    final direct = _lookupNormalized(normalized, accept);
     if (direct.isNotEmpty) return direct;
 
     // `II Cor`, `2nd Cor`, and `Second Corinthians` all name `2 Cor`.
     final ordinal = _leadingOrdinalPattern.firstMatch(normalized);
     if (ordinal == null) return const [];
     final number = _leadingOrdinalNumbers[ordinal.group(1)!]!;
-    return _lookupNormalized('$number ${normalized.substring(ordinal.end)}');
+    return _lookupNormalized(
+      '$number ${normalized.substring(ordinal.end)}',
+      accept,
+    );
   }
 
-  List<ReferenceBookCandidate> _lookupNormalized(String normalized) {
+  List<ReferenceBookCandidate> _lookupNormalized(
+    String normalized,
+    bool Function(ReferenceBookCandidate candidate) accept,
+  ) {
     for (final key in _parserLookupKeys(normalized)) {
       final candidates = _candidatesByKey[key];
-      if (candidates != null && candidates.isNotEmpty) {
-        return List.of(candidates);
-      }
+      if (candidates == null) continue;
+      final accepted = candidates.where(accept).toList();
+      if (accepted.isNotEmpty) return accepted;
     }
     return const [];
   }
@@ -180,8 +195,7 @@ List<BibleLanguageEnum> _buildLanguagePriority(
   return List.unmodifiable(result);
 }
 
-String _normalizeParserAlias(String value) =>
-    ReferenceInputNormalizer.normalize(
+String _normalizeParserAlias(String value) => _normalizeForParsing(
       value,
     ).trim().replaceAll(_whitespaceRunPattern, ' ').toLowerCase();
 

@@ -100,20 +100,10 @@ class BibleLanguageEnum(Enum):
         if not normalized:
             return None
         identifier_prefix = re.split(r"[-_]", normalized, maxsplit=1)[0]
-        for lang in cls:
-            if normalized in lang.aliases:
-                return lang
-            locale_prefixes = {
-                lang.code.casefold(),
-                lang.identifier_prefix.casefold(),
-                *(alias.casefold() for alias in lang._aliases),
-            }
-            if (
-                identifier_prefix != normalized
-                and lang is not cls.AUTO
-                and identifier_prefix in locale_prefixes
-            ):
-                return lang
+        for candidate in (normalized, identifier_prefix):
+            for lang in cls:
+                if candidate in lang.aliases:
+                    return lang
         return None
 
     @classmethod

@@ -265,7 +265,7 @@ public sealed class ReferenceParser
 
     internal ParseResult<Reference> ReferenceCore(string text, BibleLanguage? language)
     {
-        string normalized = ReferenceInputNormalizer.Normalize(text);
+        string normalized = ReferenceInputNormalizer.NormalizeForParsing(text);
         ReferenceParseException? empty = ParseSupport.EnsureNotEmpty(normalized);
         if (empty is not null)
         {
@@ -285,18 +285,8 @@ public sealed class ReferenceParser
         out ReferenceBookTokenMatch? match)
     {
         match = null;
-        List<ReferenceBookCandidate> candidates = _bookIndex.Lookup(input);
         BibleLanguage? explicitLanguage = language is not null && language != BibleLanguage.Auto ? language : null;
-        var filtered = new List<ReferenceBookCandidate>(candidates.Count);
-        foreach (ReferenceBookCandidate candidate in candidates)
-        {
-            if (explicitLanguage is null
-                || candidate.Language == explicitLanguage
-                || (candidate.IsCustom && candidate.Language is null))
-            {
-                filtered.Add(candidate);
-            }
-        }
+        List<ReferenceBookCandidate> filtered = _bookIndex.Lookup(input, explicitLanguage);
 
         if (filtered.Count == 0)
         {
@@ -442,11 +432,18 @@ public sealed class ReferenceParser
 
     private ParseResult<VerseRef> VerseCore(string text, BibleLanguage? language, string? normalizedText)
     {
-        string normalized = normalizedText ?? ReferenceInputNormalizer.Normalize(text);
+        string normalized = normalizedText ?? ReferenceInputNormalizer.NormalizeForParsing(text);
         ReferenceParseException? error = ParseSupport.EnsureNotEmpty(normalized) ?? ValidateLanguage(language);
         if (error is not null)
         {
             return Fail<VerseRef>(error);
+        }
+
+        if (FlexibleRangePattern.IsMatch(normalized))
+        {
+            return Fail<VerseRef>(ParseSupport.Error(
+                ReferenceParseErrorCode.PatternMismatch,
+                "expected a single verse, found range syntax"));
         }
 
         Match match = VersePattern.Match(normalized);
@@ -485,7 +482,7 @@ public sealed class ReferenceParser
         string? normalizedText,
         Match? normalizedMatch)
     {
-        string normalized = normalizedText ?? ReferenceInputNormalizer.Normalize(text);
+        string normalized = normalizedText ?? ReferenceInputNormalizer.NormalizeForParsing(text);
         ReferenceParseException? error = ParseSupport.EnsureNotEmpty(normalized) ?? ValidateLanguage(language);
         if (error is not null)
         {

@@ -148,7 +148,8 @@ public sealed class ReferenceExtractor
         }
 
         ReferenceInputNormalization normalization = ReferenceInputNormalizer.NormalizeDetailed(source);
-        string searchText = normalization.NormalizedText;
+        // Line breaks and tabs act as plain spaces, as they do in the parsers.
+        string searchText = ReferenceInputNormalizer.LineWhitespaceToSpace(normalization.NormalizedText);
         var candidates = new Dictionary<long, PassageMatch>();
         var search = new Search(Parser, language);
         List<Anchor> anchors = NumericAnchors(searchText);
@@ -336,12 +337,12 @@ public sealed class ReferenceExtractor
         }
 
         char current = source[index];
-        if (char.IsLowSurrogate(current) || IsEdgeDelimiter(current))
+        if (SplitsSurrogatePair(source, index) || IsEdgeDelimiter(current))
         {
             return false;
         }
 
-        return index == 0 || !(IsAsciiWord(source[index - 1]) && IsAsciiWord(current));
+        return index == 0 || !FormsWordContinuation(source, index);
     }
 
     private static bool CanEndAt(string source, int index)
@@ -351,7 +352,7 @@ public sealed class ReferenceExtractor
             return false;
         }
 
-        if (index < source.Length && char.IsLowSurrogate(source[index]))
+        if (index < source.Length && SplitsSurrogatePair(source, index))
         {
             return false;
         }
@@ -427,12 +428,12 @@ public sealed class ReferenceExtractor
 
     private static bool HasSafeOuterBoundaries(string source, int start, int end)
     {
-        if (start > 0 && IsAsciiWord(source[start - 1]) && IsAsciiWord(source[start]))
+        if (start > 0 && FormsWordContinuation(source, start))
         {
             return false;
         }
 
-        return !(end < source.Length && IsAsciiWord(source[end - 1]) && IsAsciiWord(source[end]));
+        return !(end < source.Length && FormsWordContinuation(source, end));
     }
 
     private static bool LooksLikeCommonWord(ReferenceParseMetadata metadata, BibleLanguage? language)
@@ -494,7 +495,69 @@ public sealed class ReferenceExtractor
         return false;
     }
 
-    private static bool IsAsciiWord(char unit) => Text.IsAsciiDigit(unit) || Text.IsAsciiLetter(unit) || unit == '_';
+    /// <summary>
+    /// Whether the characters before and at <paramref name="index"/> belong to
+    /// one word, so that a match may neither start nor end between them.
+    /// </summary>
+    /// <remarks>
+    /// Letters and numbers of every script count, so <c>sus</c> is not found
+    /// inside <c>Jésus</c>. Chinese, Japanese and Korean text is written
+    /// without spaces, so a character of those scripts never continues a word.
+    /// </remarks>
+    private static bool FormsWordContinuation(string source, int index)
+    {
+        int leftStart = index >= 2 && char.IsLowSurrogate(source[index - 1]) && char.IsHighSurrogate(source[index - 2])
+            ? index - 2
+            : index - 1;
+        int left = CodePointAt(source, leftStart);
+        int right = CodePointAt(source, index);
+        if (IsEastAsian(left) || IsEastAsian(right))
+        {
+            return false;
+        }
+
+        return IsWordCodePoint(source, leftStart, left) && IsWordCodePoint(source, index, right);
+    }
+
+    private static int CodePointAt(string source, int index) =>
+        char.IsHighSurrogate(source[index]) && index + 1 < source.Length && char.IsLowSurrogate(source[index + 1])
+            ? char.ConvertToUtf32(source[index], source[index + 1])
+            : source[index];
+
+    private static bool IsWordCodePoint(string source, int index, int codePoint)
+    {
+        if (codePoint < 0x80)
+        {
+            char unit = (char)codePoint;
+            return Text.IsAsciiDigit(unit) || Text.IsAsciiLetter(unit) || unit == '_';
+        }
+
+        // An unpaired surrogate is not a character of any script.
+        if (codePoint >= 0xd800 && codePoint <= 0xdfff)
+        {
+            return false;
+        }
+
+        return char.IsLetter(source, index) || char.IsNumber(source, index);
+    }
+
+    private static bool IsEastAsian(int codePoint) =>
+        (codePoint >= 0x1100 && codePoint <= 0x11ff)
+        || (codePoint >= 0x2e80 && codePoint <= 0x2fff)
+        || (codePoint >= 0x3040 && codePoint <= 0x30ff)
+        || (codePoint >= 0x3130 && codePoint <= 0x318f)
+        || (codePoint >= 0x3400 && codePoint <= 0x4dbf)
+        || (codePoint >= 0x4e00 && codePoint <= 0x9fff)
+        || (codePoint >= 0xac00 && codePoint <= 0xd7af)
+        || (codePoint >= 0xf900 && codePoint <= 0xfaff)
+        || (codePoint >= 0x20000 && codePoint <= 0x2fa1f);
+
+    /// <summary>
+    /// Whether <paramref name="index"/> lies between the two code units of one
+    /// character. An unpaired surrogate is a character of its own.
+    /// </summary>
+    private static bool SplitsSurrogatePair(string source, int index) =>
+        index > 0 && char.IsLowSurrogate(source[index]) && char.IsHighSurrogate(source[index - 1]);
 
     private static bool IsEdgeDelimiter(char unit)
     {

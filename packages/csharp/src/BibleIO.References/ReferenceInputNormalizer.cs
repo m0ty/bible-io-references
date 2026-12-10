@@ -173,6 +173,46 @@ public static class ReferenceInputNormalizer
     }
 
     /// <summary>
+    /// Normalizes <paramref name="input"/> for parsing: every whitespace
+    /// character becomes a plain space, so the grammar only ever sees U+0020.
+    /// The result has the same length as the normalized text.
+    /// </summary>
+    internal static string NormalizeForParsing(string input) => LineWhitespaceToSpace(Normalize(input));
+
+    /// <summary>Replaces tabs, line breaks and the other whitespace that normalization keeps.</summary>
+    internal static string LineWhitespaceToSpace(string value)
+    {
+        int first = -1;
+        for (int index = 0; index < value.Length; index++)
+        {
+            if (IsLineWhitespace(value[index]))
+            {
+                first = index;
+                break;
+            }
+        }
+
+        if (first < 0)
+        {
+            return value;
+        }
+
+        char[] buffer = value.ToCharArray();
+        for (int index = first; index < buffer.Length; index++)
+        {
+            if (IsLineWhitespace(buffer[index]))
+            {
+                buffer[index] = ' ';
+            }
+        }
+
+        return new string(buffer);
+    }
+
+    private static bool IsLineWhitespace(char value) =>
+        (value >= '\t' && value <= '\r') || value == '\u0085' || value == '\u2028' || value == '\u2029';
+
+    /// <summary>
     /// Normalizes <paramref name="input"/> and keeps the UTF-16 source span of
     /// every output code unit, so that a position in the normalized text can
     /// be mapped back.
@@ -360,6 +400,7 @@ public static class ReferenceInputNormalizer
 
     private static bool IsSpace(int value) =>
         value == 0x00a0
+        || value == 0x1680
         || (value >= 0x2000 && value <= 0x200a)
         || value == 0x202f
         || value == 0x205f

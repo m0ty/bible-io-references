@@ -27,6 +27,19 @@ export function normalizeReferenceInput(input: string): string {
   return isAlreadyNormalized(input) ? input : normalizeReferenceInputDetailed(input).normalizedText;
 }
 
+const LINE_WHITESPACE = /[\t-\r\u0085\u2028\u2029]/g;
+
+/**
+ * Normalizes `input` for parsing: every whitespace character becomes a plain
+ * space, so the grammar only ever sees U+0020. The result has the same length
+ * as the normalized text.
+ *
+ * @internal
+ */
+export function normalizeForParsing(input: string): string {
+  return normalizeReferenceInput(input).replace(LINE_WHITESPACE, " ");
+}
+
 /**
  * Normalizes `input` and keeps the UTF-16 source span of every output code
  * unit, so that a position in the normalized text can be mapped back.
@@ -236,6 +249,7 @@ const isDash = (value: number): boolean =>
 
 const isSpace = (value: number): boolean =>
   value === 0x00a0 ||
+  value === 0x1680 ||
   (value >= 0x2000 && value <= 0x200a) ||
   value === 0x202f ||
   value === 0x205f ||

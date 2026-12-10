@@ -115,8 +115,18 @@ internal sealed class BookIndex
         return count;
     }
 
-    /// <summary>Returns the candidates for a book token; the list must not be modified.</summary>
-    internal List<ReferenceBookCandidate> Lookup(string input)
+    /// <summary>
+    /// Returns the candidates for a book token that <paramref name="explicitLanguage"/>
+    /// allows (every candidate when it is null).
+    /// </summary>
+    /// <remarks>
+    /// The spellings of the token are tried from the most to the least exact
+    /// (as typed, without periods, without spaces); the first one with an
+    /// accepted candidate wins, so a language's compact alias (<c>2Esd</c>)
+    /// is still found when another language spells the token exactly
+    /// (<c>2 Esd</c>).
+    /// </remarks>
+    internal List<ReferenceBookCandidate> Lookup(string input, BibleLanguage? explicitLanguage)
     {
         string normalized = NormalizeAlias(input);
         if (normalized.Length == 0)
@@ -124,7 +134,7 @@ internal sealed class BookIndex
             return NoCandidates;
         }
 
-        List<ReferenceBookCandidate> direct = LookupNormalized(normalized);
+        List<ReferenceBookCandidate> direct = LookupNormalized(normalized, explicitLanguage);
         if (direct.Count > 0)
         {
             return direct;
@@ -138,11 +148,13 @@ internal sealed class BookIndex
         }
 
         int number = LeadingOrdinalNumbers[ordinal.Groups[1].Value];
-        return LookupNormalized(VerseRef.Number(number) + " " + normalized.Substring(ordinal.Length));
+        return LookupNormalized(
+            VerseRef.Number(number) + " " + normalized.Substring(ordinal.Length),
+            explicitLanguage);
     }
 
     private static string NormalizeAlias(string value) =>
-        Text.ToLower(Text.CollapseWhitespace(Text.Trim(ReferenceInputNormalizer.Normalize(value))));
+        Text.ToLower(Text.CollapseWhitespace(Text.Trim(ReferenceInputNormalizer.NormalizeForParsing(value))));
 
     private static string Without(string value, char removed) =>
         value.IndexOf(removed) < 0 ? value : value.Replace(removed.ToString(), string.Empty);
@@ -162,23 +174,53 @@ internal sealed class BookIndex
         return index < value.Length && index > 0 && Text.IsSpace(value[index - 1]);
     }
 
-    private List<ReferenceBookCandidate> LookupNormalized(string normalized)
+    private static List<ReferenceBookCandidate> Accepted(
+        List<ReferenceBookCandidate> candidates,
+        BibleLanguage? explicitLanguage)
+    {
+        var accepted = new List<ReferenceBookCandidate>(candidates.Count);
+        foreach (ReferenceBookCandidate candidate in candidates)
+        {
+            if (explicitLanguage is null
+                || candidate.Language == explicitLanguage
+                || (candidate.IsCustom && candidate.Language is null))
+            {
+                accepted.Add(candidate);
+            }
+        }
+
+        return accepted;
+    }
+
+    private List<ReferenceBookCandidate> LookupNormalized(string normalized, BibleLanguage? explicitLanguage)
     {
         if (_candidatesByKey.TryGetValue(normalized, out List<ReferenceBookCandidate>? candidates))
         {
-            return candidates;
+            List<ReferenceBookCandidate> accepted = Accepted(candidates, explicitLanguage);
+            if (accepted.Count > 0)
+            {
+                return accepted;
+            }
         }
 
         string withoutPeriods = Without(normalized, '.');
         if (_candidatesByKey.TryGetValue(withoutPeriods, out candidates))
         {
-            return candidates;
+            List<ReferenceBookCandidate> accepted = Accepted(candidates, explicitLanguage);
+            if (accepted.Count > 0)
+            {
+                return accepted;
+            }
         }
 
         if (!EndsWithSpacedNumber(withoutPeriods)
             && _candidatesByKey.TryGetValue(Without(withoutPeriods, ' '), out candidates))
         {
-            return candidates;
+            List<ReferenceBookCandidate> accepted = Accepted(candidates, explicitLanguage);
+            if (accepted.Count > 0)
+            {
+                return accepted;
+            }
         }
 
         return NoCandidates;

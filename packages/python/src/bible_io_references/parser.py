@@ -12,7 +12,7 @@ from .bible_book_enums import BibleBookEnum
 from .language_enums import BibleLanguageEnum
 from .languages import BOOK_ABBREVIATIONS_BY_LANGUAGE, BOOK_NAMES_BY_LANGUAGE
 from .languages.english import BOOK_ALIASES as ENGLISH_BOOK_ALIASES
-from .normalization import normalize_for_parsing, normalize_reference_input
+from .normalization import _parser_text, normalize_for_parsing
 from .references import (
     MAX_CHAPTER_NUMBER,
     MAX_VERSE_NUMBER,
@@ -263,7 +263,7 @@ def _fullmatch_reference(pattern: re.Pattern[str], value: str) -> re.Match[str] 
 
 
 def _alias_keys(value: str) -> tuple[str, ...]:
-    normalized = " ".join(normalize_reference_input(value).split()).casefold()
+    normalized = _parser_text(value).casefold()
     without_periods = normalized.replace(".", "")
     keys = (normalized, without_periods, without_periods.replace(" ", ""))
     return tuple(dict.fromkeys(key for key in keys if key))
@@ -299,7 +299,7 @@ def _lookup_keys(value: str) -> tuple[str, ...]:
     whose number is part of the name.
     """
 
-    normalized = " ".join(normalize_reference_input(value).split()).casefold()
+    normalized = _parser_text(value).casefold()
     without_periods = normalized.replace(".", "")
     keys = [normalized, without_periods]
     if _TRAILING_SPACED_NUMBER.search(without_periods) is None:
@@ -608,7 +608,7 @@ class ReferenceParser:
                 code=ReferenceParseErrorCode.INVALID_REFERENCE_TYPE,
                 details=f"reference must be a string, got {type(ref).__name__}",
             )
-        normalized = normalize_for_parsing(ref)
+        normalized = _parser_text(ref)
         if not normalized:
             raise ParseVerseRefError(
                 code=ReferenceParseErrorCode.EMPTY_REFERENCE,

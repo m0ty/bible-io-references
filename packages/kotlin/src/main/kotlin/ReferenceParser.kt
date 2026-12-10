@@ -201,7 +201,7 @@ public class ReferenceParser
             text: String,
             language: BibleLanguage,
         ): ParseResult<Reference> {
-            val normalized = ReferenceInputNormalizer.normalize(text)
+            val normalized = ReferenceInputNormalizer.normalizeForParsing(text)
             ParseSupport.emptyError(normalized)?.let { return ParseResult(it) }
             // Hand the normalized text and range match on, so neither is redone.
             val rangeMatch = flexibleRangePattern.matcher(normalized)
@@ -218,17 +218,8 @@ public class ReferenceParser
             language: BibleLanguage,
             sink: ErrorSink,
         ): ReferenceBookTokenMatch? {
-            val candidates = bookIndex.lookup(input)
             val explicitLanguage = if (language == BibleLanguage.AUTO) null else language
-            val filtered = ArrayList<ReferenceBookCandidate>(candidates.size)
-            for (candidate in candidates) {
-                if (explicitLanguage == null ||
-                    candidate.language == explicitLanguage ||
-                    (candidate.isCustom && candidate.language == null)
-                ) {
-                    filtered.add(candidate)
-                }
-            }
+            val filtered = bookIndex.lookup(input, explicitLanguage)
             if (filtered.isEmpty()) {
                 val scope = if (explicitLanguage == null) "known books" else "language ${explicitLanguage.code}"
                 sink.fail(ReferenceParseErrorCode.UNKNOWN_BOOK, "book token \"$input\" did not match $scope")
@@ -302,8 +293,16 @@ public class ReferenceParser
             language: BibleLanguage,
             normalizedText: String?,
         ): ParseResult<VerseRef> {
-            val normalized = normalizedText ?: ReferenceInputNormalizer.normalize(text)
+            val normalized = normalizedText ?: ReferenceInputNormalizer.normalizeForParsing(text)
             (ParseSupport.emptyError(normalized) ?: validateLanguage(language))?.let { return ParseResult(it) }
+            if (flexibleRangePattern.matcher(normalized).matches()) {
+                return ParseResult(
+                    ParseError(
+                        ReferenceParseErrorCode.PATTERN_MISMATCH,
+                        "expected a single verse, found range syntax",
+                    ),
+                )
+            }
             val match = versePattern.matcher(normalized)
             if (!match.matches()) {
                 return ParseResult(
@@ -334,7 +333,7 @@ public class ReferenceParser
             normalizedText: String?,
             normalizedMatch: Matcher?,
         ): ParseResult<VerseRangeRef> {
-            val normalized = normalizedText ?: ReferenceInputNormalizer.normalize(text)
+            val normalized = normalizedText ?: ReferenceInputNormalizer.normalizeForParsing(text)
             (ParseSupport.emptyError(normalized) ?: validateLanguage(language))?.let { return ParseResult(it) }
             val match = normalizedMatch ?: flexibleRangePattern.matcher(normalized)
             if (normalizedMatch == null && !match.matches()) {

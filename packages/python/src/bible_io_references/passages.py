@@ -14,7 +14,7 @@ from typing import Protocol, cast
 
 from .bible_book_enums import BibleBookEnum
 from .language_enums import BibleLanguageEnum
-from .normalization import normalize_for_parsing
+from .normalization import _parser_text, normalize_for_parsing
 from .parser import (
     ParseFailure,
     ParseResult,
@@ -40,7 +40,7 @@ _VERSE_SELECTION_PATTERN = re.compile(
     rf"^(?:(\d+)\s*[:.]\s*)?(\d+[a-zA-Z]?)"
     rf"(?:\s*{_RANGE_SEPARATOR}\s*(?:(\d+)\s*[:.]\s*)?(\d+[a-zA-Z]?))?$"
 )
-_BODY_START_PATTERN = re.compile(r"^\d")
+_BODY_START_PATTERN = re.compile(r"^[0-9]")
 _BOOK_ORDER = {book: index for index, book in enumerate(BibleBookEnum)}
 
 
@@ -393,7 +393,7 @@ class PassageParser:
                 code="invalid_reference_type",
                 details=f"passage must be a string, got {type(value).__name__}",
             )
-        normalized = normalize_for_parsing(value)
+        normalized = _parser_text(value)
         if not normalized:
             raise ParseVerseRefError(
                 code="empty_reference", details="passage must not be empty"
@@ -638,42 +638,40 @@ class PassageParser:
         # A book token ends before a whole number: splitting ``Ps 23`` into
         # ``Ps 2`` and ``3`` would read a chapter digit as part of the name.
         positions = [
-            match.start() for match in re.finditer(r"\d+", value) if match.start()
+            match.start() for match in re.finditer(r"[0-9]+", value) if match.start()
         ]
         if not positions and _BODY_START_PATTERN.match(value) is not None:
             # Input that opens with a number has no book token at all.  Keep
             # reporting its first digit as the unknown book.
             positions = [1]
 
-        # A book token is never longer than the longest known alias, so a
-        # long run of numbers does not resolve one ever-longer prefix per
-        # number.  Positions past that bound are ruled out; the leftmost one
-        # that would have been tried is still resolved below, only to report
-        # the same error as before.
+        # A book token never contains reference-list punctuation, so a split
+        # to the right of the first colon or comma cannot succeed.  Nor is it
+        # longer than the longest known alias, so a long run of numbers does
+        # not resolve one ever-longer prefix per number.  Positions past
+        # either bound are ruled out; the leftmost one is still resolved
+        # below when nothing else was tried (an alias may itself be spelled
+        # with a comma).
+        delimiter = re.search(r"[:,]", value)
+        first_delimiter = -1 if delimiter is None else delimiter.start()
         longest_token = self._longest_book_token_length()
         viable = len(positions)
-        if longest_token is not None:
-            significant = 0
-            scanned = 0
-            for index, position in enumerate(positions):
-                significant += _significant_length(value[scanned:position])
-                scanned = position
-                if significant > longest_token:
-                    viable = index
-                    break
+        significant = 0
+        scanned = 0
+        for index, position in enumerate(positions):
+            significant += _significant_length(value[scanned:position])
+            scanned = position
+            if (first_delimiter >= 0 and position > first_delimiter) or (
+                longest_token is not None and significant > longest_token
+            ):
+                viable = index
+                break
 
         def split_at(position: int) -> tuple[str, str] | None:
             book_token = value[:position].strip()
             body = value[position:].strip()
-            # Later digits may belong to the verse/range body.  Resolving a
-            # synthetic reference from such a prefix can accidentally parse
-            # it as a descending range (for example ``John 3:16-``).  Book
-            # tokens never contain reference-list punctuation; numbered book
-            # names themselves remain supported by considering positions from
-            # right to left.
             if (
                 not book_token
-                or any(character in book_token for character in ":,;")
                 or book_token.endswith(("-", "\u2013", "\u2014", "\u2015"))
                 or _BODY_START_PATTERN.match(body) is None
             ):

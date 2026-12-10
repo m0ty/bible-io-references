@@ -44,11 +44,16 @@ const Map<BibleBookEnum, List<String>> arabicBookNames = {
   ],
   BibleBookEnum.isaiah: ["إشعياء", "اشعياء", "أشعياء", "سفر إشعياء"],
   BibleBookEnum.jeremiah: ["إرميا", "ارميا", "أرميا", "سفر إرميا"],
-  BibleBookEnum.lamentations: ["مراثي إرميا", "مراثي", "سفر مراثي إرميا"],
+  BibleBookEnum.lamentations: [
+    "مراثي إرميا",
+    "مراثي",
+    "سفر مراثي إرميا",
+    "مرا"
+  ],
   BibleBookEnum.ezekiel: ["حزقيال", "سفر حزقيال"],
   BibleBookEnum.daniel: ["دانيال", "سفر دانيال"],
   BibleBookEnum.hosea: ["هوشع", "سفر هوشع"],
-  BibleBookEnum.joel: ["يوئيل", "سفر يوئيل"],
+  BibleBookEnum.joel: ["يوئيل", "سفر يوئيل", "يؤ", "يوء", "يوئ"],
   BibleBookEnum.amos: ["عاموس", "سفر عاموس"],
   BibleBookEnum.obadiah: ["عوبديا", "عوبيديا", "سفر عوبديا"],
   BibleBookEnum.jonah: ["يونان", "سفر يونان"],
@@ -230,10 +235,10 @@ const Map<BibleBookEnum, List<String>> arabicBookAbbreviations = {
   ],
   BibleBookEnum.ezra: ["عزرا", "سفر عزرا", "عز"],
   BibleBookEnum.nehemiah: ["نحميا", "سفر نحميا", "نح"],
-  BibleBookEnum.esther: ["أستير", "استير", "سفر أستير", "أس"],
+  BibleBookEnum.esther: ["أستير", "استير", "سفر أستير", "أس", "اس"],
   BibleBookEnum.job: ["أيوب", "سفر أيوب", "أي"],
   BibleBookEnum.psalms: ["المزامير", "مزامير", "سفر المزامير", "مز"],
-  BibleBookEnum.proverbs: ["الأمثال", "امثال", "سفر الأمثال", "أم"],
+  BibleBookEnum.proverbs: ["الأمثال", "امثال", "سفر الأمثال", "أم", "ام"],
   BibleBookEnum.ecclesiastes: ["الجامعة", "سفر الجامعة", "جا"],
   BibleBookEnum.songOfSolomon: [
     "نشيد الأنشاد",
@@ -242,8 +247,24 @@ const Map<BibleBookEnum, List<String>> arabicBookAbbreviations = {
     "سفر نشيد الأنشاد",
     "نش"
   ],
-  BibleBookEnum.isaiah: ["إشعياء", "اشعياء", "أشعياء", "سفر إشعياء", "أش"],
-  BibleBookEnum.jeremiah: ["إرميا", "ارميا", "أرميا", "سفر إرميا", "أر"],
+  BibleBookEnum.isaiah: [
+    "إشعياء",
+    "اشعياء",
+    "أشعياء",
+    "سفر إشعياء",
+    "أش",
+    "إش",
+    "اش"
+  ],
+  BibleBookEnum.jeremiah: [
+    "إرميا",
+    "ارميا",
+    "أرميا",
+    "سفر إرميا",
+    "أر",
+    "إر",
+    "ار"
+  ],
   BibleBookEnum.lamentations: ["مراثي إرميا", "مراثي", "سفر مراثي إرميا"],
   BibleBookEnum.ezekiel: ["حزقيال", "سفر حزقيال", "حز"],
   BibleBookEnum.daniel: ["دانيال", "سفر دانيال", "دا"],
@@ -252,39 +273,72 @@ const Map<BibleBookEnum, List<String>> arabicBookAbbreviations = {
   BibleBookEnum.amos: ["عاموس", "سفر عاموس", "عا"],
   BibleBookEnum.obadiah: ["عوبديا", "عوبيديا", "سفر عوبديا", "عو"],
   BibleBookEnum.jonah: ["يونان", "سفر يونان", "يون"],
-  BibleBookEnum.micah: ["ميخا", "سفر ميخا", "مي"],
+  BibleBookEnum.micah: ["ميخا", "سفر ميخا", "مي", "مى"],
   BibleBookEnum.nahum: ["ناحوم", "سفر ناحوم", "نا"],
   BibleBookEnum.habakkuk: ["حبقوق", "سفر حبقوق", "حب"],
-  BibleBookEnum.zephaniah: ["صفنيا", "سفر صفنيا", "ص"],
+  BibleBookEnum.zephaniah: ["صفنيا", "سفر صفنيا", "ص", "صف"],
   BibleBookEnum.haggai: ["حجي", "حجاي", "سفر حجي", "سفر حجاي", "حج"],
   BibleBookEnum.zechariah: ["زكريا", "سفر زكريا", "زك"],
-  BibleBookEnum.malachi: ["ملاخي", "ملاخى", "سفر ملاخي", "مل"],
-  BibleBookEnum.matthew: ["متى", "إنجيل متى", "مت"],
-  BibleBookEnum.mark: ["مرقس", "إنجيل مرقس"],
-  BibleBookEnum.luke: ["لوقا", "إنجيل لوقا", "لو"],
-  BibleBookEnum.john: ["يوحنا", "إنجيل يوحنا"],
-  BibleBookEnum.acts: ["أعمال الرسل", "اعمال الرسل", "سفر أعمال الرسل", "أع"],
-  BibleBookEnum.romans: ["رومية", "الرسالة إلى أهل رومية", "رو"],
+  BibleBookEnum.malachi: ["ملاخي", "ملاخى", "سفر ملاخي", "مل", "ملا"],
+  BibleBookEnum.matthew: ["متى", "إنجيل متى", "مت", "البشارة كما دوّنها متى"],
+  BibleBookEnum.mark: ["مرقس", "إنجيل مرقس", "البشارة كما دوّنها مرقس"],
+  BibleBookEnum.luke: ["لوقا", "إنجيل لوقا", "لو", "البشارة كما دوّنها لوقا"],
+  BibleBookEnum.john: ["يوحنا", "إنجيل يوحنا", "البشارة كما دوّنها يوحنا"],
+  BibleBookEnum.acts: [
+    "أعمال الرسل",
+    "اعمال الرسل",
+    "سفر أعمال الرسل",
+    "أع",
+    "اع"
+  ],
+  BibleBookEnum.romans: [
+    "رومية",
+    "الرسالة إلى أهل رومية",
+    "رو",
+    "رسالة رومة",
+    "رسالة بولس إلى أهل رومية"
+  ],
   BibleBookEnum.firstCorinthians: [
     "1 كورنثوس",
     "كورنثوس الأولى",
     "الرسالة الأولى إلى أهل كورنثوس",
-    "1كو"
+    "1كو",
+    "رسالة كورنثوس الأولى"
   ],
   BibleBookEnum.secondCorinthians: [
     "2 كورنثوس",
     "كورنثوس الثانية",
     "الرسالة الثانية إلى أهل كورنثوس",
-    "2كو"
+    "2كو",
+    "رسالة كورنثوس الثانية"
   ],
-  BibleBookEnum.galatians: ["غلاطية", "الرسالة إلى أهل غلاطية", "غل"],
-  BibleBookEnum.ephesians: ["أفسس", "افسس", "الرسالة إلى أهل أفسس", "أف"],
-  BibleBookEnum.philippians: ["فيلبي", "فيلبى", "الرسالة إلى أهل فيلبي", "في"],
+  BibleBookEnum.galatians: [
+    "غلاطية",
+    "الرسالة إلى أهل غلاطية",
+    "غل",
+    "رسالة غلاطية"
+  ],
+  BibleBookEnum.ephesians: [
+    "أفسس",
+    "افسس",
+    "الرسالة إلى أهل أفسس",
+    "أف",
+    "رسالة أفسس",
+    "اف"
+  ],
+  BibleBookEnum.philippians: [
+    "فيلبي",
+    "فيلبى",
+    "الرسالة إلى أهل فيلبي",
+    "في",
+    "رسالة فيلبي"
+  ],
   BibleBookEnum.colossians: [
     "كولوسي",
     "كولوسى",
     "الرسالة إلى أهل كولوسي",
-    "كو"
+    "كو",
+    "رسالة كولوسي"
   ],
   BibleBookEnum.firstThessalonians: [
     "1 تسالونيكي",
@@ -350,32 +404,57 @@ const Map<BibleBookEnum, List<String>> arabicBookAbbreviations = {
     "3يو"
   ],
   BibleBookEnum.jude: ["يهوذا", "يهودا", "رسالة يهوذا", "يه"],
-  BibleBookEnum.revelation: ["الرؤيا", "رؤيا يوحنا", "سفر الرؤيا", "رؤ"],
-  BibleBookEnum.tobit: ["طوبيا", "طوبيت", "سفر طوبيا", "سفر طوبيت", "طو"],
+  BibleBookEnum.revelation: [
+    "الرؤيا",
+    "رؤيا يوحنا",
+    "سفر الرؤيا",
+    "رؤ",
+    "رؤيا"
+  ],
+  BibleBookEnum.tobit: [
+    "طوبيا",
+    "طوبيت",
+    "سفر طوبيا",
+    "سفر طوبيت",
+    "طو",
+    "طوبيّا"
+  ],
   BibleBookEnum.judith: ["يهوديت", "سفر يهوديت", "يهو"],
   BibleBookEnum.wisdom: ["الحكمة", "حكمة سليمان", "سفر الحكمة", "حك"],
-  BibleBookEnum.sirach: ["يشوع بن سيراخ", "سيراخ", "سفر يشوع بن سيراخ", "سي"],
-  BibleBookEnum.baruch: ["باروخ", "سفر باروخ", "با"],
+  BibleBookEnum.sirach: [
+    "يشوع بن سيراخ",
+    "سيراخ",
+    "سفر يشوع بن سيراخ",
+    "سي",
+    "حكمة يشوع بن سيراخ"
+  ],
+  BibleBookEnum.baruch: ["باروخ", "سفر باروخ", "با", "سفر نبوة باروخ"],
   BibleBookEnum.firstMaccabees: [
     "1 المكابيين",
     "المكابيين الأول",
     "المكابين الأول",
     "سفر المكابيين الأول",
-    "1مك"
+    "1مك",
+    "1 مكابيين",
+    "1مكا"
   ],
   BibleBookEnum.secondMaccabees: [
     "2 المكابيين",
     "المكابيين الثاني",
     "المكابين الثاني",
     "سفر المكابيين الثاني",
-    "2مك"
+    "2مك",
+    "2 مكابيين",
+    "2مكا"
   ],
   BibleBookEnum.estherAdditions: [
     "تتمة أستير",
     "تتمة سفر أستير",
     "أستير (اليونانية)",
     "إضافات أستير",
-    "أس+"
+    "أس+",
+    "أستير اليونانية",
+    "تتمة أس"
   ],
   BibleBookEnum.danielSongOfThree: [
     "صلاة عزريا وتسبحة الفتية الثلاثة",
@@ -390,14 +469,16 @@ const Map<BibleBookEnum, List<String>> arabicBookAbbreviations = {
     "إسدراس الأول",
     "إزدراس الأول",
     "كتاب إسدراس الأول",
-    "1عز"
+    "1عز",
+    "1 إسدراس"
   ],
   BibleBookEnum.secondEsdras: [
     "2 عزرا",
     "إسدراس الثاني",
     "كتاب إسدراس الثاني",
     "رؤيا إسدراس",
-    "2عز"
+    "2عز",
+    "إسدراس الرابع"
   ],
   BibleBookEnum.prayerOfManasseh: [
     "صلاة منسى",
@@ -405,19 +486,23 @@ const Map<BibleBookEnum, List<String>> arabicBookAbbreviations = {
     "صلاة منسى الملك",
     "من"
   ],
-  BibleBookEnum.psalm151: ["مزمور 151", "مز151"],
+  BibleBookEnum.psalm151: ["مزمور 151", "مز151", "مز 151"],
   BibleBookEnum.thirdMaccabees: [
     "3 المكابيين",
     "المكابيين الثالث",
     "المكابين الثالث",
     "سفر المكابيين الثالث",
-    "3مك"
+    "3مك",
+    "3 مكابيين",
+    "3مكا"
   ],
   BibleBookEnum.fourthMaccabees: [
     "4 المكابيين",
     "المكابيين الرابع",
     "المكابين الرابع",
     "سفر المكابيين الرابع",
-    "4مك"
+    "4مك",
+    "4 مكابيين",
+    "4مكا"
   ],
 };

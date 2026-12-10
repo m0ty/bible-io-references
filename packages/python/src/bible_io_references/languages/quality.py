@@ -8,18 +8,13 @@ from ..bible_book_enums import BibleBookEnum
 LanguageTermTables = Mapping[str, Mapping[BibleBookEnum, Iterable[str]]]
 
 
-# These short forms are retained for compatibility with historical Arabic
-# reference data. They are real ambiguities, not data mistakes: callers that
-# cannot accept deterministic canonical-order selection can use the parser's
-# rejecting ambiguity policy.
+# Collisions that are accepted on purpose. The bundled tables have none: the
+# historical Arabic short forms that collided ("مر" for Lamentations, "يو" for
+# Joel) were removed when the tables were unified across packages, so "مر" is
+# Mark and "يو" is John everywhere.
 DOCUMENTED_LANGUAGE_TERM_COLLISIONS: Mapping[
     tuple[str, str], tuple[BibleBookEnum, ...]
-] = MappingProxyType(
-    {
-        ("ar", "مر"): (BibleBookEnum.Lamentations, BibleBookEnum.Mark),
-        ("ar", "يو"): (BibleBookEnum.Joel, BibleBookEnum.John),
-    }
-)
+] = MappingProxyType({})
 
 
 @dataclass(frozen=True, slots=True)

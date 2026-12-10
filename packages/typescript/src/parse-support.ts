@@ -11,39 +11,23 @@ export const maxReferenceVerseNumber = 999;
 
 const VERSE_TOKEN = /^(\d+)([a-zA-Z]?)$/;
 const DIGITS = /^[0-9]+$/;
-const INT64_MAX = "9223372036854775807";
-
 export function ensureReferenceIsNotEmpty(reference: string): void {
   if (isBlank(reference)) {
     throw new ReferenceParseError("empty_reference", "reference must not be empty");
   }
 }
 
-/**
- * Reads a run of ASCII digits, or returns `null` when it is not a number
- * that fits in 64 bits, as the reference implementation does.
- */
-function tryParseInteger(value: string): number | null {
-  if (!DIGITS.test(value)) return null;
-  const significant = value.replace(/^0+(?=.)/, "");
-  if (
-    significant.length > INT64_MAX.length ||
-    (significant.length === INT64_MAX.length && significant > INT64_MAX)
-  ) {
-    return null;
-  }
-  return Number(significant);
-}
-
 /** Parses and broadly validates a chapter or verse number. */
 export function parseReferenceNumber(value: string, component: string, maximum: number): number {
-  const parsed = tryParseInteger(value);
-  if (parsed === null) {
+  if (!DIGITS.test(value)) {
     throw new ReferenceParseError(
       "invalid_numeric_token",
       `${component} token "${value}" is not an integer`,
     );
   }
+  const significant = value.replace(/^0+(?=.)/, "");
+  // A run of digits too long to be exact is still a number, only too large.
+  const parsed = significant.length > 15 ? Number.POSITIVE_INFINITY : Number(significant);
   if (parsed <= 0) {
     throw new ReferenceParseError(
       "non_positive_numeric_token",

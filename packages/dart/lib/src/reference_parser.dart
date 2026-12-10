@@ -154,7 +154,7 @@ final class ReferenceParser {
     String ref, {
     BibleLanguageEnum? language,
   }) {
-    final normalizedRef = ReferenceInputNormalizer.normalize(ref);
+    final normalizedRef = _normalizeForParsing(ref);
     _ensureReferenceIsNotEmpty(normalizedRef);
     // Hand the normalized text and range match on, so neither is redone.
     final rangeMatch = _flexibleVerseRangeRefPattern.firstMatch(normalizedRef);
@@ -177,9 +177,15 @@ final class ReferenceParser {
     BibleLanguageEnum? language,
     String? normalized,
   }) {
-    final normalizedRef = normalized ?? ReferenceInputNormalizer.normalize(ref);
+    final normalizedRef = normalized ?? _normalizeForParsing(ref);
     _ensureReferenceIsNotEmpty(normalizedRef);
     _validateLanguage(language);
+    if (_flexibleVerseRangeRefPattern.hasMatch(normalizedRef)) {
+      throw ParseVerseRefError.typed(
+        code: ReferenceParseErrorCode.patternMismatch,
+        details: 'expected a single verse, found range syntax',
+      );
+    }
     final match = _verseRefPattern.firstMatch(normalizedRef);
     if (match == null) {
       throw ParseVerseRefError.typed(
@@ -216,7 +222,7 @@ final class ReferenceParser {
     String? normalized,
     RegExpMatch? normalizedMatch,
   }) {
-    final normalizedRef = normalized ?? ReferenceInputNormalizer.normalize(ref);
+    final normalizedRef = normalized ?? _normalizeForParsing(ref);
     _ensureReferenceIsNotEmpty(normalizedRef);
     _validateLanguage(language);
     final match = normalizedMatch ??
@@ -325,16 +331,15 @@ final class ReferenceParser {
     String input, {
     BibleLanguageEnum? language,
   }) {
-    final candidates = _bookIndex.lookup(input);
     final explicitLanguage =
         language != null && language != BibleLanguageEnum.auto
             ? language
             : null;
-    final filtered = candidates.where((candidate) {
+    final filtered = _bookIndex.lookup(input, (candidate) {
       if (explicitLanguage == null) return true;
       return candidate.language == explicitLanguage ||
           (candidate.isCustom && candidate.language == null);
-    }).toList();
+    });
 
     if (filtered.isEmpty) {
       final languageDetails = explicitLanguage == null

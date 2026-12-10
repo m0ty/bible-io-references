@@ -147,7 +147,8 @@ export class ReferenceExtractor {
     }
 
     const normalization = normalizeReferenceInputDetailed(source);
-    const searchText = normalization.normalizedText;
+    // Line breaks and tabs act as plain spaces, as they do in the parsers.
+    const searchText = normalization.normalizedText.replace(LINE_WHITESPACE, " ");
     const candidates = new Map<string, PassageMatch>();
     const search = new ExtractionSearch(this.parser, language);
     const anchors = numericAnchors(searchText);
@@ -487,14 +488,14 @@ const isReferenceDigit = (unit: number): boolean =>
 function canStartAt(source: string, index: number): boolean {
   if (index < 0 || index >= source.length) return false;
   const current = source.charCodeAt(index);
-  if (isLowSurrogate(current) || isEdgeDelimiter(current)) return false;
+  if (splitsSurrogatePair(source, index) || isEdgeDelimiter(current)) return false;
   if (index === 0) return true;
-  return !(isAsciiWord(source.charCodeAt(index - 1)) && isAsciiWord(current));
+  return !formsWordContinuation(source, index);
 }
 
 function canEndAt(source: string, index: number): boolean {
   if (index <= 0 || index > source.length) return false;
-  if (index < source.length && isLowSurrogate(source.charCodeAt(index))) return false;
+  if (index < source.length && splitsSurrogatePair(source, index)) return false;
   return !isEdgeDelimiter(source.charCodeAt(index - 1));
 }
 
@@ -537,18 +538,8 @@ function trimBidiControls(source: string, span: ReferenceInputSpan): ReferenceIn
 }
 
 function hasSafeOuterBoundaries(source: string, start: number, end: number): boolean {
-  if (
-    start > 0 &&
-    isAsciiWord(source.charCodeAt(start - 1)) &&
-    isAsciiWord(source.charCodeAt(start))
-  ) {
-    return false;
-  }
-  return !(
-    end < source.length &&
-    isAsciiWord(source.charCodeAt(end - 1)) &&
-    isAsciiWord(source.charCodeAt(end))
-  );
+  if (start > 0 && formsWordContinuation(source, start)) return false;
+  return !(end < source.length && formsWordContinuation(source, end));
 }
 
 const COMMON_AUTO_LANGUAGE_WORDS: ReadonlySet<string> = new Set(["am", "at", "is", "so"]);
@@ -584,10 +575,77 @@ function looksLikeCommonWord(metadata: ReferenceParseMetadata, language: BibleLa
 const isAsciiLetter = (unit: number): boolean =>
   (unit >= 0x41 && unit <= 0x5a) || (unit >= 0x61 && unit <= 0x7a);
 
-const isAsciiWord = (unit: number): boolean =>
-  (unit >= 0x30 && unit <= 0x39) || isAsciiLetter(unit) || unit === 0x5f;
+/**
+ * Whether the characters before and at `index` belong to one word, so that a
+ * match may neither start nor end between them.
+ *
+ * Letters and numbers of every script count, so `sus` is not found inside
+ * `Jésus`. Chinese, Japanese and Korean text is written without spaces, so a
+ * character of those scripts never continues a word.
+ */
+function formsWordContinuation(source: string, index: number): boolean {
+  const left = codePointBefore(source, index);
+  const right = codePointAt(source, index);
+  if (isEastAsian(left) || isEastAsian(right)) return false;
+  return isWordCodePoint(left) && isWordCodePoint(right);
+}
+
+const isHighSurrogate = (unit: number): boolean => unit >= 0xd800 && unit <= 0xdbff;
+
+function codePointAt(source: string, index: number): number {
+  const first = source.charCodeAt(index);
+  if (isHighSurrogate(first) && index + 1 < source.length) {
+    const second = source.charCodeAt(index + 1);
+    if (isLowSurrogate(second)) return 0x10000 + ((first - 0xd800) << 10) + (second - 0xdc00);
+  }
+  return first;
+}
+
+function codePointBefore(source: string, index: number): number {
+  const last = source.charCodeAt(index - 1);
+  if (isLowSurrogate(last) && index >= 2) {
+    const first = source.charCodeAt(index - 2);
+    if (isHighSurrogate(first)) return 0x10000 + ((first - 0xd800) << 10) + (last - 0xdc00);
+  }
+  return last;
+}
+
+const UNICODE_WORD = /^[\p{L}\p{N}_]$/u;
+
+function isWordCodePoint(codePoint: number): boolean {
+  if (codePoint < 0x80) {
+    return (
+      (codePoint >= 0x30 && codePoint <= 0x39) || isAsciiLetter(codePoint) || codePoint === 0x5f
+    );
+  }
+  // An unpaired surrogate is not a character of any script.
+  if (codePoint >= 0xd800 && codePoint <= 0xdfff) return false;
+  return UNICODE_WORD.test(String.fromCodePoint(codePoint));
+}
+
+const isEastAsian = (codePoint: number): boolean =>
+  (codePoint >= 0x1100 && codePoint <= 0x11ff) ||
+  (codePoint >= 0x2e80 && codePoint <= 0x2fff) ||
+  (codePoint >= 0x3040 && codePoint <= 0x30ff) ||
+  (codePoint >= 0x3130 && codePoint <= 0x318f) ||
+  (codePoint >= 0x3400 && codePoint <= 0x4dbf) ||
+  (codePoint >= 0x4e00 && codePoint <= 0x9fff) ||
+  (codePoint >= 0xac00 && codePoint <= 0xd7af) ||
+  (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
+  (codePoint >= 0x20000 && codePoint <= 0x2fa1f);
 
 const isLowSurrogate = (unit: number): boolean => unit >= 0xdc00 && unit <= 0xdfff;
+
+/**
+ * Whether `index` lies between the two code units of one character. An
+ * unpaired surrogate is a character of its own.
+ */
+function splitsSurrogatePair(source: string, index: number): boolean {
+  if (index <= 0 || !isLowSurrogate(source.charCodeAt(index))) return false;
+  return isHighSurrogate(source.charCodeAt(index - 1));
+}
+
+const LINE_WHITESPACE = /[\t-\r\u0085\u2028\u2029]/g;
 
 const EDGE_PUNCTUATION: ReadonlySet<number> = new Set(
   [...".,!?;:()[]{}<>\"'"].map((character) => character.charCodeAt(0)),

@@ -12,6 +12,7 @@ particular, a non-BMP character such as an emoji occupies one offset.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 
 __all__ = [
     "NormalizedInput",
@@ -191,15 +192,31 @@ def _mapped_character(character: str) -> str:
     return mapped
 
 
+# Unicode White_Space, the same set in every BibleIO References package.
+# ``str.split`` would also treat U+001C-U+001F as whitespace.
+_WHITESPACE_RUN = re.compile(
+    "[\t-\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+"
+)
+# The information separators are whitespace to ``str`` and ``re`` but not to
+# reference syntax, so parsers see a control character that neither treats as
+# whitespace in their place.
+_SEPARATORS_AS_CONTROL = {0x1C: 0x1A, 0x1D: 0x1A, 0x1E: 0x1A, 0x1F: 0x1A}
+
+
 def collapse_whitespace(value: str) -> str:
     """Trim ``value`` and replace each Unicode whitespace run with one space."""
     value = _require_string(value, "value")
-    return " ".join(value.split())
+    return _WHITESPACE_RUN.sub(" ", value).strip(" ")
 
 
 def normalize_for_parsing(value: str) -> str:
     """Apply reference normalization, then trim and collapse whitespace."""
     return collapse_whitespace(normalize_reference_input(value))
+
+
+def _parser_text(value: str) -> str:
+    """Return :func:`normalize_for_parsing` output safe for ``str`` and ``re``."""
+    return normalize_for_parsing(value).translate(_SEPARATORS_AS_CONTROL)
 
 
 @dataclass(frozen=True, slots=True)

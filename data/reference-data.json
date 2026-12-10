@@ -1190,7 +1190,8 @@
           "أستير",
           "استير",
           "سفر أستير",
-          "أس"
+          "أس",
+          "اس"
         ]
       },
       "job": {
@@ -1227,7 +1228,8 @@
           "الأمثال",
           "امثال",
           "سفر الأمثال",
-          "أم"
+          "أم",
+          "ام"
         ]
       },
       "ec": {
@@ -1268,7 +1270,9 @@
           "اشعياء",
           "أشعياء",
           "سفر إشعياء",
-          "أش"
+          "أش",
+          "إش",
+          "اش"
         ]
       },
       "jr": {
@@ -1283,14 +1287,17 @@
           "ارميا",
           "أرميا",
           "سفر إرميا",
-          "أر"
+          "أر",
+          "إر",
+          "ار"
         ]
       },
       "lm": {
         "names": [
           "مراثي إرميا",
           "مراثي",
-          "سفر مراثي إرميا"
+          "سفر مراثي إرميا",
+          "مرا"
         ],
         "abbreviations": [
           "مراثي إرميا",
@@ -1334,7 +1341,10 @@
       "jl": {
         "names": [
           "يوئيل",
-          "سفر يوئيل"
+          "سفر يوئيل",
+          "يؤ",
+          "يوء",
+          "يوئ"
         ],
         "abbreviations": [
           "يوئيل",
@@ -1384,7 +1394,8 @@
         "abbreviations": [
           "ميخا",
           "سفر ميخا",
-          "مي"
+          "مي",
+          "مى"
         ]
       },
       "na": {
@@ -1417,7 +1428,8 @@
         "abbreviations": [
           "صفنيا",
           "سفر صفنيا",
-          "ص"
+          "ص",
+          "صف"
         ]
       },
       "hg": {
@@ -1456,7 +1468,8 @@
           "ملاخي",
           "ملاخى",
           "سفر ملاخي",
-          "مل"
+          "مل",
+          "ملا"
         ]
       },
       "mt": {
@@ -1467,7 +1480,8 @@
         "abbreviations": [
           "متى",
           "إنجيل متى",
-          "مت"
+          "مت",
+          "البشارة كما دوّنها متى"
         ]
       },
       "mk": {
@@ -1478,7 +1492,8 @@
         ],
         "abbreviations": [
           "مرقس",
-          "إنجيل مرقس"
+          "إنجيل مرقس",
+          "البشارة كما دوّنها مرقس"
         ]
       },
       "lk": {
@@ -1489,7 +1504,8 @@
         "abbreviations": [
           "لوقا",
           "إنجيل لوقا",
-          "لو"
+          "لو",
+          "البشارة كما دوّنها لوقا"
         ]
       },
       "jo": {
@@ -1500,7 +1516,8 @@
         ],
         "abbreviations": [
           "يوحنا",
-          "إنجيل يوحنا"
+          "إنجيل يوحنا",
+          "البشارة كما دوّنها يوحنا"
         ]
       },
       "act": {
@@ -1513,7 +1530,8 @@
           "أعمال الرسل",
           "اعمال الرسل",
           "سفر أعمال الرسل",
-          "أع"
+          "أع",
+          "اع"
         ]
       },
       "rm": {
@@ -1524,7 +1542,9 @@
         "abbreviations": [
           "رومية",
           "الرسالة إلى أهل رومية",
-          "رو"
+          "رو",
+          "رسالة رومة",
+          "رسالة بولس إلى أهل رومية"
         ]
       },
       "1co": {
@@ -1537,7 +1557,8 @@
           "1 كورنثوس",
           "كورنثوس الأولى",
           "الرسالة الأولى إلى أهل كورنثوس",
-          "1كو"
+          "1كو",
+          "رسالة كورنثوس الأولى"
         ]
       },
       "2co": {
@@ -1550,7 +1571,8 @@
           "2 كورنثوس",
           "كورنثوس الثانية",
           "الرسالة الثانية إلى أهل كورنثوس",
-          "2كو"
+          "2كو",
+          "رسالة كورنثوس الثانية"
         ]
       },
       "gl": {
@@ -1561,7 +1583,8 @@
         "abbreviations": [
           "غلاطية",
           "الرسالة إلى أهل غلاطية",
-          "غل"
+          "غل",
+          "رسالة غلاطية"
         ]
       },
       "eph": {
@@ -1574,7 +1597,9 @@
           "أفسس",
           "افسس",
           "الرسالة إلى أهل أفسس",
-          "أف"
+          "أف",
+          "رسالة أفسس",
+          "اف"
         ]
       },
       "ph": {
@@ -1587,7 +1612,8 @@
           "فيلبي",
           "فيلبى",
           "الرسالة إلى أهل فيلبي",
-          "في"
+          "في",
+          "رسالة فيلبي"
         ]
       },
       "cl": {
@@ -1600,7 +1626,8 @@
           "كولوسي",
           "كولوسى",
           "الرسالة إلى أهل كولوسي",
-          "كو"
+          "كو",
+          "رسالة كولوسي"
         ]
       },
       "1ts": {
@@ -1791,7 +1818,8 @@
           "الرؤيا",
           "رؤيا يوحنا",
           "سفر الرؤيا",
-          "رؤ"
+          "رؤ",
+          "رؤيا"
         ]
       },
       "tb": {
@@ -1806,7 +1834,8 @@
           "طوبيت",
           "سفر طوبيا",
           "سفر طوبيت",
-          "طو"
+          "طو",
+          "طوبيّا"
         ]
       },
       "jdt": {
@@ -1843,7 +1872,8 @@
           "يشوع بن سيراخ",
           "سيراخ",
           "سفر يشوع بن سيراخ",
-          "سي"
+          "سي",
+          "حكمة يشوع بن سيراخ"
         ]
       },
       "bar": {
@@ -1854,7 +1884,8 @@
         "abbreviations": [
           "باروخ",
           "سفر باروخ",
-          "با"
+          "با",
+          "سفر نبوة باروخ"
         ]
       },
       "1mc": {
@@ -1869,7 +1900,9 @@
           "المكابيين الأول",
           "المكابين الأول",
           "سفر المكابيين الأول",
-          "1مك"
+          "1مك",
+          "1 مكابيين",
+          "1مكا"
         ]
       },
       "2mc": {
@@ -1884,7 +1917,9 @@
           "المكابيين الثاني",
           "المكابين الثاني",
           "سفر المكابيين الثاني",
-          "2مك"
+          "2مك",
+          "2 مكابيين",
+          "2مكا"
         ]
       },
       "etg": {
@@ -1899,7 +1934,9 @@
           "تتمة سفر أستير",
           "أستير (اليونانية)",
           "إضافات أستير",
-          "أس+"
+          "أس+",
+          "أستير اليونانية",
+          "تتمة أس"
         ]
       },
       "dn3": {
@@ -1949,7 +1986,8 @@
           "إسدراس الأول",
           "إزدراس الأول",
           "كتاب إسدراس الأول",
-          "1عز"
+          "1عز",
+          "1 إسدراس"
         ]
       },
       "2es": {
@@ -1964,7 +2002,8 @@
           "إسدراس الثاني",
           "كتاب إسدراس الثاني",
           "رؤيا إسدراس",
-          "2عز"
+          "2عز",
+          "إسدراس الرابع"
         ]
       },
       "pmn": {
@@ -1986,7 +2025,8 @@
         ],
         "abbreviations": [
           "مزمور 151",
-          "مز151"
+          "مز151",
+          "مز 151"
         ]
       },
       "3mc": {
@@ -2001,7 +2041,9 @@
           "المكابيين الثالث",
           "المكابين الثالث",
           "سفر المكابيين الثالث",
-          "3مك"
+          "3مك",
+          "3 مكابيين",
+          "3مكا"
         ]
       },
       "4mc": {
@@ -2016,7 +2058,9 @@
           "المكابيين الرابع",
           "المكابين الرابع",
           "سفر المكابيين الرابع",
-          "4مك"
+          "4مك",
+          "4 مكابيين",
+          "4مكا"
         ]
       }
     },
@@ -6025,7 +6069,8 @@
       },
       "ex": {
         "names": [
-          "출애굽기"
+          "출애굽기",
+          "탈출기"
         ],
         "abbreviations": [
           "출",
@@ -6074,7 +6119,8 @@
       },
       "js": {
         "names": [
-          "여호수아"
+          "여호수아",
+          "여호수아기"
         ],
         "abbreviations": [
           "수",
@@ -6086,7 +6132,8 @@
       },
       "jud": {
         "names": [
-          "사사기"
+          "사사기",
+          "판관기"
         ],
         "abbreviations": [
           "삿",
@@ -6109,7 +6156,8 @@
       },
       "1sm": {
         "names": [
-          "사무엘상"
+          "사무엘상",
+          "사무엘기 상권"
         ],
         "abbreviations": [
           "삼상",
@@ -6124,7 +6172,8 @@
       },
       "2sm": {
         "names": [
-          "사무엘하"
+          "사무엘하",
+          "사무엘기 하권"
         ],
         "abbreviations": [
           "삼하",
@@ -6138,7 +6187,8 @@
       },
       "1kgs": {
         "names": [
-          "열왕기상"
+          "열왕기상",
+          "열왕기 상권"
         ],
         "abbreviations": [
           "왕상",
@@ -6151,7 +6201,8 @@
       },
       "2kgs": {
         "names": [
-          "열왕기하"
+          "열왕기하",
+          "열왕기 하권"
         ],
         "abbreviations": [
           "왕하",
@@ -6164,7 +6215,8 @@
       },
       "1ch": {
         "names": [
-          "역대상"
+          "역대상",
+          "역대기 상권"
         ],
         "abbreviations": [
           "대상",
@@ -6177,7 +6229,8 @@
       },
       "2ch": {
         "names": [
-          "역대하"
+          "역대하",
+          "역대기 하권"
         ],
         "abbreviations": [
           "대하",
@@ -6190,7 +6243,8 @@
       },
       "ezr": {
         "names": [
-          "에스라"
+          "에스라",
+          "에즈라기"
         ],
         "abbreviations": [
           "스",
@@ -6202,7 +6256,8 @@
       },
       "ne": {
         "names": [
-          "느헤미야"
+          "느헤미야",
+          "느헤미야기"
         ],
         "abbreviations": [
           "느",
@@ -6262,7 +6317,8 @@
       },
       "ec": {
         "names": [
-          "전도서"
+          "전도서",
+          "코헬렛"
         ],
         "abbreviations": [
           "전",
@@ -6287,7 +6343,8 @@
       },
       "is": {
         "names": [
-          "이사야"
+          "이사야",
+          "이사야서"
         ],
         "abbreviations": [
           "사",
@@ -6311,7 +6368,9 @@
       },
       "lm": {
         "names": [
-          "예레미야 애가"
+          "예레미야 애가",
+          "예레미야애가",
+          "애가"
         ],
         "abbreviations": [
           "애",
@@ -6335,7 +6394,8 @@
       },
       "dn": {
         "names": [
-          "다니엘"
+          "다니엘",
+          "다니엘서"
         ],
         "abbreviations": [
           "단",
@@ -6347,7 +6407,8 @@
       },
       "ho": {
         "names": [
-          "호세아"
+          "호세아",
+          "호세아서"
         ],
         "abbreviations": [
           "호",
@@ -6419,7 +6480,8 @@
       },
       "na": {
         "names": [
-          "나훔"
+          "나훔",
+          "나훔서"
         ],
         "abbreviations": [
           "나",
@@ -6431,7 +6493,8 @@
       },
       "hk": {
         "names": [
-          "하박국"
+          "하박국",
+          "하바쿡서"
         ],
         "abbreviations": [
           "합",
@@ -6443,7 +6506,8 @@
       },
       "zp": {
         "names": [
-          "스바냐"
+          "스바냐",
+          "스바니야서"
         ],
         "abbreviations": [
           "습",
@@ -6455,7 +6519,8 @@
       },
       "hg": {
         "names": [
-          "학개"
+          "학개",
+          "하까이서"
         ],
         "abbreviations": [
           "학",
@@ -6468,7 +6533,8 @@
       },
       "zc": {
         "names": [
-          "스가랴"
+          "스가랴",
+          "즈카르야서"
         ],
         "abbreviations": [
           "슥",
@@ -6481,7 +6547,8 @@
       },
       "ml": {
         "names": [
-          "말라기"
+          "말라기",
+          "말라키서"
         ],
         "abbreviations": [
           "말",
@@ -6493,7 +6560,8 @@
       },
       "mt": {
         "names": [
-          "마태복음"
+          "마태복음",
+          "마태오 복음서"
         ],
         "abbreviations": [
           "마",
@@ -10167,7 +10235,8 @@
         "names": [
           "1. Mose",
           "Genesis",
-          "1 Mose"
+          "1 Mose",
+          "Erstes Buch Mose"
         ],
         "abbreviations": [
           "Gen",
@@ -10184,7 +10253,8 @@
         "names": [
           "2. Mose",
           "Exodus",
-          "2 Mose"
+          "2 Mose",
+          "Zweites Buch Mose"
         ],
         "abbreviations": [
           "Ex",
@@ -10201,7 +10271,8 @@
         "names": [
           "3. Mose",
           "Levitikus",
-          "3 Mose"
+          "3 Mose",
+          "Drittes Buch Mose"
         ],
         "abbreviations": [
           "Lev",
@@ -10218,7 +10289,8 @@
         "names": [
           "4. Mose",
           "Numeri",
-          "4 Mose"
+          "4 Mose",
+          "Viertes Buch Mose"
         ],
         "abbreviations": [
           "Num",
@@ -10235,7 +10307,8 @@
         "names": [
           "5. Mose",
           "Deuteronomium",
-          "5 Mose"
+          "5 Mose",
+          "Fünftes Buch Mose"
         ],
         "abbreviations": [
           "Dtn",
@@ -10260,7 +10333,8 @@
       },
       "jud": {
         "names": [
-          "Richter"
+          "Richter",
+          "Buch der Richter"
         ],
         "abbreviations": [
           "Ri",
@@ -10270,7 +10344,8 @@
       },
       "rt": {
         "names": [
-          "Ruth"
+          "Ruth",
+          "Rut"
         ],
         "abbreviations": [
           "Rut",
@@ -10283,7 +10358,8 @@
       "1sm": {
         "names": [
           "1. Samuel",
-          "1 Samuel"
+          "1 Samuel",
+          "Erstes Buch Samuel"
         ],
         "abbreviations": [
           "1Sam",
@@ -10295,7 +10371,8 @@
       "2sm": {
         "names": [
           "2. Samuel",
-          "2 Samuel"
+          "2 Samuel",
+          "Zweites Buch Samuel"
         ],
         "abbreviations": [
           "2Sam",
@@ -10307,7 +10384,10 @@
       "1kgs": {
         "names": [
           "1. Könige",
-          "1 Könige"
+          "1 Könige",
+          "1 Koenige",
+          "Erstes Buch der Könige",
+          "Erstes Buch der Koenige"
         ],
         "abbreviations": [
           "1Kön",
@@ -10320,7 +10400,10 @@
       "2kgs": {
         "names": [
           "2. Könige",
-          "2 Könige"
+          "2 Könige",
+          "2 Koenige",
+          "Zweites Buch der Könige",
+          "Zweites Buch der Koenige"
         ],
         "abbreviations": [
           "2Kön",
@@ -10333,7 +10416,8 @@
       "1ch": {
         "names": [
           "1. Chronik",
-          "1 Chronik"
+          "1 Chronik",
+          "Erstes Buch der Chronik"
         ],
         "abbreviations": [
           "1Chr",
@@ -10344,7 +10428,8 @@
       "2ch": {
         "names": [
           "2. Chronik",
-          "2 Chronik"
+          "2 Chronik",
+          "Zweites Buch der Chronik"
         ],
         "abbreviations": [
           "2Chr",
@@ -10354,7 +10439,8 @@
       },
       "ezr": {
         "names": [
-          "Esra"
+          "Esra",
+          "Ezra"
         ],
         "abbreviations": [
           "Esra",
@@ -10366,7 +10452,8 @@
       },
       "ne": {
         "names": [
-          "Nehemia"
+          "Nehemia",
+          "Nehemiah"
         ],
         "abbreviations": [
           "Neh",
@@ -10376,7 +10463,8 @@
       },
       "et": {
         "names": [
-          "Esther"
+          "Esther",
+          "Ester"
         ],
         "abbreviations": [
           "Est",
@@ -10387,7 +10475,8 @@
       "job": {
         "names": [
           "Hiob",
-          "Ijob"
+          "Ijob",
+          "Job"
         ],
         "abbreviations": [
           "Hi",
@@ -10400,7 +10489,8 @@
       "ps": {
         "names": [
           "Psalmen",
-          "Psalm"
+          "Psalm",
+          "Psalter"
         ],
         "abbreviations": [
           "Ps",
@@ -10411,7 +10501,10 @@
       "prv": {
         "names": [
           "Sprüche",
-          "Sprüche Salomos"
+          "Sprüche Salomos",
+          "Sprueche",
+          "Sprichwörter",
+          "Sprichwoerter"
         ],
         "abbreviations": [
           "Spr",
@@ -10422,7 +10515,9 @@
       "ec": {
         "names": [
           "Prediger",
-          "Kohelet"
+          "Kohelet",
+          "Kohélet",
+          "Qohelet"
         ],
         "abbreviations": [
           "Pred",
@@ -10436,7 +10531,8 @@
         "names": [
           "Hohelied",
           "Hoheslied",
-          "Hohelied Salomos"
+          "Hohelied Salomos",
+          "Hohes Lied"
         ],
         "abbreviations": [
           "Hld",
@@ -10468,7 +10564,8 @@
       },
       "lm": {
         "names": [
-          "Klagelieder"
+          "Klagelieder",
+          "Klagelieder Jeremias"
         ],
         "abbreviations": [
           "Klgl",
@@ -10578,7 +10675,8 @@
       },
       "hk": {
         "names": [
-          "Habakuk"
+          "Habakuk",
+          "Habakkuk"
         ],
         "abbreviations": [
           "Hab",
@@ -10628,7 +10726,11 @@
       },
       "mt": {
         "names": [
-          "Matthäus"
+          "Matthäus",
+          "Matthaeus",
+          "Matthaus",
+          "Evangelium nach Matthäus",
+          "Evangelium nach Matthaeus"
         ],
         "abbreviations": [
           "Mt",
@@ -10638,7 +10740,8 @@
       },
       "mk": {
         "names": [
-          "Markus"
+          "Markus",
+          "Evangelium nach Markus"
         ],
         "abbreviations": [
           "Mk",
@@ -10648,7 +10751,8 @@
       },
       "lk": {
         "names": [
-          "Lukas"
+          "Lukas",
+          "Evangelium nach Lukas"
         ],
         "abbreviations": [
           "Lk",
@@ -10658,7 +10762,8 @@
       },
       "jo": {
         "names": [
-          "Johannes"
+          "Johannes",
+          "Evangelium nach Johannes"
         ],
         "abbreviations": [
           "Joh",
@@ -10668,7 +10773,8 @@
       },
       "act": {
         "names": [
-          "Apostelgeschichte"
+          "Apostelgeschichte",
+          "Apostelgeschichte des Lukas"
         ],
         "abbreviations": [
           "Apg",
@@ -10679,7 +10785,10 @@
       "rm": {
         "names": [
           "Römer",
-          "Römerbrief"
+          "Römerbrief",
+          "Roemer",
+          "Brief an die Römer",
+          "Brief an die Roemer"
         ],
         "abbreviations": [
           "Röm",
@@ -10692,7 +10801,8 @@
       "1co": {
         "names": [
           "1. Korinther",
-          "1 Korinther"
+          "1 Korinther",
+          "Erster Korintherbrief"
         ],
         "abbreviations": [
           "1Kor",
@@ -10704,7 +10814,8 @@
       "2co": {
         "names": [
           "2. Korinther",
-          "2 Korinther"
+          "2 Korinther",
+          "Zweiter Korintherbrief"
         ],
         "abbreviations": [
           "2Kor",
@@ -10762,7 +10873,8 @@
       "1ts": {
         "names": [
           "1. Thessalonicher",
-          "1 Thessalonicher"
+          "1 Thessalonicher",
+          "Erster Thessalonicherbrief"
         ],
         "abbreviations": [
           "1Thess",
@@ -10774,7 +10886,8 @@
       "2ts": {
         "names": [
           "2. Thessalonicher",
-          "2 Thessalonicher"
+          "2 Thessalonicher",
+          "Zweiter Thessalonicherbrief"
         ],
         "abbreviations": [
           "2Thess",
@@ -10786,7 +10899,8 @@
       "1tm": {
         "names": [
           "1. Timotheus",
-          "1 Timotheus"
+          "1 Timotheus",
+          "Erster Timotheusbrief"
         ],
         "abbreviations": [
           "1Tim",
@@ -10798,7 +10912,8 @@
       "2tm": {
         "names": [
           "2. Timotheus",
-          "2 Timotheus"
+          "2 Timotheus",
+          "Zweiter Timotheusbrief"
         ],
         "abbreviations": [
           "2Tim",
@@ -10809,7 +10924,8 @@
       },
       "tt": {
         "names": [
-          "Titus"
+          "Titus",
+          "Titusbrief"
         ],
         "abbreviations": [
           "Tit",
@@ -10819,7 +10935,8 @@
       },
       "phm": {
         "names": [
-          "Philemon"
+          "Philemon",
+          "Philemonbrief"
         ],
         "abbreviations": [
           "Phlm",
@@ -10830,7 +10947,9 @@
       "hb": {
         "names": [
           "Hebräer",
-          "Hebräerbrief"
+          "Hebräerbrief",
+          "Hebraeer",
+          "Hebraëerbrief"
         ],
         "abbreviations": [
           "Hebr",
@@ -10840,7 +10959,8 @@
       },
       "jm": {
         "names": [
-          "Jakobus"
+          "Jakobus",
+          "Jakobusbrief"
         ],
         "abbreviations": [
           "Jak",
@@ -10851,7 +10971,8 @@
       "1pe": {
         "names": [
           "1. Petrus",
-          "1 Petrus"
+          "1 Petrus",
+          "Erster Petrusbrief"
         ],
         "abbreviations": [
           "1Petr",
@@ -10863,7 +10984,8 @@
       "2pe": {
         "names": [
           "2. Petrus",
-          "2 Petrus"
+          "2 Petrus",
+          "Zweiter Petrusbrief"
         ],
         "abbreviations": [
           "2Petr",
@@ -10875,7 +10997,8 @@
       "1jo": {
         "names": [
           "1. Johannes",
-          "1 Johannes"
+          "1 Johannes",
+          "Erster Johannesbrief"
         ],
         "abbreviations": [
           "1Joh",
@@ -10887,7 +11010,8 @@
       "2jo": {
         "names": [
           "2. Johannes",
-          "2 Johannes"
+          "2 Johannes",
+          "Zweiter Johannesbrief"
         ],
         "abbreviations": [
           "2Joh",
@@ -10899,7 +11023,8 @@
       "3jo": {
         "names": [
           "3. Johannes",
-          "3 Johannes"
+          "3 Johannes",
+          "Dritter Johannesbrief"
         ],
         "abbreviations": [
           "3Joh",
@@ -10910,7 +11035,8 @@
       },
       "jd": {
         "names": [
-          "Judas"
+          "Judas",
+          "Judasbrief"
         ],
         "abbreviations": [
           "Jud",
@@ -10921,7 +11047,8 @@
       "re": {
         "names": [
           "Offenbarung",
-          "Offenbarung des Johannes"
+          "Offenbarung des Johannes",
+          "Apokalypse"
         ],
         "abbreviations": [
           "Offb",
@@ -10932,7 +11059,9 @@
       "tb": {
         "names": [
           "Tobias",
-          "Tobit"
+          "Tobit",
+          "Buch Tobit",
+          "Buch Tobias"
         ],
         "abbreviations": [
           "Tob",
@@ -10944,7 +11073,8 @@
       },
       "jdt": {
         "names": [
-          "Judith"
+          "Judith",
+          "Judit"
         ],
         "abbreviations": [
           "Jdt",
@@ -10955,7 +11085,8 @@
       "ws": {
         "names": [
           "Weisheit",
-          "Weisheit Salomos"
+          "Weisheit Salomos",
+          "Buch der Weisheit"
         ],
         "abbreviations": [
           "Weish",
@@ -10968,7 +11099,8 @@
       "sir": {
         "names": [
           "Jesus Sirach",
-          "Sirach"
+          "Sirach",
+          "Buch Jesus Sirach"
         ],
         "abbreviations": [
           "Sir",
@@ -10989,7 +11121,8 @@
       "1mc": {
         "names": [
           "1. Makkabäer",
-          "1 Makkabäer"
+          "1 Makkabäer",
+          "1 Makkabaeer"
         ],
         "abbreviations": [
           "1Makk",
@@ -11001,7 +11134,8 @@
       "2mc": {
         "names": [
           "2. Makkabäer",
-          "2 Makkabäer"
+          "2 Makkabäer",
+          "2 Makkabaeer"
         ],
         "abbreviations": [
           "2Makk",
@@ -11013,7 +11147,12 @@
       "etg": {
         "names": [
           "Zusätze zu Esther",
-          "Esther (Zusätze)"
+          "Esther (Zusätze)",
+          "Stücke zu Ester",
+          "Stücke zum Buch Ester",
+          "Zusätze zu Ester",
+          "Esther (griechisch)",
+          "Ester (griechisch)"
         ],
         "abbreviations": [
           "St zu Est",
@@ -11028,7 +11167,10 @@
       "dn3": {
         "names": [
           "Gebet Asarjas",
-          "Gesang der drei Männer"
+          "Gesang der drei Männer",
+          "Das Gebet Asarjas im Feuerofen",
+          "Der Gesang der drei Männer im Feuerofen",
+          "Gesang der drei Männer im Feuerofen"
         ],
         "abbreviations": [
           "S3Y",
@@ -11126,7 +11268,8 @@
       "3mc": {
         "names": [
           "3. Makkabäer",
-          "3 Makkabäer"
+          "3 Makkabäer",
+          "3 Makkabaeer"
         ],
         "abbreviations": [
           "3Makk",
@@ -11140,7 +11283,8 @@
       "4mc": {
         "names": [
           "4. Makkabäer",
-          "4 Makkabäer"
+          "4 Makkabäer",
+          "4 Makkabaeer"
         ],
         "abbreviations": [
           "4Makk",

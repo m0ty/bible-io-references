@@ -3,31 +3,72 @@ import '../bible_book_enum.dart';
 
 /// German book names accepted by the parser, preferred spelling first.
 const Map<BibleBookEnum, List<String>> germanBookNames = {
-  BibleBookEnum.genesis: ["1. Mose", "Genesis", "1 Mose"],
-  BibleBookEnum.exodus: ["2. Mose", "Exodus", "2 Mose"],
-  BibleBookEnum.leviticus: ["3. Mose", "Levitikus", "3 Mose"],
-  BibleBookEnum.numbers: ["4. Mose", "Numeri", "4 Mose"],
-  BibleBookEnum.deuteronomy: ["5. Mose", "Deuteronomium", "5 Mose"],
+  BibleBookEnum.genesis: ["1. Mose", "Genesis", "1 Mose", "Erstes Buch Mose"],
+  BibleBookEnum.exodus: ["2. Mose", "Exodus", "2 Mose", "Zweites Buch Mose"],
+  BibleBookEnum.leviticus: [
+    "3. Mose",
+    "Levitikus",
+    "3 Mose",
+    "Drittes Buch Mose"
+  ],
+  BibleBookEnum.numbers: ["4. Mose", "Numeri", "4 Mose", "Viertes Buch Mose"],
+  BibleBookEnum.deuteronomy: [
+    "5. Mose",
+    "Deuteronomium",
+    "5 Mose",
+    "Fünftes Buch Mose"
+  ],
   BibleBookEnum.joshua: ["Josua"],
-  BibleBookEnum.judges: ["Richter"],
-  BibleBookEnum.ruth: ["Ruth"],
-  BibleBookEnum.firstSamuel: ["1. Samuel", "1 Samuel"],
-  BibleBookEnum.secondSamuel: ["2. Samuel", "2 Samuel"],
-  BibleBookEnum.firstKings: ["1. Könige", "1 Könige"],
-  BibleBookEnum.secondKings: ["2. Könige", "2 Könige"],
-  BibleBookEnum.firstChronicles: ["1. Chronik", "1 Chronik"],
-  BibleBookEnum.secondChronicles: ["2. Chronik", "2 Chronik"],
-  BibleBookEnum.ezra: ["Esra"],
-  BibleBookEnum.nehemiah: ["Nehemia"],
-  BibleBookEnum.esther: ["Esther"],
-  BibleBookEnum.job: ["Hiob", "Ijob"],
-  BibleBookEnum.psalms: ["Psalmen", "Psalm"],
-  BibleBookEnum.proverbs: ["Sprüche", "Sprüche Salomos"],
-  BibleBookEnum.ecclesiastes: ["Prediger", "Kohelet"],
-  BibleBookEnum.songOfSolomon: ["Hohelied", "Hoheslied", "Hohelied Salomos"],
+  BibleBookEnum.judges: ["Richter", "Buch der Richter"],
+  BibleBookEnum.ruth: ["Ruth", "Rut"],
+  BibleBookEnum.firstSamuel: ["1. Samuel", "1 Samuel", "Erstes Buch Samuel"],
+  BibleBookEnum.secondSamuel: ["2. Samuel", "2 Samuel", "Zweites Buch Samuel"],
+  BibleBookEnum.firstKings: [
+    "1. Könige",
+    "1 Könige",
+    "1 Koenige",
+    "Erstes Buch der Könige",
+    "Erstes Buch der Koenige"
+  ],
+  BibleBookEnum.secondKings: [
+    "2. Könige",
+    "2 Könige",
+    "2 Koenige",
+    "Zweites Buch der Könige",
+    "Zweites Buch der Koenige"
+  ],
+  BibleBookEnum.firstChronicles: [
+    "1. Chronik",
+    "1 Chronik",
+    "Erstes Buch der Chronik"
+  ],
+  BibleBookEnum.secondChronicles: [
+    "2. Chronik",
+    "2 Chronik",
+    "Zweites Buch der Chronik"
+  ],
+  BibleBookEnum.ezra: ["Esra", "Ezra"],
+  BibleBookEnum.nehemiah: ["Nehemia", "Nehemiah"],
+  BibleBookEnum.esther: ["Esther", "Ester"],
+  BibleBookEnum.job: ["Hiob", "Ijob", "Job"],
+  BibleBookEnum.psalms: ["Psalmen", "Psalm", "Psalter"],
+  BibleBookEnum.proverbs: [
+    "Sprüche",
+    "Sprüche Salomos",
+    "Sprueche",
+    "Sprichwörter",
+    "Sprichwoerter"
+  ],
+  BibleBookEnum.ecclesiastes: ["Prediger", "Kohelet", "Kohélet", "Qohelet"],
+  BibleBookEnum.songOfSolomon: [
+    "Hohelied",
+    "Hoheslied",
+    "Hohelied Salomos",
+    "Hohes Lied"
+  ],
   BibleBookEnum.isaiah: ["Jesaja"],
   BibleBookEnum.jeremiah: ["Jeremia"],
-  BibleBookEnum.lamentations: ["Klagelieder"],
+  BibleBookEnum.lamentations: ["Klagelieder", "Klagelieder Jeremias"],
   BibleBookEnum.ezekiel: ["Hesekiel", "Ezechiel"],
   BibleBookEnum.daniel: ["Daniel"],
   BibleBookEnum.hosea: ["Hosea"],
@@ -37,47 +78,122 @@ const Map<BibleBookEnum, List<String>> germanBookNames = {
   BibleBookEnum.jonah: ["Jona"],
   BibleBookEnum.micah: ["Micha"],
   BibleBookEnum.nahum: ["Nahum"],
-  BibleBookEnum.habakkuk: ["Habakuk"],
+  BibleBookEnum.habakkuk: ["Habakuk", "Habakkuk"],
   BibleBookEnum.zephaniah: ["Zefanja"],
   BibleBookEnum.haggai: ["Haggai"],
   BibleBookEnum.zechariah: ["Sacharja"],
   BibleBookEnum.malachi: ["Maleachi"],
-  BibleBookEnum.matthew: ["Matthäus"],
-  BibleBookEnum.mark: ["Markus"],
-  BibleBookEnum.luke: ["Lukas"],
-  BibleBookEnum.john: ["Johannes"],
-  BibleBookEnum.acts: ["Apostelgeschichte"],
-  BibleBookEnum.romans: ["Römer", "Römerbrief"],
-  BibleBookEnum.firstCorinthians: ["1. Korinther", "1 Korinther"],
-  BibleBookEnum.secondCorinthians: ["2. Korinther", "2 Korinther"],
+  BibleBookEnum.matthew: [
+    "Matthäus",
+    "Matthaeus",
+    "Matthaus",
+    "Evangelium nach Matthäus",
+    "Evangelium nach Matthaeus"
+  ],
+  BibleBookEnum.mark: ["Markus", "Evangelium nach Markus"],
+  BibleBookEnum.luke: ["Lukas", "Evangelium nach Lukas"],
+  BibleBookEnum.john: ["Johannes", "Evangelium nach Johannes"],
+  BibleBookEnum.acts: ["Apostelgeschichte", "Apostelgeschichte des Lukas"],
+  BibleBookEnum.romans: [
+    "Römer",
+    "Römerbrief",
+    "Roemer",
+    "Brief an die Römer",
+    "Brief an die Roemer"
+  ],
+  BibleBookEnum.firstCorinthians: [
+    "1. Korinther",
+    "1 Korinther",
+    "Erster Korintherbrief"
+  ],
+  BibleBookEnum.secondCorinthians: [
+    "2. Korinther",
+    "2 Korinther",
+    "Zweiter Korintherbrief"
+  ],
   BibleBookEnum.galatians: ["Galater", "Galaterbrief"],
   BibleBookEnum.ephesians: ["Epheser", "Epheserbrief"],
   BibleBookEnum.philippians: ["Philipper", "Philipperbrief"],
   BibleBookEnum.colossians: ["Kolosser", "Kolosserbrief"],
-  BibleBookEnum.firstThessalonians: ["1. Thessalonicher", "1 Thessalonicher"],
-  BibleBookEnum.secondThessalonians: ["2. Thessalonicher", "2 Thessalonicher"],
-  BibleBookEnum.firstTimothy: ["1. Timotheus", "1 Timotheus"],
-  BibleBookEnum.secondTimothy: ["2. Timotheus", "2 Timotheus"],
-  BibleBookEnum.titus: ["Titus"],
-  BibleBookEnum.philemon: ["Philemon"],
-  BibleBookEnum.hebrews: ["Hebräer", "Hebräerbrief"],
-  BibleBookEnum.james: ["Jakobus"],
-  BibleBookEnum.firstPeter: ["1. Petrus", "1 Petrus"],
-  BibleBookEnum.secondPeter: ["2. Petrus", "2 Petrus"],
-  BibleBookEnum.firstJohn: ["1. Johannes", "1 Johannes"],
-  BibleBookEnum.secondJohn: ["2. Johannes", "2 Johannes"],
-  BibleBookEnum.thirdJohn: ["3. Johannes", "3 Johannes"],
-  BibleBookEnum.jude: ["Judas"],
-  BibleBookEnum.revelation: ["Offenbarung", "Offenbarung des Johannes"],
-  BibleBookEnum.tobit: ["Tobias", "Tobit"],
-  BibleBookEnum.judith: ["Judith"],
-  BibleBookEnum.wisdom: ["Weisheit", "Weisheit Salomos"],
-  BibleBookEnum.sirach: ["Jesus Sirach", "Sirach"],
+  BibleBookEnum.firstThessalonians: [
+    "1. Thessalonicher",
+    "1 Thessalonicher",
+    "Erster Thessalonicherbrief"
+  ],
+  BibleBookEnum.secondThessalonians: [
+    "2. Thessalonicher",
+    "2 Thessalonicher",
+    "Zweiter Thessalonicherbrief"
+  ],
+  BibleBookEnum.firstTimothy: [
+    "1. Timotheus",
+    "1 Timotheus",
+    "Erster Timotheusbrief"
+  ],
+  BibleBookEnum.secondTimothy: [
+    "2. Timotheus",
+    "2 Timotheus",
+    "Zweiter Timotheusbrief"
+  ],
+  BibleBookEnum.titus: ["Titus", "Titusbrief"],
+  BibleBookEnum.philemon: ["Philemon", "Philemonbrief"],
+  BibleBookEnum.hebrews: [
+    "Hebräer",
+    "Hebräerbrief",
+    "Hebraeer",
+    "Hebraëerbrief"
+  ],
+  BibleBookEnum.james: ["Jakobus", "Jakobusbrief"],
+  BibleBookEnum.firstPeter: ["1. Petrus", "1 Petrus", "Erster Petrusbrief"],
+  BibleBookEnum.secondPeter: ["2. Petrus", "2 Petrus", "Zweiter Petrusbrief"],
+  BibleBookEnum.firstJohn: [
+    "1. Johannes",
+    "1 Johannes",
+    "Erster Johannesbrief"
+  ],
+  BibleBookEnum.secondJohn: [
+    "2. Johannes",
+    "2 Johannes",
+    "Zweiter Johannesbrief"
+  ],
+  BibleBookEnum.thirdJohn: [
+    "3. Johannes",
+    "3 Johannes",
+    "Dritter Johannesbrief"
+  ],
+  BibleBookEnum.jude: ["Judas", "Judasbrief"],
+  BibleBookEnum.revelation: [
+    "Offenbarung",
+    "Offenbarung des Johannes",
+    "Apokalypse"
+  ],
+  BibleBookEnum.tobit: ["Tobias", "Tobit", "Buch Tobit", "Buch Tobias"],
+  BibleBookEnum.judith: ["Judith", "Judit"],
+  BibleBookEnum.wisdom: ["Weisheit", "Weisheit Salomos", "Buch der Weisheit"],
+  BibleBookEnum.sirach: ["Jesus Sirach", "Sirach", "Buch Jesus Sirach"],
   BibleBookEnum.baruch: ["Baruch"],
-  BibleBookEnum.firstMaccabees: ["1. Makkabäer", "1 Makkabäer"],
-  BibleBookEnum.secondMaccabees: ["2. Makkabäer", "2 Makkabäer"],
-  BibleBookEnum.estherAdditions: ["Zusätze zu Esther", "Esther (Zusätze)"],
-  BibleBookEnum.danielSongOfThree: ["Gebet Asarjas", "Gesang der drei Männer"],
+  BibleBookEnum.firstMaccabees: ["1. Makkabäer", "1 Makkabäer", "1 Makkabaeer"],
+  BibleBookEnum.secondMaccabees: [
+    "2. Makkabäer",
+    "2 Makkabäer",
+    "2 Makkabaeer"
+  ],
+  BibleBookEnum.estherAdditions: [
+    "Zusätze zu Esther",
+    "Esther (Zusätze)",
+    "Stücke zu Ester",
+    "Stücke zum Buch Ester",
+    "Zusätze zu Ester",
+    "Esther (griechisch)",
+    "Ester (griechisch)"
+  ],
+  BibleBookEnum.danielSongOfThree: [
+    "Gebet Asarjas",
+    "Gesang der drei Männer",
+    "Das Gebet Asarjas im Feuerofen",
+    "Der Gesang der drei Männer im Feuerofen",
+    "Gesang der drei Männer im Feuerofen"
+  ],
   BibleBookEnum.danielSusanna: [
     "Susanna",
     "Susanna und Daniel",
@@ -104,8 +220,12 @@ const Map<BibleBookEnum, List<String>> germanBookNames = {
     "Gebet Manesses"
   ],
   BibleBookEnum.psalm151: ["Psalm 151"],
-  BibleBookEnum.thirdMaccabees: ["3. Makkabäer", "3 Makkabäer"],
-  BibleBookEnum.fourthMaccabees: ["4. Makkabäer", "4 Makkabäer"],
+  BibleBookEnum.thirdMaccabees: ["3. Makkabäer", "3 Makkabäer", "3 Makkabaeer"],
+  BibleBookEnum.fourthMaccabees: [
+    "4. Makkabäer",
+    "4 Makkabäer",
+    "4 Makkabaeer"
+  ],
 };
 
 /// German book abbreviations accepted by the parser, preferred spelling first.

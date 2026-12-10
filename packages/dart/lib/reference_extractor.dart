@@ -111,7 +111,9 @@ final class ReferenceExtractor {
     if (source.isEmpty) return const [];
 
     final normalization = ReferenceInputNormalizer.normalizeDetailed(source);
-    final searchText = normalization.normalizedText;
+    // Line breaks and tabs act as plain spaces, as they do in the parsers.
+    final searchText =
+        normalization.normalizedText.replaceAll(_lineWhitespacePattern, ' ');
     final candidates = <(int, int), PassageMatch>{};
     final search = _ExtractionSearch(parser, language);
     final anchors = _numericAnchors(searchText);
@@ -522,15 +524,16 @@ bool _isReferenceDigit(int codeUnit) =>
 bool _canStartAt(String source, int index) {
   if (index < 0 || index >= source.length) return false;
   final current = source.codeUnitAt(index);
-  if (_isLowSurrogate(current) || _isEdgeDelimiter(current)) return false;
+  if (_splitsSurrogatePair(source, index) || _isEdgeDelimiter(current)) {
+    return false;
+  }
   if (index == 0) return true;
-  final previous = source.codeUnitAt(index - 1);
-  return !(_isAsciiWord(previous) && _isAsciiWord(current));
+  return !_formsWordContinuation(source, index);
 }
 
 bool _canEndAt(String source, int index) {
   if (index <= 0 || index > source.length) return false;
-  if (index < source.length && _isLowSurrogate(source.codeUnitAt(index))) {
+  if (index < source.length && _splitsSurrogatePair(source, index)) {
     return false;
   }
   return !_isEdgeDelimiter(source.codeUnitAt(index - 1));
@@ -596,16 +599,8 @@ bool _isBidiControl(int codeUnit) =>
     (codeUnit >= 0x2066 && codeUnit <= 0x206f);
 
 bool _hasSafeOuterBoundaries(String source, int start, int end) {
-  if (start > 0 &&
-      _isAsciiWord(source.codeUnitAt(start - 1)) &&
-      _isAsciiWord(source.codeUnitAt(start))) {
-    return false;
-  }
-  if (end < source.length &&
-      _isAsciiWord(source.codeUnitAt(end - 1)) &&
-      _isAsciiWord(source.codeUnitAt(end))) {
-    return false;
-  }
+  if (start > 0 && _formsWordContinuation(source, start)) return false;
+  if (end < source.length && _formsWordContinuation(source, end)) return false;
   return true;
 }
 
@@ -651,16 +646,78 @@ bool _looksLikeCommonWord(
 
 const _commonAutoLanguageWords = {'am', 'at', 'is', 'so'};
 
-bool _isAsciiWord(int codeUnit) =>
-    (codeUnit >= 0x30 && codeUnit <= 0x39) ||
-    _isAsciiLetter(codeUnit) ||
-    codeUnit == 0x5f;
+/// Whether the characters before and at [index] belong to one word, so that
+/// a match may neither start nor end between them.
+///
+/// Letters and numbers of every script count, so `sus` is not found inside
+/// `Jésus`. Chinese, Japanese and Korean text is written without spaces, so a
+/// character of those scripts never continues a word.
+bool _formsWordContinuation(String source, int index) {
+  final left = _codePointBefore(source, index);
+  final right = _codePointAt(source, index);
+  if (_isEastAsian(left) || _isEastAsian(right)) return false;
+  return _isWordCodePoint(left) && _isWordCodePoint(right);
+}
+
+int _codePointAt(String source, int index) {
+  final first = source.codeUnitAt(index);
+  if (first >= 0xd800 && first <= 0xdbff && index + 1 < source.length) {
+    final second = source.codeUnitAt(index + 1);
+    if (_isLowSurrogate(second)) {
+      return 0x10000 + ((first - 0xd800) << 10) + (second - 0xdc00);
+    }
+  }
+  return first;
+}
+
+int _codePointBefore(String source, int index) {
+  final last = source.codeUnitAt(index - 1);
+  if (_isLowSurrogate(last) && index >= 2) {
+    final first = source.codeUnitAt(index - 2);
+    if (first >= 0xd800 && first <= 0xdbff) {
+      return 0x10000 + ((first - 0xd800) << 10) + (last - 0xdc00);
+    }
+  }
+  return last;
+}
+
+final _unicodeWordPattern = RegExp(r'^[\p{L}\p{N}_]$', unicode: true);
+
+bool _isWordCodePoint(int codePoint) {
+  if (codePoint < 0x80) {
+    return (codePoint >= 0x30 && codePoint <= 0x39) ||
+        _isAsciiLetter(codePoint) ||
+        codePoint == 0x5f;
+  }
+  // An unpaired surrogate is not a character of any script.
+  if (codePoint >= 0xd800 && codePoint <= 0xdfff) return false;
+  return _unicodeWordPattern.hasMatch(String.fromCharCode(codePoint));
+}
+
+bool _isEastAsian(int codePoint) =>
+    (codePoint >= 0x1100 && codePoint <= 0x11ff) ||
+    (codePoint >= 0x2e80 && codePoint <= 0x2fff) ||
+    (codePoint >= 0x3040 && codePoint <= 0x30ff) ||
+    (codePoint >= 0x3130 && codePoint <= 0x318f) ||
+    (codePoint >= 0x3400 && codePoint <= 0x4dbf) ||
+    (codePoint >= 0x4e00 && codePoint <= 0x9fff) ||
+    (codePoint >= 0xac00 && codePoint <= 0xd7af) ||
+    (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
+    (codePoint >= 0x20000 && codePoint <= 0x2fa1f);
 
 bool _isAsciiLetter(int codeUnit) =>
     (codeUnit >= 0x41 && codeUnit <= 0x5a) ||
     (codeUnit >= 0x61 && codeUnit <= 0x7a);
 
 bool _isLowSurrogate(int codeUnit) => codeUnit >= 0xdc00 && codeUnit <= 0xdfff;
+
+/// Whether [index] lies between the two code units of one character. An
+/// unpaired surrogate is a character of its own.
+bool _splitsSurrogatePair(String source, int index) {
+  if (index <= 0 || !_isLowSurrogate(source.codeUnitAt(index))) return false;
+  final previous = source.codeUnitAt(index - 1);
+  return previous >= 0xd800 && previous <= 0xdbff;
+}
 
 bool _isEdgeDelimiter(int codeUnit) =>
     codeUnit <= 0x20 ||
@@ -670,6 +727,8 @@ bool _isEdgeDelimiter(int codeUnit) =>
     (codeUnit >= 0x202a && codeUnit <= 0x202e) ||
     (codeUnit >= 0x2066 && codeUnit <= 0x2069) ||
     '.,!?;:()[]{}<>"\''.codeUnits.contains(codeUnit);
+
+final _lineWhitespacePattern = RegExp('[\\t-\\r\\u0085\\u2028\\u2029]');
 
 int _clamp(int value, int minimum, int maximum) =>
     value < minimum ? minimum : (value > maximum ? maximum : value);
