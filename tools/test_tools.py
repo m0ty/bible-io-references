@@ -29,7 +29,7 @@ class ToolingTests(unittest.TestCase):
                 validator.validate([case])
 
     def test_release_tags_are_language_and_version_specific(self):
-        for language in ["python", "rust", "dart", "typescript", "csharp"]:
+        for language in ["python", "rust", "dart", "typescript", "csharp", "kotlin"]:
             tag = f"{language}-v{package_version(language)}"
             result = subprocess.run(
                 [sys.executable, str(ROOT / "tools/check_release.py"), language, tag],
@@ -43,6 +43,7 @@ class ToolingTests(unittest.TestCase):
                 "dart-v999.0.0",
                 "typescript-v999.0.0",
                 "csharp-v999.0.0",
+                "kotlin-v999.0.0",
                 tag + "-extra",
             ]:
                 result = subprocess.run(
@@ -75,18 +76,19 @@ class ToolingTests(unittest.TestCase):
                 "typescript",
                 "typescript-runtimes",
                 "csharp",
+                "kotlin",
                 "parity",
             },
         )
         # Every package with a parity runner takes part in the comparison.
         self.assertEqual(
             set(ci["jobs"]["parity"]["needs"]),
-            {"dart", "python", "rust", "typescript", "csharp"},
+            {"dart", "python", "rust", "typescript", "csharp", "kotlin"},
         )
         compare = ci["jobs"]["parity"]["steps"][4]["run"]
         for language in ci["jobs"]["parity"]["needs"]:
             self.assertIn(f'{language}="$dir/{language}.jsonl"', compare)
-        for language in ["dart", "python", "rust", "typescript", "csharp"]:
+        for language in ["dart", "python", "rust", "typescript", "csharp", "kotlin"]:
             workflow = yaml.load(
                 (ROOT / f".github/workflows/release-{language}.yml").read_text(),
                 Loader=yaml.BaseLoader,

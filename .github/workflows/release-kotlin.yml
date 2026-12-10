@@ -1,0 +1,83 @@
+name: Release Kotlin
+on:
+  push:
+    tags: ['kotlin-v*']
+permissions:
+  contents: read
+concurrency:
+  group: publish-kotlin
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  prepare:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify package tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python tools/check_release.py kotlin "$RELEASE_TAG"
+      - run: ./gradlew build centralBundle
+        working-directory: packages/kotlin
+      - run: python tools/verify_packages.py kotlin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kotlin-maven
+          path: packages/kotlin/build/central/central-bundle.zip
+          if-no-files-found: error
+  publish:
+    if: vars.ENABLE_KOTLIN_PUBLISH == 'true'
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: maven-central
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kotlin-maven
+          path: artifacts
+      # Maven Central has no OIDC publishing: it needs a Central Portal user
+      # token and an OpenPGP signature on every file. The verified files are
+      # signed here unchanged.
+      - name: Sign the verified files
+        env:
+          MAVEN_SIGNING_KEY: ${{ secrets.MAVEN_SIGNING_KEY }}
+          MAVEN_SIGNING_PASSWORD: ${{ secrets.MAVEN_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s' "$MAVEN_SIGNING_KEY" | gpg --batch --import
+          mkdir bundle
+          unzip -q artifacts/central-bundle.zip -d bundle
+          find bundle -type f ! -name '*.md5' ! -name '*.sha1' ! -name '*.sha256' ! -name '*.sha512' -print0 |
+            while IFS= read -r -d '' file; do
+              printf '%s' "$MAVEN_SIGNING_PASSWORD" |
+                gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign "$file"
+            done
+          (cd bundle && zip -q -r ../signed-bundle.zip .)
+          rm -rf "$GNUPGHOME"
+      # The deployment is validated by the Central Portal and then waits there
+      # for a person to press Publish.
+      - name: Upload to the Central Portal
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          token="$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 -w0)"
+          curl --fail-with-body --silent --show-error --request POST \
+            --header "Authorization: Bearer $token" \
+            --form bundle=@signed-bundle.zip \
+            "https://central.sonatype.com/api/v1/publisher/upload?name=$RELEASE_TAG&publishingType=USER_MANAGED"

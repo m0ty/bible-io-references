@@ -21,6 +21,7 @@ specification can.
 | Rust runner | `packages/rust/examples/parity.rs` (needs the serde feature) |
 | TypeScript runner | `packages/typescript/tools/parity/run.mjs` (needs dist/) |
 | C# runner | `packages/csharp/tools/parity/Runner` |
+| Kotlin runner | `packages/kotlin/tools/parity/runner` (`./gradlew parity`) |
 
 A runner reads the corpus and writes exactly one JSON value per corpus line,
 in the same order, using the package's public API only.
@@ -66,9 +67,11 @@ python packages/python/tools/parity/run.py "$TMP/corpus.jsonl" "$TMP/python.json
 (cd packages/rust && cargo run --release --features serde --example parity -- "$TMP/corpus.jsonl" "$TMP/rust.jsonl")
 (cd packages/typescript && node tools/parity/run.mjs "$TMP/corpus.jsonl" "$TMP/typescript.jsonl")
 (cd packages/csharp && dotnet run --project tools/parity/Runner -c Release -- "$TMP/corpus.jsonl" "$TMP/csharp.jsonl")
+(cd packages/kotlin && ./gradlew parity "-Pcorpus=$TMP/corpus.jsonl" "-Presults=$TMP/kotlin.jsonl")
 python tools/parity/compare.py "$TMP/corpus.jsonl" dart="$TMP/dart.jsonl" \
   python="$TMP/python.jsonl" rust="$TMP/rust.jsonl" \
   typescript="$TMP/typescript.jsonl" csharp="$TMP/csharp.jsonl" \
+  kotlin="$TMP/kotlin.jsonl" \
   --details "$TMP/differences.jsonl"
 ```
 

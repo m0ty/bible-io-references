@@ -448,10 +448,145 @@ foreach (var language in languages)
     )
 
 
+def verify_kotlin(temp):
+    # Gradle cannot manage its lock files under a Windows 8.3 short path.
+    temp = Path(os.path.realpath(temp))
+    version = package_version("kotlin")
+    package = ROOT / "packages/kotlin"
+    staging = package / "build/staging"
+    release = staging / "io/github/m0ty/bible-io-references" / version
+    base = f"bible-io-references-{version}"
+    for suffix in [".jar", "-sources.jar", "-javadoc.jar", ".pom", ".module"]:
+        for checksum in ["", ".md5", ".sha1"]:
+            assert (release / (base + suffix + checksum)).is_file(), suffix + checksum
+    pom = (release / f"{base}.pom").read_text(encoding="utf8")
+    for expected in [
+        "<groupId>io.github.m0ty</groupId>",
+        "<artifactId>bible-io-references</artifactId>",
+        f"<version>{version}</version>",
+        "<name>AGPL-3.0-only</name>",
+        "<developer>",
+        "<scm>",
+    ]:
+        assert expected in pom, expected
+    # The Kotlin standard library is the only dependency.
+    assert pom.count("<dependency>") == 1 and "kotlin-stdlib" in pom
+    with zipfile.ZipFile(release / f"{base}.jar") as archive:
+        files = archive.namelist()
+        for name in [
+            "META-INF/LICENSE",
+            "io/github/m0ty/bibleio/references/Reference.class",
+            "io/github/m0ty/bibleio/references/generated/SpanishTerms.class",
+        ]:
+            assert name in files, name
+        manifest = archive.read("META-INF/MANIFEST.MF").decode("utf8")
+        assert f"Implementation-Version: {version}" in manifest
+        # Class file version 52 is Java 8.
+        for name in files:
+            if name.endswith(".class"):
+                header = archive.read(name)[:8]
+                assert header[:4] == b"\xca\xfe\xba\xbe" and header[7] == 52, name
+    with zipfile.ZipFile(release / f"{base}-sources.jar") as archive:
+        assert "Reference.kt" in archive.namelist()
+    with zipfile.ZipFile(release / f"{base}-javadoc.jar") as archive:
+        assert "index.html" in archive.namelist()
+    # A Java application outside the checkout resolves the published module
+    # and its dependency from the staged Maven repository.
+    consumer = temp / "consumer"
+    source = consumer / "src/main/java/consumer"
+    source.mkdir(parents=True)
+    (consumer / "settings.gradle.kts").write_text('rootProject.name = "consumer"\n')
+    (consumer / "build.gradle.kts").write_text(
+        f"""plugins {{
+    application
+}}
+
+repositories {{
+    maven {{ url = uri({json.dumps(staging.as_uri())}) }}
+    mavenCentral()
+}}
+
+dependencies {{
+    implementation("io.github.m0ty:bible-io-references:{version}")
+}}
+
+tasks.withType<JavaCompile>().configureEach {{
+    options.release.set(8)
+    options.encoding = "UTF-8"
+}}
+
+application {{
+    mainClass.set("consumer.Main")
+}}
+""",
+        encoding="utf8",
+    )
+    (source / "Main.java").write_text(
+        """package consumer;
+
+import io.github.m0ty.bibleio.references.BibleBook;
+import io.github.m0ty.bibleio.references.BibleLanguage;
+import io.github.m0ty.bibleio.references.BookTerms;
+import io.github.m0ty.bibleio.references.Passage;
+import io.github.m0ty.bibleio.references.Reference;
+import io.github.m0ty.bibleio.references.ReferenceExtractor;
+import io.github.m0ty.bibleio.references.VerseRef;
+
+public final class Main {
+    public static void main(String[] args) {
+        VerseRef verse = VerseRef.parse("John 1:5a");
+        check(verse.getSubdivision() == 'a', "subdivision");
+        check(BibleBook.values().length == 83, "books");
+        check(Reference.fromOsisIdentifier(verse.getOsisIdentifier()).equals(verse), "osis");
+        check(Reference.fromJson(verse.toJson()).equals(verse), "json");
+        check(Passage.parse("Jude 5; Acts 2").toString().equals("Jude 1:5; Acts 2"), "passage");
+        check(new ReferenceExtractor().extract("See John 3:16.").size() == 1, "extract");
+        int languages = 0;
+        for (BibleLanguage language : BookTerms.getSupportedParsingLanguages()) {
+            if (language == BibleLanguage.AUTO || language == BibleLanguage.ENGLISH) {
+                continue;
+            }
+            languages++;
+            String localized = BookTerms.names(language, BibleBook.JOHN).get(0) + " 1:5a";
+            check(VerseRef.parse(localized, language).equals(verse), language.getCode());
+        }
+        check(languages == 12, "languages");
+        System.out.println("consumer ok");
+    }
+
+    private static void check(boolean condition, String what) {
+        if (!condition) {
+            throw new IllegalStateException(what);
+        }
+    }
+}
+""",
+        encoding="utf8",
+    )
+    gradlew = package / ("gradlew.bat" if os.name == "nt" else "gradlew")
+    output = run(
+        gradlew,
+        "--project-dir",
+        consumer,
+        "--project-cache-dir",
+        temp / "gradle-cache",
+        "--console=plain",
+        "--quiet",
+        "run",
+        cwd=consumer,
+    )
+    assert "consumer ok" in output, output
+    print(
+        f"Kotlin {version}: Maven artifacts inspected (Java 8 class files, one "
+        "dependency), and a Java application outside the checkout resolved "
+        "the staged module and verified 12 localized packs"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "language", choices=["python", "rust", "dart", "typescript", "csharp"]
+        "language", choices=["python", "rust", "dart", "typescript", "csharp", "kotlin"]
     )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="bible-io-install-") as directory:

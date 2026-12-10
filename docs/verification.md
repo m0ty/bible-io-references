@@ -174,19 +174,39 @@ custom parsers and look-around bounds), normalization spans, OSIS/USFM
 identifiers, verse labels and language names. It compares values, error
 codes, parse metadata and UTF-16 offsets.
 
+## Kotlin package (added 2026-12-10)
+
+Verified on Linux with OpenJDK 21, Gradle 9.9.3 (wrapper), Kotlin 2.3.21,
+Dart 3.11.4 and Python 3.13. The Java 8 test run and Windows are configured in
+CI but were not run locally (no JDK 8 was available). The release workflow's
+signing and upload to the Central Portal have not been run.
+
+| Working directory | Command | Result |
+| --- | --- | --- |
+| root | `python tools/generate_data.py --check` | 75 embedded data files verified |
+| root | `python tools/validate_shared.py` | 547 unique cases; six packages declare spec 1.0.0 |
+| root | `python -m unittest discover -s tools -p 'test_*.py'` | 3 tooling regression tests passed |
+| root | `python tools/check_release.py kotlin kotlin-v2.0.0` | Tag and version verified |
+| packages/kotlin | `./gradlew clean build centralBundle` | ktlint clean; 0 warnings (warnings are errors); **599 tests passed**, including all **547 shared cases** and the Java API test; Android API 21 signature check passed; Javadoc built with no undocumented public members |
+| root | `python tools/verify_packages.py kotlin` | Maven artifacts inspected (Java 8 class files, Kotlin standard library as the one dependency); a Java application outside the checkout resolved the staged module and verified 12 localized packs |
+| packages/kotlin | parity commands in testing.md, seed 1, then seeds 2 and 3 at size 3 | **364,696 observations, 0 differences** from Dart 2.0.0 |
+
+The parity corpus is the one described for C# above. The Android signature
+check was confirmed to fail on a deliberate use of `java.util.Optional`.
+
 ## Cross-package parity check (2026-12-10)
 
-Run on Linux with Dart 3.11.4, Python 3.13, Rust/Cargo 1.97.0, Node.js 22.23.5
-and .NET SDK 10.0.115, using the commands in tools/parity/README.md.
+Run on Linux with Dart 3.11.4, Python 3.13, Rust/Cargo 1.97.0, Node.js 22.23.5,
+.NET SDK 10.0.115 and OpenJDK 21, using the commands in tools/parity/README.md.
 
 | Seed | Cases | Result |
 | --- | --- | --- |
-| 1 | 88,494 | Dart, TypeScript and C# agree on every case. Python is the odd one out in 2,694 cases, Rust in 8,230 (463 skipped: unpaired surrogates) |
-| 2 | 88,531 | Dart, TypeScript and C# agree on every case. Python 2,634, Rust 8,264 (464 skipped) |
+| 1 | 88,494 | Dart, TypeScript, C# and Kotlin agree on every case. Python is the odd one out in 2,694 cases, Rust in 8,230 (463 skipped: unpaired surrogates) |
+| 2 | 88,531 | Dart, TypeScript and C# agree on every case (Kotlin not run). Python 2,634, Rust 8,264 (464 skipped) |
 
 In 1,142 of the seed 1 cases Python and Rust agree with each other and not
-with Dart, TypeScript and C#, which share their lineage (TypeScript and C# are
-ports of Dart 2.0.0). Being outvoted is therefore not proof of being wrong.
+with Dart, TypeScript, C# and Kotlin, which share their lineage (TypeScript
+and C# are ports of Dart 2.0.0, Kotlin of C#). Being outvoted is therefore not proof of being wrong.
 The main groups:
 
 - Whitespace: U+1680 is a space in Python and Rust but not in the others;

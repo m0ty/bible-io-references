@@ -68,6 +68,24 @@ member. The second test command runs the same tests against the
 to artifacts/, which `python tools/verify_packages.py csharp` inspects, restores
 into a consumer outside the checkout and installs as a tool.
 
+From packages/kotlin (on Windows use `gradlew.bat`):
+
+```sh
+./gradlew build
+./gradlew test -PtestJdk=8
+./gradlew centralBundle
+```
+
+`build` runs ktlint, compiles with warnings as errors and explicit API mode,
+runs the tests (JUnit 5, including a Java test of the Java-facing API and the
+README examples), checks the library against the Android API level 21
+signatures and builds the Javadoc with Dokka, which fails on an undocumented
+public member. The second command reruns the tests on a Java 8 runtime; Gradle
+must be able to find a JDK 8 (see the CI job for how its location is passed).
+`centralBundle` stages the Maven artifacts under build/staging, which
+`python tools/verify_packages.py kotlin` inspects and resolves into a Java
+consumer outside the checkout.
+
 Set RUSTDOCFLAGS to `-D warnings -D missing_docs` for the strict documentation
 check used by CI. `cargo package` requires a clean commit; during local iteration
 `--allow-dirty` is permitted for packaging verification only. From root run
@@ -100,6 +118,10 @@ report are in [tools/parity/README.md](../tools/parity/README.md).
 For only the shared cases in C# use
 `dotnet test -c Release --filter FullyQualifiedName~CompatibilityTests`. C#
 offsets are UTF-16 units, as in Dart.
+
+For only the shared cases in Kotlin use
+`./gradlew test --tests '*CompatibilityTest'`. Kotlin offsets are UTF-16
+units, as in Dart.
 
 See verification.md for commands actually run and their results; configured
 GitHub matrices are distinct from locally executed evidence.
