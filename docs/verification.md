@@ -173,3 +173,36 @@ generated references, passages, prose extraction (including bare books,
 custom parsers and look-around bounds), normalization spans, OSIS/USFM
 identifiers, verse labels and language names. It compares values, error
 codes, parse metadata and UTF-16 offsets.
+
+## Cross-package parity check (2026-12-10)
+
+Run on Linux with Dart 3.11.4, Python 3.13, Rust/Cargo 1.97.0, Node.js 22.23.5
+and .NET SDK 10.0.115, using the commands in tools/parity/README.md.
+
+| Seed | Cases | Result |
+| --- | --- | --- |
+| 1 | 88,494 | Dart, TypeScript and C# agree on every case. Python is the odd one out in 2,694 cases, Rust in 8,230 (463 skipped: unpaired surrogates) |
+| 2 | 88,531 | Dart, TypeScript and C# agree on every case. Python 2,634, Rust 8,264 (464 skipped) |
+
+In 1,142 of the seed 1 cases Python and Rust agree with each other and not
+with Dart, TypeScript and C#, which share their lineage (TypeScript and C# are
+ports of Dart 2.0.0). Being outvoted is therefore not proof of being wrong.
+The main groups:
+
+- Whitespace: U+1680 is a space in Python and Rust but not in the others;
+  Python also treats U+001C-U+001F, and Rust U+0085, as whitespace.
+- Bare-book extraction inside words: Dart, TypeScript and C# extract `sus`
+  (Susanna) from inside `Jésus`; Python and Rust do not.
+- Error codes for malformed input often differ (allowed by
+  spec/compatibility.md for malformed syntax).
+- Python's extra aliases (data/python-overrides.json) change some results,
+  for example Arabic `مر` resolves to Lamentations instead of Mark and `يو` to
+  Joel instead of John, and add metadata alternatives.
+- Python does not accept language names with a region suffix such as
+  `English-XX`.
+- Rust reports a normalized alias (`1kgs`) instead of the matched alias text
+  (`1 Kgs`) in parse metadata, lists more alternatives, and accepts some
+  abbreviations with a trailing period (`Neh.`) that the others reject.
+
+CI runs the check with Python and Rust as report-only packages until these are
+decided and fixed.

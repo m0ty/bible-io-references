@@ -280,8 +280,9 @@ dotnet pack -c Release -o artifacts
 The tests run every shared fixture under `tests/fixtures`. The book tables
 under `src/BibleIO.References/Generated` are written by
 `python tools/generate_data.py` from `data/`; do not edit them by hand. See
-[docs/testing.md](https://github.com/m0ty/bible-io-references/blob/main/docs/testing.md)
-for the parity check against the Dart package.
+[tools/parity/README.md](https://github.com/m0ty/bible-io-references/blob/main/tools/parity/README.md)
+for the cross-package parity check, which compares this package's answers with
+every other package's; `tools/parity/Runner` is its runner here.
 
 ## License
 

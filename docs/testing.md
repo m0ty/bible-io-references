@@ -91,35 +91,15 @@ a monorepo checkout. Standalone archives retain native tests without needing
 repository-only shared assets. Source offsets remain natively tested in their
 own UTF-16/code-point/UTF-8 units.
 
-To compare TypeScript with the Dart reference on generated input, build the
-TypeScript package and run, from packages/typescript with Dart packages
-resolved in packages/dart:
-
-```sh
-node tools/parity/corpus.mjs corpus.jsonl 1
-node tools/parity/run.mjs corpus.jsonl ts.jsonl
-dart --packages=../dart/.dart_tool/package_config.json tools/parity/dart_ts_parity.dart corpus.jsonl dart.jsonl
-node tools/parity/compare.mjs corpus.jsonl dart.jsonl ts.jsonl
-```
-
-The arguments after the corpus path are a seed and an optional size multiplier.
-Write the three files to a temporary directory, not into the repository.
+The cross-package parity check runs every package on the same generated
+corpus and compares each package's answers with every other package's; no
+package is the reference. CI runs it on every push and pull request (seed 1)
+and nightly with a new seed. Commands, the result format and how to read the
+report are in [tools/parity/README.md](../tools/parity/README.md).
 
 For only the shared cases in C# use
 `dotnet test -c Release --filter FullyQualifiedName~CompatibilityTests`. C#
 offsets are UTF-16 units, as in Dart.
-
-To compare C# with the Dart reference on generated input, run from
-packages/csharp with Dart packages resolved in packages/dart:
-
-```sh
-python tools/parity/corpus.py corpus.jsonl 1
-dart --packages=../dart/.dart_tool/package_config.json tools/parity/dart_csharp_parity.dart corpus.jsonl dart.jsonl
-dotnet run --project tools/parity/Runner -c Release -- corpus.jsonl csharp.jsonl
-python tools/parity/compare.py corpus.jsonl dart.jsonl csharp.jsonl
-```
-
-The arguments are the same as for the TypeScript comparison above.
 
 See verification.md for commands actually run and their results; configured
 GitHub matrices are distinct from locally executed evidence.

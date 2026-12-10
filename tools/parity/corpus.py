@@ -1,6 +1,10 @@
 """Write a deterministic corpus of parity cases as JSON Lines.
 
-Usage: python tools/parity/corpus.py OUTPUT [SEED] [SCALE]
+Usage, from the repository root:
+    python tools/parity/corpus.py OUTPUT [SEED] [SCALE]
+
+Every package runner reads the same corpus and writes one JSON result per
+case; tools/parity/compare.py then compares the packages with each other.
 """
 
 import json
@@ -9,7 +13,7 @@ import random
 import re
 import sys
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[2]
 LANGUAGES = [
     ("auto", "Auto", "auto", ["all", "global"]),
     ("ar", "Arabic", "arb", []),
