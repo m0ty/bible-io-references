@@ -15,6 +15,11 @@ def package_version(language):
         return re.search(
             r"^version:\s*(\S+)\s*$", (package / "pubspec.yaml").read_text(), re.M
         )[1]
+    if language == "csharp":
+        return re.search(
+            r"<Version>([^<]+)</Version>",
+            (package / "Directory.Build.props").read_text(),
+        )[1]
     if language == "typescript":
         return json.loads((package / "package.json").read_text())["version"]
     path, section = (
@@ -27,7 +32,9 @@ def package_version(language):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("language", choices=["dart", "python", "rust", "typescript"])
+    parser.add_argument(
+        "language", choices=["csharp", "dart", "python", "rust", "typescript"]
+    )
     parser.add_argument("tag")
     args = parser.parse_args()
     version = package_version(args.language)

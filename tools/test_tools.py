@@ -29,7 +29,7 @@ class ToolingTests(unittest.TestCase):
                 validator.validate([case])
 
     def test_release_tags_are_language_and_version_specific(self):
-        for language in ["python", "rust", "dart", "typescript"]:
+        for language in ["python", "rust", "dart", "typescript", "csharp"]:
             tag = f"{language}-v{package_version(language)}"
             result = subprocess.run(
                 [sys.executable, str(ROOT / "tools/check_release.py"), language, tag],
@@ -42,6 +42,7 @@ class ToolingTests(unittest.TestCase):
                 "rust-v999.0.0",
                 "dart-v999.0.0",
                 "typescript-v999.0.0",
+                "csharp-v999.0.0",
                 tag + "-extra",
             ]:
                 result = subprocess.run(
@@ -73,9 +74,10 @@ class ToolingTests(unittest.TestCase):
                 "rust-msrv",
                 "typescript",
                 "typescript-runtimes",
+                "csharp",
             },
         )
-        for language in ["dart", "python", "rust", "typescript"]:
+        for language in ["dart", "python", "rust", "typescript", "csharp"]:
             workflow = yaml.load(
                 (ROOT / f".github/workflows/release-{language}.yml").read_text(),
                 Loader=yaml.BaseLoader,

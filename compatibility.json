@@ -1,6 +1,7 @@
 {
   "spec": "1.0.0",
   "packages": {
+    "csharp": "1.0.0",
     "dart": "1.0.0",
     "python": "1.0.0",
     "rust": "1.0.0",

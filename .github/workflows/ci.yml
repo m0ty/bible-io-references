@@ -209,14 +209,47 @@ jobs:
       - run: node --version && deno --version && bun --version
       - run: python tools/verify_packages.py typescript
 
+  csharp:
+    name: C# / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: packages/csharp
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: dotnet restore
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet build -c Release --no-restore
+      - run: dotnet test -c Release --no-build
+      # The same tests against the netstandard2.0 build of the library.
+      - run: dotnet test -c Release -f net8.0 -p:TestNetStandard=true
+      - run: dotnet pack -c Release -o artifacts
+      - run: python tools/verify_packages.py csharp
+        working-directory: .
+
   required:
     name: Required checks
     if: always()
-    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv, typescript, typescript-runtimes]
+    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv, typescript, typescript-runtimes, csharp]
     runs-on: ubuntu-latest
     steps:
       - name: Require every language and shared check
         env:
           RESULTS: ${{ join(needs.*.result, ',') }}
         run: |
-          test "$RESULTS" = 'success,success,success,success,success,success,success,success'
+          test "$RESULTS" = 'success,success,success,success,success,success,success,success,success'

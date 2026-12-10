@@ -337,9 +337,122 @@ console.log('ok');
     )
 
 
+def verify_csharp(temp):
+    version = package_version("csharp")
+    artifacts = ROOT / "packages/csharp/artifacts"
+    library = artifacts / f"BibleIO.References.{version}.nupkg"
+    tool = artifacts / f"BibleIO.References.Cli.{version}.nupkg"
+    with zipfile.ZipFile(library) as archive:
+        files = archive.namelist()
+        for name in [
+            "lib/netstandard2.0/BibleIO.References.dll",
+            "lib/netstandard2.0/BibleIO.References.xml",
+            "lib/net8.0/BibleIO.References.dll",
+            "lib/net8.0/BibleIO.References.xml",
+            "README.md",
+            "CHANGELOG.md",
+            "LICENSE",
+        ]:
+            assert name in files, name
+        nuspec = archive.read("BibleIO.References.nuspec").decode("utf-8-sig")
+        assert f"<version>{version}</version>" in nuspec
+        assert "<id>BibleIO.References</id>" in nuspec
+        assert '<license type="expression">AGPL-3.0-only</license>' in nuspec
+        assert '<group targetFramework="net8.0" />' in nuspec
+    with zipfile.ZipFile(tool) as archive:
+        files = archive.namelist()
+        for name in [
+            "tools/net8.0/any/DotnetToolSettings.xml",
+            "tools/net8.0/any/bible-io-references.dll",
+            "LICENSE",
+        ]:
+            assert name in files, name
+    env = os.environ.copy()
+    env.update(
+        DOTNET_CLI_TELEMETRY_OPTOUT="1",
+        DOTNET_NOLOGO="1",
+        NUGET_PACKAGES=str(temp / "nuget-cache"),
+    )
+    (temp / "nuget.config").write_text(
+        "<configuration><packageSources><clear />"
+        f'<add key="local" value={json.dumps(str(artifacts))} />'
+        "</packageSources></configuration>\n"
+    )
+    consumer = temp / "consumer"
+    consumer.mkdir()
+    (consumer / "consumer.csproj").write_text(
+        f"""<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RollForward>Major</RollForward>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BibleIO.References" Version="[{version}]" />
+  </ItemGroup>
+</Project>
+"""
+    )
+    (consumer / "Program.cs").write_text(
+        """
+using System;
+using System.Linq;
+using BibleIO.References;
+
+var verse = VerseRef.Parse("John 1:5a");
+if (verse.Subdivision != 'a') throw new InvalidOperationException("subdivision");
+if (BibleBook.Values.Count != 83) throw new InvalidOperationException("books");
+if (Reference.FromOsisIdentifier(verse.OsisIdentifier) != verse) throw new InvalidOperationException("osis");
+if (Reference.FromUsfmIdentifier(verse.UsfmIdentifier) != verse) throw new InvalidOperationException("usfm");
+if (Reference.FromJson(verse.ToJson()) != verse) throw new InvalidOperationException("json");
+if (VerseLabel.Parse("5A\u20135b").ToString() != "5a-5b") throw new InvalidOperationException("label");
+if (new ReferenceExtractor().Extract("Read John 1:5a.").Single().SourceText != "John 1:5a")
+    throw new InvalidOperationException("extract");
+var languages = BookTerms.SupportedParsingLanguages
+    .Where(language => language != BibleLanguage.Auto && language != BibleLanguage.English)
+    .ToList();
+if (languages.Count != 12) throw new InvalidOperationException("languages");
+foreach (var language in languages)
+{
+    var localized = BookTerms.Names(language, BibleBook.John)[0] + " 1:5a";
+    if (VerseRef.Parse(localized, language) != verse) throw new InvalidOperationException(language.Code);
+}
+""",
+        encoding="utf8",
+    )
+    run("dotnet", "run", "--project", consumer, "-c", "Release", cwd=temp, env=env)
+    run(
+        "dotnet",
+        "tool",
+        "install",
+        "BibleIO.References.Cli",
+        "--version",
+        version,
+        "--tool-path",
+        temp / "tools",
+        cwd=temp,
+        env=env,
+    )
+    executable = (
+        temp
+        / "tools"
+        / ("bible-io-references.exe" if os.name == "nt" else "bible-io-references")
+    )
+    output = run(executable, "--format=json", "John 1:5a", cwd=temp, env=env)
+    assert json.loads(output)["subdivision"] == "a"
+    print(
+        f"C# {version}: NuGet packages inspected, library consumed from a local feed "
+        "with 12 localized packs, and the CLI tool installed and run"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("language", choices=["python", "rust", "dart", "typescript"])
+    parser.add_argument(
+        "language", choices=["python", "rust", "dart", "typescript", "csharp"]
+    )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="bible-io-install-") as directory:
         globals()["verify_" + args.language](Path(directory))

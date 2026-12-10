@@ -1,7 +1,7 @@
 # BibleIO References
 
 Parse, format, serialize, and extract multilingual Bible references and rich
-passage expressions in Dart, Python, Rust, and TypeScript. This monorepo keeps independent
+passage expressions in Dart, Python, Rust, TypeScript, and C#. This monorepo keeps independent
 native packages aligned through one behavioral specification, canonical data,
 and shared compatibility fixtures.
 
@@ -11,6 +11,7 @@ and shared compatibility fixtures.
 | [Python](packages/python/README.md) | `bible-io-references` | 2.0.0 | 1.0.0 | 547 passing |
 | [Rust](packages/rust/README.md) | `bible-io-references` | 2.0.0 | 1.0.0 | 547 passing |
 | [TypeScript](packages/typescript/README.md) | `bible-io-references` (npm) | 2.0.0 | 1.0.0 | 547 passing |
+| [C#](packages/csharp/README.md) | `BibleIO.References` (NuGet) | 2.0.0 | 1.0.0 | 547 passing |
 
 Dart, Python and Rust versions and registry identities are preserved from the
 original repositories. The TypeScript package is new in this monorepo and has
@@ -18,6 +19,9 @@ original repositories. The TypeScript package is new in this monorepo and has
 The migrated Python/Rust source includes Dart 1.2 subdivision support; those
 changes are **not yet published**. Installed registry versions may therefore
 differ from this checkout. Select new package versions before releasing.
+The C# package is also new in this monorepo and has **not yet been published**
+to NuGet; it targets .NET Standard 2.0 and .NET 8, and its command line tool is
+the separate `BibleIO.References.Cli` package.
 
 ## Install
 
@@ -26,6 +30,7 @@ dart pub add bible_io_references
 python -m pip install bible-io-references
 cargo add bible-io-references
 npm install bible-io-references
+dotnet add package BibleIO.References
 ```
 
 For the migrated source, use `dart pub get` in `packages/dart`,
@@ -35,7 +40,7 @@ dependency on `packages/rust`, or `npm ci && npm run build` in
 calls remain compatible. Rust JSON serialization uses the optional `serde`
 feature.
 
-All four packages support 83 ordered book identifiers, English and 12 localized
+All five packages support 83 ordered book identifiers, English and 12 localized
 language packs, verses/subdivisions, ascending ranges, rich passages, Unicode
 normalization, localized formatting, OSIS/USFM identifiers, extraction and a
 batch CLI. The TypeScript package runs in browsers, Node.js, Deno and Bun.
@@ -63,7 +68,7 @@ indefinitely pending required checks.
 
 Each package is independently versioned. [compatibility.json](compatibility.json)
 declares compatibility with [spec/VERSION](spec/VERSION). Namespaced tags use
-`dart-vX.Y.Z`, `python-vX.Y.Z`, `rust-vX.Y.Z`, and `typescript-vX.Y.Z`. Prepared release workflows test,
+`dart-vX.Y.Z`, `python-vX.Y.Z`, `rust-vX.Y.Z`, `typescript-vX.Y.Z`, and `csharp-vX.Y.Z`. Prepared release workflows test,
 build and inspect packages; publication is disabled until explicitly enabled
 and registry/environment settings are configured. See [releasing](docs/releasing.md).
 

@@ -5,6 +5,8 @@ packages/rust remain native packages with their original internal layouts and
 registry identities. packages/typescript was written in this monorepo as a
 port of Dart 2.0.0 with JavaScript naming; it has no earlier history. There is no heavyweight monorepo framework, root runtime
 package, cross-language runtime bridge, or dependency between implementations.
+packages/csharp was likewise written in this monorepo as a port of Dart 2.0.0
+with .NET naming; it has no earlier history.
 
 The behavioral contract lives in spec/, versioned independently from package
 releases. compatibility.json declares each package's supported contract version.
@@ -16,17 +18,20 @@ data/reference-data.json is the canonical book/alias source. Explicit native
 alias overrides preserve preexisting supersets. tools/generate_data.py emits
 native enums, identifier tables and localized constants/arrays into packages
 (for TypeScript, modules under src/generated/);
-CI detects drift. Consumers use those embedded structures directly.
+CI detects drift. Consumers use those embedded structures directly. For C# the
+generator writes `*.g.cs` files under src/BibleIO.References/Generated/.
 
 Native tests cover each language's contracts and platform semantics. Shared
 fixtures cover cross-language behavior. tools/verify_packages.py inspects built
 artifacts and exercises installs outside the source tree, including both Python
 distribution formats, Rust's default and serde builds, and the npm tarball
-under Node.js plus Deno and Bun when they are installed.
+under Node.js plus Deno and Bun when they are installed. For C# it inspects
+both NuGet packages, restores the library into a consumer from a local feed and
+installs and runs the command line tool.
 
 Root GitHub Actions are authoritative. CI deliberately always runs shared,
 Dart, Python, Rust, MSRV and TypeScript jobs for every change; no path filters can miss a
-shared change or leave required checks pending. This modest project favors
+shared change or leave required checks pending. The C# job runs the same way. This modest project favors
 correctness over conditional change detection. Required checks aggregates all
 results. Publishing workflows call CI, verify namespaced tags, and build only
 their selected package for publication. Registry OIDC identities, explicit

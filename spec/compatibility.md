@@ -9,7 +9,7 @@ identifier codes. Malformed syntax can have component-specific diagnostic
 precedence; fixtures use an `invalid_reference` semantic category when exact
 codes legitimately differ. This category requires failure, never a success.
 
-Source spans use native offsets: UTF-16 units in Dart and TypeScript, Unicode
+Source spans use native offsets: UTF-16 units in Dart, TypeScript and C#, Unicode
 code points in Python, UTF-8 bytes in Rust. Shared extraction cases compare exact source text
 and parsed passages, avoiding artificial offset conversions. Native tests cover
 offset correctness.
@@ -28,6 +28,17 @@ validate. It omits what the other packages keep only for older callers: the
 deprecated aliases and Dart's legacy `verseRefFromStr` helpers and their
 grammar. Its string functions accept an unknown language name as an
 `unsupported_language` failure, where typed languages cannot express one.
+
+C# is a port of Dart 2.0.0 with .NET naming. Offsets are UTF-16 units. Values
+have value equality and operators, parsing offers `Parse`, `TryParse` and
+`ParseDetailed`, and failures are `ReferenceParseException` or
+`ReferenceFormatException`, both derived from `FormatException`. JSON uses
+`ToJson`/`FromJson` and System.Text.Json converters; a document of the wrong
+shape is a `ReferenceFormatException`. C# omits what the other packages keep
+only for older callers: the deprecated aliases and Dart's legacy
+`verseRefFromStr` helpers and their grammar. Case folding of characters outside
+the bundled data follows each platform's Unicode tables, so a custom alias with
+a character such as U+0130 can match differently than in Dart.
 
 Python retains its historical three-component numeric `sort_key` property.
 Comparing VerseRef values directly includes the optional subdivision, preserving
