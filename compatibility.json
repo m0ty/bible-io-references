@@ -3,7 +3,8 @@
   "packages": {
     "dart": "1.0.0",
     "python": "1.0.0",
-    "rust": "1.0.0"
+    "rust": "1.0.0",
+    "typescript": "1.0.0"
   },
   "source": "Dart 1.2.0 / 9a3ac68"
 }

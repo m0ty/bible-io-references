@@ -1,0 +1,57 @@
+name: Release TypeScript
+on:
+  push:
+    tags: ['typescript-v*']
+permissions:
+  contents: read
+concurrency:
+  group: publish-typescript
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  prepare:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify package tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python tools/check_release.py typescript "$RELEASE_TAG"
+      - run: npm ci
+        working-directory: packages/typescript
+      - run: npm pack
+        working-directory: packages/typescript
+      - run: python tools/verify_packages.py typescript
+      - uses: actions/upload-artifact@v4
+        with:
+          name: typescript-dist
+          path: packages/typescript/bible-io-references-*.tgz
+          if-no-files-found: error
+  publish:
+    if: vars.ENABLE_TYPESCRIPT_PUBLISH == 'true'
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: typescript-dist
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@latest
+      - run: npm publish dist/bible-io-references-*.tgz --access public

@@ -1,7 +1,7 @@
 # BibleIO References
 
 Parse, format, serialize, and extract multilingual Bible references and rich
-passage expressions in Dart, Python, and Rust. This monorepo keeps independent
+passage expressions in Dart, Python, Rust, and TypeScript. This monorepo keeps independent
 native packages aligned through one behavioral specification, canonical data,
 and shared compatibility fixtures.
 
@@ -10,8 +10,11 @@ and shared compatibility fixtures.
 | [Dart](packages/dart/README.md) | `bible_io_references` | 2.0.0 | 1.0.0 | 547 passing |
 | [Python](packages/python/README.md) | `bible-io-references` | 2.0.0 | 1.0.0 | 547 passing |
 | [Rust](packages/rust/README.md) | `bible-io-references` | 2.0.0 | 1.0.0 | 547 passing |
+| [TypeScript](packages/typescript/README.md) | `bible-io-references` (npm) | 2.0.0 | 1.0.0 | 547 passing |
 
-Versions and registry identities are preserved from the original repositories.
+Dart, Python and Rust versions and registry identities are preserved from the
+original repositories. The TypeScript package is new in this monorepo and has
+**not yet been published** to npm.
 The migrated Python/Rust source includes Dart 1.2 subdivision support; those
 changes are **not yet published**. Installed registry versions may therefore
 differ from this checkout. Select new package versions before releasing.
@@ -22,18 +25,21 @@ differ from this checkout. Select new package versions before releasing.
 dart pub add bible_io_references
 python -m pip install bible-io-references
 cargo add bible-io-references
+npm install bible-io-references
 ```
 
 For the migrated source, use `dart pub get` in `packages/dart`,
 `python -m pip install -e ./packages/python` from the root, or a Cargo path
-dependency on `packages/rust`. Public import paths, constructors and existing
+dependency on `packages/rust`, or `npm ci && npm run build` in
+`packages/typescript`. Public import paths, constructors and existing
 calls remain compatible. Rust JSON serialization uses the optional `serde`
 feature.
 
-All three packages support 83 ordered book identifiers, English and 12 localized
+All four packages support 83 ordered book identifiers, English and 12 localized
 language packs, verses/subdivisions, ascending ranges, rich passages, Unicode
 normalization, localized formatting, OSIS/USFM identifiers, extraction and a
-batch CLI. Validation is edition-neutral: coordinates use broad 1..999 limits,
+batch CLI. The TypeScript package runs in browsers, Node.js, Deno and Bun.
+Validation is edition-neutral: coordinates use broad 1..999 limits,
 without enforcing any particular canon or versification.
 
 ## Develop and contribute
@@ -57,11 +63,11 @@ indefinitely pending required checks.
 
 Each package is independently versioned. [compatibility.json](compatibility.json)
 declares compatibility with [spec/VERSION](spec/VERSION). Namespaced tags use
-`dart-vX.Y.Z`, `python-vX.Y.Z`, and `rust-vX.Y.Z`. Prepared release workflows test,
+`dart-vX.Y.Z`, `python-vX.Y.Z`, `rust-vX.Y.Z`, and `typescript-vX.Y.Z`. Prepared release workflows test,
 build and inspect packages; publication is disabled until explicitly enabled
 and registry/environment settings are configured. See [releasing](docs/releasing.md).
 
-All three original Git histories and namespaced legacy release tags are
+All three original Git histories (Dart, Python, Rust) and namespaced legacy release tags are
 preserved locally. No original repository was changed or archived.
 
 Licensed under [AGPL-3.0-only](LICENSE); original package licenses and attribution

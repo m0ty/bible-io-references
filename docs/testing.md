@@ -34,6 +34,23 @@ cargo doc --all-features --no-deps --locked
 cargo package --locked
 ```
 
+From packages/typescript:
+
+```sh
+npm ci
+npm run format:check
+npm run typecheck
+npm test
+npm pack
+```
+
+`npm pack` builds dist/ first (ES modules, type declarations and the two
+browser bundles) and writes the tarball that
+`python tools/verify_packages.py typescript` then installs into a fresh consumer
+outside the checkout. That check runs the library on Node.js, and on Deno and
+Bun when they are on PATH, runs the CLI, loads the classic-script browser
+bundle, and type-checks a TypeScript consumer.
+
 Set RUSTDOCFLAGS to `-D warnings -D missing_docs` for the strict documentation
 check used by CI. `cargo package` requires a clean commit; during local iteration
 `--allow-dirty` is permitted for packaging verification only. From root run
@@ -44,8 +61,9 @@ official publication file checks are independently verified by the dry run.
 No verification command publishes a package.
 
 For only the shared cases use `dart test test/compatibility_test.dart`,
-`python -m pytest packages/python/test/test_compatibility.py`, and
-`cargo test --all-features --test compatibility -- --nocapture` in the appropriate
+`python -m pytest packages/python/test/test_compatibility.py`,
+`cargo test --all-features --test compatibility -- --nocapture`, and
+`npx vitest run test/compatibility.test.ts` in the appropriate
 package/root directories. The Rust adapter prints its 547 case count, while
 the other frameworks count individual fixture IDs. Rust's default tests omit
 the serde-based shared adapter; CI runs both feature configurations.
@@ -55,6 +73,20 @@ replaced by shared cases. A missing/empty shared fixture collection fails in
 a monorepo checkout. Standalone archives retain native tests without needing
 repository-only shared assets. Source offsets remain natively tested in their
 own UTF-16/code-point/UTF-8 units.
+
+To compare TypeScript with the Dart reference on generated input, build the
+TypeScript package and run, from packages/typescript with Dart packages
+resolved in packages/dart:
+
+```sh
+node tools/parity/corpus.mjs corpus.jsonl 1
+node tools/parity/run.mjs corpus.jsonl ts.jsonl
+dart --packages=../dart/.dart_tool/package_config.json tools/parity/dart_ts_parity.dart corpus.jsonl dart.jsonl
+node tools/parity/compare.mjs corpus.jsonl dart.jsonl ts.jsonl
+```
+
+The arguments after the corpus path are a seed and an optional size multiplier.
+Write the three files to a temporary directory, not into the repository.
 
 See verification.md for commands actually run and their results; configured
 GitHub matrices are distinct from locally executed evidence.
