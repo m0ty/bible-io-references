@@ -374,9 +374,9 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/parity
       - run: python tools/parity/corpus.py "$RUNNER_TEMP/corpus.jsonl" "$PARITY_SEED"
-      # Python and Rust still have known differences from the other packages;
-      # they are listed in every run but do not fail it until they are fixed.
-      # Remove a package from --report-only once it agrees.
+      # Every package must agree with every other. compare.py can list a
+      # package's differences without failing (--report-only NAME); nothing
+      # uses that now, and a new difference should be fixed, not excused.
       - name: Compare every package with every other
         run: |
           echo "Corpus seed: $PARITY_SEED"
@@ -385,7 +385,6 @@ jobs:
             dart="$dir/dart.jsonl" python="$dir/python.jsonl" rust="$dir/rust.jsonl" \
             typescript="$dir/typescript.jsonl" csharp="$dir/csharp.jsonl" \
             kotlin="$dir/kotlin.jsonl" \
-            --report-only python --report-only rust \
             --details "$RUNNER_TEMP/parity-differences.jsonl" | tee "$RUNNER_TEMP/parity.txt"
       - name: Summary
         if: always()

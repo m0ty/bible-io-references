@@ -625,7 +625,7 @@ public class ReferenceExtractor
              * Whether the characters before and at [index] belong to one word,
              * so that a match may neither start nor end between them.
              *
-             * Letters and numbers of every script count, so `sus` is not found
+             * Letters, marks and numbers of every script count, so `sus` is not found
              * inside `Jésus`. Chinese, Japanese and Korean text is written
              * without spaces, so a character of those scripts never continues
              * a word.
@@ -655,7 +655,10 @@ public class ReferenceExtractor
                     return true
                 }
                 val type = Character.getType(codePoint)
-                return type == Character.DECIMAL_DIGIT_NUMBER.toInt() ||
+                return type == Character.NON_SPACING_MARK.toInt() ||
+                    type == Character.COMBINING_SPACING_MARK.toInt() ||
+                    type == Character.ENCLOSING_MARK.toInt() ||
+                    type == Character.DECIMAL_DIGIT_NUMBER.toInt() ||
                     type == Character.LETTER_NUMBER.toInt() ||
                     type == Character.OTHER_NUMBER.toInt()
             }

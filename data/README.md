@@ -13,14 +13,22 @@ retain that provenance and license. Existing machine-code conventions include
 the separate-work AddEsth/ADE and AddPs/PS2 mappings documented in the package's
 reference_identifiers source. They are preserved without adding aliases.
 
-`python-overrides.json` and `rust-overrides.json` preserve preexisting native
-tables where their accepted vocabulary/order differs. They were extracted from
-Python `91dd309` and Rust `ee6b0ca`. Every override must retain all corresponding
-canonical terms; the validator rejects lost aliases. Empty overrides mean no
-divergence. These are explicit compatibility exceptions, not alternate canons.
+`python-overrides.json` and `rust-overrides.json` could preserve native tables
+whose accepted vocabulary differs. Both are empty: the Python-only Arabic,
+German and Korean terms were moved into `reference-data.json` on 2026-12-10 so
+that every package accepts the same input (terms that would have changed a
+short display name were added as names, and two colliding Arabic short forms
+were dropped). Keep them empty; a package-only alias makes the cross-package
+parity check fail.
+
+`unicode-word-ranges.json` lists the code points whose Unicode general category
+is a letter, a mark or a number. Rust has no general-category lookup, so the
+generator embeds these ranges for the extractor's word-boundary rule; the other
+packages ask their runtime. Regenerate the file from a newer Unicode version
+only together with the runtimes the other packages are tested on.
 
 Run `python tools/generate_data.py` from the configured development environment
-to generate 75 native source files/regions; use `--check` to detect drift without
+to generate 76 native source files/regions; use `--check` to detect drift without
 writing. The generator needs Dart 3.11.4 and the pinned Ruff in
 tools/requirements.txt for reproducible formatting. The CI checks regeneration.
 Edit data here, preserve order, regenerate, run native and shared suites, and

@@ -378,7 +378,7 @@ final class ReferenceParser {
     final alternatives = filtered.where((candidate) => candidate != selected);
     return _BookResolution(
       ReferenceBookTokenMatch(
-        input: input.trim(),
+        input: input.trim().replaceAll(_whitespaceRunPattern, ' '),
         selected: selected,
         alternatives: alternatives,
       ),
@@ -425,9 +425,9 @@ final class _ParsedReference<T> {
 }
 
 final _flexibleVerseRangeRefPattern = RegExp(
-  r'^\s*(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*[-\u2013\u2014\u2015]\s*(.+?)\s*$',
+  r'^\s*(.+?)\s*(?<![0-9])(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*[-\u2013\u2014\u2015]\s*(.+?)\s*$',
 );
 final _sameChapterRangeEndPattern = RegExp(r'^(\d+[a-zA-Z]?)$');
 final _crossChapterRangeEndPattern = RegExp(r'^(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)$');
 final _crossBookRangeEndPattern =
-    RegExp(r'^(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)$');
+    RegExp(r'^(.+?)\s*(?<![0-9])(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)$');

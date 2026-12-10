@@ -27,6 +27,33 @@ Psalms chapters although `PS2` is an alias of Psalm 151, while `Psalm 151`
 names the book. A passage is split into book and coordinates only in front of
 a whole number, never between two digits.
 
+A book token is looked up as typed, then without periods, then without
+spaces. The first spelling that names a book in the requested language wins,
+so Spanish `1John` is found for `1 John` although only English spells it with
+the space. A reference needs a book of at least one character, and the chapter
+is a whole number: `12:3` and ` 1:3 ` are pattern mismatches, not book `1`.
+
+Whitespace is the Unicode White_Space set: U+0009-U+000D, U+0020, U+0085,
+U+00A0, U+1680, U+2000-U+200A, U+2028, U+2029, U+202F, U+205F and U+3000.
+U+001C-U+001F are not whitespace. Normalization turns the space separators
+(U+00A0, U+1680, U+2000-U+200A, U+202F, U+205F, U+3000) into U+0020 and keeps
+tabs and line breaks; parsing and extraction then treat every whitespace
+character as a plain space and ignore whitespace around the input.
+
+A run of digits is a number however long it is: `John 99999999999999999999:1`
+is `numeric_token_out_of_range`, not `invalid_numeric_token`. The shape of a
+reference, a verse selection or a label is judged before its numbers, so
+`1038-13ab` is a `pattern_mismatch`. Parsing a single verse from range syntax
+is a `pattern_mismatch`.
+
+Extraction never starts or ends a match inside a word. A word is a run of
+letters, marks and numbers of any script (Unicode general categories L, M and
+N) and the underscore, so `sus` is not found in `Jésus`. Chinese, Japanese
+and Korean characters (U+1100-U+11FF, U+2E80-U+2FFF, U+3040-U+30FF,
+U+3130-U+318F, U+3400-U+4DBF, U+4E00-U+9FFF, U+AC00-U+D7AF, U+F900-U+FAFF,
+U+20000-U+2FA1F) never join a word, because those scripts are written without
+spaces. An unpaired surrogate is a character of its own.
+
 Passages include whole books (`John`), chapters (`John 3`), chapter ranges,
 verse lists (`John 3:16,18-20,4:1`) and semicolon-separated sequences. Single
 chapter books (Obadiah, Philemon, 2/3 John, Jude) use configurable

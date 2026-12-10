@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -500,7 +501,7 @@ public sealed class ReferenceExtractor
     /// one word, so that a match may neither start nor end between them.
     /// </summary>
     /// <remarks>
-    /// Letters and numbers of every script count, so <c>sus</c> is not found
+    /// Letters, marks and numbers of every script count, so <c>sus</c> is not found
     /// inside <c>Jésus</c>. Chinese, Japanese and Korean text is written
     /// without spaces, so a character of those scripts never continues a word.
     /// </remarks>
@@ -538,7 +539,15 @@ public sealed class ReferenceExtractor
             return false;
         }
 
-        return char.IsLetter(source, index) || char.IsNumber(source, index);
+        if (char.IsLetter(source, index) || char.IsNumber(source, index))
+        {
+            return true;
+        }
+
+        UnicodeCategory category = CharUnicodeInfo.GetUnicodeCategory(source, index);
+        return category == UnicodeCategory.NonSpacingMark
+            || category == UnicodeCategory.SpacingCombiningMark
+            || category == UnicodeCategory.EnclosingMark;
     }
 
     private static bool IsEastAsian(int codePoint) =>

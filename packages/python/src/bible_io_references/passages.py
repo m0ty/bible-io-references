@@ -670,11 +670,7 @@ class PassageParser:
         def split_at(position: int) -> tuple[str, str] | None:
             book_token = value[:position].strip()
             body = value[position:].strip()
-            if (
-                not book_token
-                or book_token.endswith(("-", "\u2013", "\u2014", "\u2015"))
-                or _BODY_START_PATTERN.match(body) is None
-            ):
+            if not book_token or _BODY_START_PATTERN.match(body) is None:
                 return None
             return book_token, body
 

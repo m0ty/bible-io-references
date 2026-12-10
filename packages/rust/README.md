@@ -151,7 +151,8 @@ ranges use the crate's reversible extension, for example `JHN-ACT 21:25-1:2`.
 ## Extraction
 
 Extraction reports Rust-native UTF-8 byte ranges and preserves exact source
-text:
+text. The search windows (`max_lookbehind`, `max_lookahead`) count characters
+of the normalized text, so they reach equally far in every script:
 
 ```rust
 use bible_io_references::ReferenceExtractor;

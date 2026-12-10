@@ -226,3 +226,48 @@ The main groups:
 
 CI runs the check with Python and Rust as report-only packages until these are
 decided and fixed.
+
+## Cross-package alignment (2026-12-10)
+
+Every difference found by the parity check above was decided and fixed, and
+CI now fails on any difference in any of the six packages. The rules are in
+spec/reference-format.md and each package's changelog lists what changed for
+it. In short:
+
+- Aliases: the 142 Arabic, German and Korean terms that only Python accepted
+  are shared data. Arabic `مر` for Lamentations and `يو` for Joel were dropped
+  because they collided with Mark and John. No display name changed.
+- Whitespace is the Unicode White_Space set in every package; U+001C-U+001F
+  are not whitespace.
+- A book token is looked up as typed, then without periods, then without
+  spaces, and the first spelling that names a book in the requested language
+  wins.
+- Extraction word boundaries cover letters, marks and numbers of every script,
+  with the East Asian exception.
+- Error codes are the same in every package, including for malformed input.
+- Rust's reference grammar and alias lookup were rewritten to follow the
+  shared rules; its extraction windows count characters.
+
+Run on Linux with Dart 3.11.4, Python 3.13, Rust/Cargo 1.97.0 (and 1.85.0 for
+the minimum supported version), Node.js 22.23.5, .NET SDK 10.0.115 and
+OpenJDK 21.
+
+| Working directory | Command | Result |
+| --- | --- | --- |
+| root | parity check, seed 1 (commands in tools/parity/README.md) | 95,885 cases, **0 differences** in six packages (478 skipped for Rust) |
+| root | parity check, seed 2 | 95,974 cases, **0 differences** (484 skipped for Rust) |
+| root | parity check, seeds 11-13 and 21-23 at three times the size | about 157,600 cases each, **0 differences** |
+| root | `python tools/validate_shared.py` | 580 unique cases (33 new in tests/fixtures/cross_package_alignment.json) |
+| root | `python tools/generate_data.py --check` | 76 embedded data files verified |
+| root | `python -m pytest tools -q` | 3 passed |
+| packages/dart | `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos`, `dart test` | clean; **3,210 passed** (benchmarks skipped) |
+| packages/python | `ruff format --check .`, `python -m mypy src`, `python -m pytest -q` | clean; **3,327 passed** |
+| packages/rust | `cargo fmt --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test --all-features`, `cargo test --no-default-features`, `cargo doc`, `cargo package`, `cargo +1.85.0 check --all-features` | clean; **121 passed** with all features, 111 without default features |
+| packages/typescript | `npm run format:check`, `npm run typecheck`, `npm test`, `npm pack` | clean; **656 passed** |
+| packages/csharp | `dotnet format --verify-no-changes`, `dotnet build -c Release`, `dotnet test -c Release`, `dotnet test -c Release -f net8.0 -p:TestNetStandard=true`, `dotnet pack` | clean, 0 warnings; **711 passed** on .NET 8, .NET 10 and the .NET Standard build |
+| packages/kotlin | `./gradlew clean build centralBundle` | ktlint clean; **632 tests passed** |
+| root | `python tools/verify_packages.py <package>` for all six | every built package installed and exercised outside the checkout |
+
+The Rust runner skips two kinds of input (tools/parity/README.md): text with
+unpaired surrogates, and extraction with explicit windows over text with
+characters outside the Basic Multilingual Plane.

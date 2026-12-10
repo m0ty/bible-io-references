@@ -426,6 +426,19 @@ def main():
                 + (space() if chance(0.1) else ""),
             }
         )
+    # Small alphabets reach the corners of the grammar that realistic text
+    # rarely does: no book, a number at either edge, dangling separators.
+    pieces = ["John", "Jn", "1", "2", "12", "0", "999", "1000", "3a", "b"]
+    pieces += [" ", " ", ":", ":", ".", "-", "-", ",", ";", "\t", "\u0085", "\u3000"]
+    for _ in range(int(4000 * scale)):
+        text = "".join(pick(pieces) for _ in range(integer(1, 9)))
+        operation = pick(["ref", "ref", "verse", "range", "passage", "passage", "book"])
+        add({"op": operation, "text": text, "language": pick([None, None, "en", "es"])})
+        if chance(0.2):
+            add({"op": "label", "text": text})
+        if chance(0.3):
+            add({"op": "extract", "text": text, "language": None, "bare": chance(0.5)})
+
     add({"op": "ref", "text": "", "language": None})
     add({"op": "passage", "text": " ; ", "language": None})
     add({"op": "label", "text": ""})

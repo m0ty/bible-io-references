@@ -649,8 +649,8 @@ const _commonAutoLanguageWords = {'am', 'at', 'is', 'so'};
 /// Whether the characters before and at [index] belong to one word, so that
 /// a match may neither start nor end between them.
 ///
-/// Letters and numbers of every script count, so `sus` is not found inside
-/// `Jésus`. Chinese, Japanese and Korean text is written without spaces, so a
+/// Letters, marks and numbers of every script count, so `sus` is not found
+/// inside `Jésus`. Chinese, Japanese and Korean text is written without spaces, so a
 /// character of those scripts never continues a word.
 bool _formsWordContinuation(String source, int index) {
   final left = _codePointBefore(source, index);
@@ -681,7 +681,7 @@ int _codePointBefore(String source, int index) {
   return last;
 }
 
-final _unicodeWordPattern = RegExp(r'^[\p{L}\p{N}_]$', unicode: true);
+final _unicodeWordPattern = RegExp(r'^[\p{L}\p{M}\p{N}_]$', unicode: true);
 
 bool _isWordCodePoint(int codePoint) {
   if (codePoint < 0x80) {

@@ -99,7 +99,7 @@ For only the shared cases use `dart test test/compatibility_test.dart`,
 `python -m pytest packages/python/test/test_compatibility.py`,
 `cargo test --all-features --test compatibility -- --nocapture`, and
 `npx vitest run test/compatibility.test.ts` in the appropriate
-package/root directories. The Rust adapter prints its 547 case count, while
+package/root directories. The Rust adapter prints its 580 case count, while
 the other frameworks count individual fixture IDs. Rust's default tests omit
 the serde-based shared adapter; CI runs both feature configurations.
 

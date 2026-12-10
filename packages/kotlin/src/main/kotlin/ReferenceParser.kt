@@ -255,7 +255,7 @@ public class ReferenceParser
                     alternatives.add(candidate)
                 }
             }
-            return ReferenceBookTokenMatch(Text.trim(input), selected, alternatives)
+            return ReferenceBookTokenMatch(Text.collapseWhitespace(Text.trim(input)), selected, alternatives)
         }
 
         private fun rank(candidate: ReferenceBookCandidate): Int {
@@ -463,16 +463,16 @@ public class ReferenceParser
             private const val VERSE_TOKEN = "[0-9]+[a-zA-Z]?"
 
             private val versePattern: Pattern =
-                Pattern.compile("$S*($ANY+?)$S*([0-9]+)$S*[:.]$S*($VERSE_TOKEN)$S*")
+                Pattern.compile("$S*($ANY+?)$S*(?<![0-9])([0-9]+)$S*[:.]$S*($VERSE_TOKEN)$S*")
 
             private val flexibleRangePattern: Pattern =
-                Pattern.compile("$S*($ANY+?)$S*([0-9]+)$S*[:.]$S*($VERSE_TOKEN)$S*$DASH$S*($ANY+?)$S*")
+                Pattern.compile("$S*($ANY+?)$S*(?<![0-9])([0-9]+)$S*[:.]$S*($VERSE_TOKEN)$S*$DASH$S*($ANY+?)$S*")
 
             private val sameChapterRangeEnd: Pattern = Pattern.compile("($VERSE_TOKEN)")
 
             private val crossChapterRangeEnd: Pattern = Pattern.compile("([0-9]+)$S*[:.]$S*($VERSE_TOKEN)")
 
-            private val crossBookRangeEnd: Pattern = Pattern.compile("($ANY+?)$S*([0-9]+)$S*[:.]$S*($VERSE_TOKEN)")
+            private val crossBookRangeEnd: Pattern = Pattern.compile("($ANY+?)$S*(?<![0-9])([0-9]+)$S*[:.]$S*($VERSE_TOKEN)")
 
             private val standardParser: ReferenceParser by lazy { ReferenceParser() }
 

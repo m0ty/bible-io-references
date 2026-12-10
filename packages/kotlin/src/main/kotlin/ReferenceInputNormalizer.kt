@@ -131,11 +131,11 @@ public object ReferenceInputNormalizer {
     public fun normalize(input: String): String = if (isAlreadyNormalized(input)) input else normalizeDetailed(input).normalizedText
 
     /**
-     * Normalizes [input] for parsing: every whitespace character becomes a
-     * plain space, so the grammar only ever sees U+0020. The result has the
-     * same length as the normalized text.
+     * Normalizes [input] for parsing: surrounding whitespace is removed and
+     * every other whitespace character becomes a plain space, so the grammar
+     * only ever sees U+0020.
      */
-    internal fun normalizeForParsing(input: String): String = lineWhitespaceToSpace(normalize(input))
+    internal fun normalizeForParsing(input: String): String = Text.trim(lineWhitespaceToSpace(normalize(input)))
 
     /** Replaces tabs, line breaks and the other whitespace that normalization keeps. */
     internal fun lineWhitespaceToSpace(value: String): String {

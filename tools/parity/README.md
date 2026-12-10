@@ -77,8 +77,18 @@ python tools/parity/compare.py "$TMP/corpus.jsonl" dart="$TMP/dart.jsonl" \
 
 The corpus arguments are a seed and an optional size multiplier. Any subset of
 two or more packages can be compared. `--report-only NAME` lists a package's
-differences without failing the run; CI uses it for packages with known
-differences that are not fixed yet (see .github/workflows/ci.yml).
+differences without failing the run. CI does not use it: since 2026-12-10 all
+six packages agree and any difference fails the run.
+
+Besides realistic references, prose and identifiers, the corpus builds short
+strings from a small alphabet (a book, numbers, separators, whitespace). Those
+reach corners of the grammar that realistic text rarely does, such as input
+with no book or a dangling dash.
+
+Two kinds of input are skipped for Rust and reported as such: text with
+unpaired surrogates, which a Rust string cannot hold, and extraction with
+explicit search windows over text with characters outside the Basic
+Multilingual Plane, where Rust counts characters and the others UTF-16 units.
 
 CI runs the check on every push and pull request with seed 1, and nightly with
 a seed taken from the run, so new inputs are tried every night. A failing

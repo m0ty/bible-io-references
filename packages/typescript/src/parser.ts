@@ -259,6 +259,22 @@ function capture<T>(operation: () => Parsed<T>): ParseResult<T> {
 
 const VERSE = /^\s*(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*$/;
 const FLEXIBLE_RANGE = /^\s*(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*[-–—―]\s*(.+?)\s*$/;
+
+/**
+ * Runs a pattern whose first two groups are the book and the chapter, and
+ * rejects a match that splits a number between them: the chapter is a whole
+ * number, so `12:3` has no book. (A lookbehind would say the same, but older
+ * Safari cannot compile one.)
+ */
+function matchBookAndChapter(pattern: RegExp, normalized: string): RegExpExecArray | null {
+  const match = pattern.exec(normalized);
+  if (match === null) return null;
+  const book = match[1] as string;
+  const splitsNumber =
+    /[0-9]$/.test(book) && normalized.startsWith(book + (match[2] as string), match.index);
+  return splitsNumber ? null : match;
+}
+
 const SAME_CHAPTER_RANGE_END = /^(\d+[a-zA-Z]?)$/;
 const CROSS_CHAPTER_RANGE_END = /^(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)$/;
 const CROSS_BOOK_RANGE_END = /^(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)$/;
@@ -302,7 +318,7 @@ function parseReference(
   const normalized = normalizeForParsing(text);
   ensureReferenceIsNotEmpty(normalized);
   // Hand the normalized text and range match on, so neither is redone.
-  const rangeMatch = FLEXIBLE_RANGE.exec(normalized);
+  const rangeMatch = matchBookAndChapter(FLEXIBLE_RANGE, normalized);
   if (rangeMatch !== null) return parseRange(state, text, language, normalized, rangeMatch);
   return parseVerse(state, text, language, normalized);
 }
@@ -316,13 +332,13 @@ function parseVerse(
   const normalized = normalizedText ?? normalizeForParsing(text);
   ensureReferenceIsNotEmpty(normalized);
   const language = validateLanguage(state, languageInput);
-  if (FLEXIBLE_RANGE.test(normalized)) {
+  if (matchBookAndChapter(FLEXIBLE_RANGE, normalized) !== null) {
     throw new ReferenceParseError(
       "pattern_mismatch",
       "expected a single verse, found range syntax",
     );
   }
-  const match = VERSE.exec(normalized);
+  const match = matchBookAndChapter(VERSE, normalized);
   if (match === null) {
     throw new ReferenceParseError(
       "pattern_mismatch",
@@ -351,7 +367,7 @@ function parseRange(
   const normalized = normalizedText ?? normalizeForParsing(text);
   ensureReferenceIsNotEmpty(normalized);
   const language = validateLanguage(state, languageInput);
-  const match = normalizedMatch ?? FLEXIBLE_RANGE.exec(normalized);
+  const match = normalizedMatch ?? matchBookAndChapter(FLEXIBLE_RANGE, normalized);
   if (match === null) {
     throw new ReferenceParseError(
       "pattern_mismatch",
@@ -476,7 +492,7 @@ function resolveBookToken(
 
   const selected = filtered[0] as ReferenceBookCandidate;
   return new ReferenceBookTokenMatch({
-    input: trim(input),
+    input: collapseWhitespace(trim(input)),
     selected,
     alternatives: filtered.filter((candidate) => !candidate.equals(selected)),
   });

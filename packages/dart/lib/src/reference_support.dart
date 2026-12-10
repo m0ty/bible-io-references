@@ -1,17 +1,18 @@
 part of '../references.dart';
 
 final _verseRefPattern =
-    RegExp(r'^\s*(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*$');
+    RegExp(r'^\s*(.+?)\s*(?<![0-9])(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*$');
 
 /// Tabs, line breaks and the other whitespace that normalization keeps.
 final _lineWhitespacePattern = RegExp('[\\t-\\r\\u0085\\u2028\\u2029]');
 
-/// Normalizes [input] for parsing: every whitespace character becomes a
-/// plain space, so the grammar below only ever sees U+0020. The result has
-/// the same length as the normalized text.
+/// Normalizes [input] for parsing: surrounding whitespace is removed and
+/// every other whitespace character becomes a plain space, so the grammar
+/// below only ever sees U+0020.
 String _normalizeForParsing(String input) =>
     ReferenceInputNormalizer.normalize(input)
-        .replaceAll(_lineWhitespacePattern, ' ');
+        .replaceAll(_lineWhitespacePattern, ' ')
+        .trim();
 
 /// Compiled once: parsing collapses whitespace several times per input.
 final _whitespaceRunPattern = RegExp(r'\s+');

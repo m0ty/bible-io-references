@@ -579,8 +579,8 @@ const isAsciiLetter = (unit: number): boolean =>
  * Whether the characters before and at `index` belong to one word, so that a
  * match may neither start nor end between them.
  *
- * Letters and numbers of every script count, so `sus` is not found inside
- * `Jésus`. Chinese, Japanese and Korean text is written without spaces, so a
+ * Letters, marks and numbers of every script count, so `sus` is not found
+ * inside `Jésus`. Chinese, Japanese and Korean text is written without spaces, so a
  * character of those scripts never continues a word.
  */
 function formsWordContinuation(source: string, index: number): boolean {
@@ -610,7 +610,7 @@ function codePointBefore(source: string, index: number): number {
   return last;
 }
 
-const UNICODE_WORD = /^[\p{L}\p{N}_]$/u;
+const UNICODE_WORD = /^[\p{L}\p{M}\p{N}_]$/u;
 
 function isWordCodePoint(codePoint: number): boolean {
   if (codePoint < 0x80) {

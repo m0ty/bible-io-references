@@ -3,7 +3,7 @@
 This package implements shared spec **1.0.0** and matches the Dart package
 **2.0.0** (monorepo commit `9d82cb5`), including verse subdivisions, VerseLabel,
 the `jon` code for Jonah, `ReferenceParser::try_parse_book`, and Dart 2.0's
-faster extraction and passage parsing. All 547 shared fixtures execute in the
+faster extraction and passage parsing. All 580 shared fixtures execute in the
 native suite, and the monorepo's cross-package parity check
 (`examples/parity.rs`, tools/parity/README.md) compares its answers with every
 other package's. Dart 2.0 deprecated `findAll`, `linkify`,

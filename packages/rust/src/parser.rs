@@ -8,7 +8,7 @@ use std::{
 use crate::{
     Book, Language, ParseError, ParseErrorKind, Reference, VerseRange, VerseRef,
     language_data::aliases as localized_aliases,
-    normalize::{normalize as normalize_syntax, normalize_for_parsing},
+    normalize::normalize_for_parsing,
     reference::{MAX_CHAPTER_NUMBER, MAX_VERSE_NUMBER},
 };
 
@@ -180,9 +180,30 @@ impl ParseMetadata {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct CustomAlias {
+    /// Lowercase, whitespace-collapsed spelling of the alias.
     normalized: String,
+    /// The spellings under which the alias is found; see [`alias_keys`].
+    keys: Vec<String>,
     alias: Arc<str>,
     book: Book,
+}
+
+impl CustomAlias {
+    fn new(alias: String, book: Book) -> Result<Self, ParseError> {
+        let normalized = normalize_alias(&alias);
+        if normalized.is_empty() {
+            return Err(ParseError::new(
+                ParseErrorKind::EmptyBookToken,
+                "custom aliases must contain a book token",
+            ));
+        }
+        Ok(Self {
+            keys: alias_keys(&normalized),
+            normalized,
+            alias: Arc::from(alias),
+            book,
+        })
+    }
 }
 
 /// A parsed value paired with detection metadata.
@@ -283,18 +304,7 @@ impl ParserBuilder {
         }
         let mut aliases = Vec::new();
         for (alias, book) in self.aliases {
-            let key = normalize_book_term(&alias);
-            if key.is_empty() {
-                return Err(ParseError::new(
-                    ParseErrorKind::EmptyBookToken,
-                    "custom aliases must contain a book token",
-                ));
-            }
-            aliases.push(CustomAlias {
-                normalized: key,
-                alias: Arc::from(alias),
-                book,
-            });
+            aliases.push(CustomAlias::new(alias, book)?);
         }
 
         let mut aliases_by_language = Vec::new();
@@ -305,21 +315,7 @@ impl ParserBuilder {
                     "language-specific aliases cannot use auto mode",
                 ));
             }
-            let key = normalize_book_term(&alias);
-            if key.is_empty() {
-                return Err(ParseError::new(
-                    ParseErrorKind::EmptyBookToken,
-                    "custom aliases must contain a book token",
-                ));
-            }
-            aliases_by_language.push((
-                language,
-                CustomAlias {
-                    normalized: key,
-                    alias: Arc::from(alias),
-                    book,
-                },
-            ));
+            aliases_by_language.push((language, CustomAlias::new(alias, book)?));
         }
 
         Ok(ReferenceParser {
@@ -430,7 +426,7 @@ impl ReferenceParser {
             .aliases
             .iter()
             .chain(self.aliases_by_language.iter().map(|(_, alias)| alias))
-            .map(|alias| alias.normalized.chars().count())
+            .map(|alias| significant_len(&alias.normalized))
             .max()
             .unwrap_or(0);
         longest_bundled_alias().max(custom) * 2 + 8
@@ -482,12 +478,13 @@ impl ReferenceParser {
         input: &str,
         language: Language,
     ) -> Result<Parsed<Book>, ParseError> {
-        let normalized = checked_normalized_input(input)?;
-        let mut matches = Vec::new();
-        let book = self.resolve_book(&normalized, language, &mut matches)?;
+        let text = ParsingText::new(input)?;
+        self.validate_language(language)?;
+        let book_match = self.resolve_book(&text.text, language)?;
+        let book = book_match.selected.book;
         Ok(Parsed::new(
             book,
-            ParseMetadata::from_parts(normalized, matches),
+            ParseMetadata::from_parts(text.text, vec![book_match]),
         ))
     }
 
@@ -588,12 +585,13 @@ impl ReferenceParser {
         input: &str,
         language: Language,
     ) -> Result<Parsed<Reference>, ParseError> {
-        let normalized = checked_normalized_input(input)?;
-        if find_range_separator(&normalized).is_some() {
-            self.parse_normalized_range(&normalized, language)
+        let text = ParsingText::new(input)?;
+        if let Some(range) = text.match_range() {
+            self.validate_language(language)?;
+            self.parse_matched_range(&text, &range, language)
                 .map(|parsed| Parsed::new(Reference::Range(parsed.value), parsed.metadata))
         } else {
-            self.parse_normalized_verse(&normalized, language)
+            self.parse_normalized_verse(&text, language)
                 .map(|parsed| Parsed::new(Reference::Verse(parsed.value), parsed.metadata))
         }
     }
@@ -603,14 +601,7 @@ impl ReferenceParser {
         input: &str,
         language: Language,
     ) -> Result<Parsed<VerseRef>, ParseError> {
-        let normalized = checked_normalized_input(input)?;
-        if find_range_separator(&normalized).is_some() {
-            return Err(ParseError::new(
-                ParseErrorKind::PatternMismatch,
-                "expected a single verse, found range syntax",
-            ));
-        }
-        self.parse_normalized_verse(&normalized, language)
+        self.parse_normalized_verse(&ParsingText::new(input)?, language)
     }
 
     fn parse_range_detailed_inner(
@@ -618,56 +609,108 @@ impl ReferenceParser {
         input: &str,
         language: Language,
     ) -> Result<Parsed<VerseRange>, ParseError> {
-        let normalized = checked_normalized_input(input)?;
-        if find_range_separator(&normalized).is_none() {
+        let text = ParsingText::new(input)?;
+        self.validate_language(language)?;
+        let Some(range) = text.match_range() else {
             return Err(ParseError::new(
                 ParseErrorKind::PatternMismatch,
-                "expected a verse range, found no range separator",
+                "reference does not match the expected range format",
             ));
-        }
-        self.parse_normalized_range(&normalized, language)
+        };
+        self.parse_matched_range(&text, &range, language)
     }
 
     fn parse_normalized_verse(
         &self,
-        normalized: &str,
+        text: &ParsingText,
         language: Language,
     ) -> Result<Parsed<VerseRef>, ParseError> {
-        let mut matches = Vec::new();
-        let verse = self.parse_full_endpoint(normalized, language, &mut matches)?;
+        self.validate_language(language)?;
+        if text.match_range().is_some() {
+            return Err(ParseError::new(
+                ParseErrorKind::PatternMismatch,
+                "expected a single verse, found range syntax",
+            ));
+        }
+        let Some(verse) = text.match_verse() else {
+            return Err(ParseError::new(
+                ParseErrorKind::PatternMismatch,
+                "reference does not match the expected format",
+            ));
+        };
+        let source = text.text.as_str();
+        let chapter = parse_number(
+            &source[verse.chapter.clone()],
+            "chapter",
+            MAX_CHAPTER_NUMBER,
+        )?;
+        let (number, subdivision) = parse_verse_token(&source[verse.verse.clone()])?;
+        let book_match = self.resolve_book(&source[verse.book.clone()], language)?;
+        let value = checked_verse(book_match.selected.book, chapter, number, subdivision)?;
         Ok(Parsed::new(
-            verse,
+            value,
             ParseMetadata {
-                normalized_input: normalized.to_owned(),
-                book_matches: matches,
+                normalized_input: text.text.clone(),
+                book_matches: vec![book_match],
             },
         ))
     }
 
-    fn parse_normalized_range(
+    fn parse_matched_range(
         &self,
-        normalized: &str,
+        text: &ParsingText,
+        range: &RangeParts,
         language: Language,
     ) -> Result<Parsed<VerseRange>, ParseError> {
-        let separator = find_range_separator(normalized).ok_or_else(|| {
-            ParseError::new(ParseErrorKind::PatternMismatch, "missing range separator")
-        })?;
-        let start_text = &normalized[..separator];
-        let end_text = &normalized[separator + 1..];
-        if find_range_separator(end_text).is_some()
-            || start_text.trim().is_empty()
-            || end_text.trim().is_empty()
+        let source = text.text.as_str();
+        let start_chapter = parse_number(
+            &source[range.start.chapter.clone()],
+            "start chapter",
+            MAX_CHAPTER_NUMBER,
+        )?;
+        let (start_verse, start_subdivision) =
+            parse_verse_token(&source[range.start.verse.clone()])?;
+        let start_match = self.resolve_book(&source[range.start.book.clone()], language)?;
+        let start_book = start_match.selected.book;
+        let mut matches = vec![start_match];
+
+        // The end is a verse (`18`), a chapter and verse (`4:2`), or a whole
+        // reference (`Luke 1:2`), tried in that order.
+        let end_text = &source[range.end.clone()];
+        let end_book;
+        let end_chapter;
+        let end_verse_token;
+        if is_verse_token(end_text) {
+            end_book = start_book;
+            end_chapter = start_chapter;
+            end_verse_token = end_text;
+        } else if let Some(tail) =
+            match_tail(end_text.as_bytes(), 0).filter(|tail| tail.end == end_text.len())
         {
+            end_book = start_book;
+            end_chapter = parse_number(&end_text[tail.chapter], "end chapter", MAX_CHAPTER_NUMBER)?;
+            end_verse_token = &end_text[tail.verse];
+        } else if let Some(end) = match_book_and_tail(end_text) {
+            let end_match = self.resolve_book(&end_text[end.book.clone()], language)?;
+            end_book = end_match.selected.book;
+            matches.push(end_match);
+            end_chapter = parse_number(
+                &end_text[end.chapter.clone()],
+                "end chapter",
+                MAX_CHAPTER_NUMBER,
+            )?;
+            end_verse_token = &end_text[end.verse.clone()];
+        } else {
             return Err(ParseError::new(
                 ParseErrorKind::PatternMismatch,
-                "range must contain exactly two non-empty endpoints",
+                format!("range end {end_text:?} does not match the expected format"),
             ));
         }
+        let (end_verse, end_subdivision) = parse_verse_token(end_verse_token)?;
 
-        let mut matches = Vec::new();
-        let start = self.parse_full_endpoint(start_text, language, &mut matches)?;
-        let end = self.parse_range_end(end_text, start, language, &mut matches)?;
-        let range = VerseRange::new(start, end).map_err(|_| {
+        let start = checked_verse(start_book, start_chapter, start_verse, start_subdivision)?;
+        let end = checked_verse(end_book, end_chapter, end_verse, end_subdivision)?;
+        let value = VerseRange::new(start, end).map_err(|_| {
             let kind = if start.book() == end.book() {
                 ParseErrorKind::SameBookRangeNotAscending
             } else {
@@ -680,92 +723,17 @@ impl ReferenceParser {
         })?;
 
         Ok(Parsed::new(
-            range,
+            value,
             ParseMetadata {
-                normalized_input: normalized.to_owned(),
+                normalized_input: text.text.clone(),
                 book_matches: matches,
             },
         ))
     }
 
-    fn parse_full_endpoint(
-        &self,
-        input: &str,
-        language: Language,
-        matches: &mut Vec<BookMatch>,
-    ) -> Result<VerseRef, ParseError> {
-        let (left, verse_token) = split_coordinate(input)?;
-        let (book_token, chapter_token) = split_trailing_number(left, "chapter")?;
-        let book = self.resolve_book(book_token, language, matches)?;
-        let chapter = parse_number(chapter_token, "chapter", MAX_CHAPTER_NUMBER)?;
-        let (verse, subdivision) = parse_verse_token(verse_token)?;
-        VerseRef::new(book, chapter, verse)
-            .map(|value| {
-                value
-                    .with_subdivision(subdivision)
-                    .expect("validated subdivision")
-            })
-            .map_err(|error| {
-                ParseError::new(ParseErrorKind::NumericTokenOutOfRange, error.to_string())
-            })
-    }
-
-    fn parse_range_end(
-        &self,
-        input: &str,
-        start: VerseRef,
-        language: Language,
-        matches: &mut Vec<BookMatch>,
-    ) -> Result<VerseRef, ParseError> {
-        let trimmed = input.trim();
-        if is_verse_token(trimmed) {
-            let (verse, subdivision) = parse_verse_token(trimmed)?;
-            return VerseRef::new(start.book(), start.chapter(), verse)
-                .map(|value| {
-                    value
-                        .with_subdivision(subdivision)
-                        .expect("validated subdivision")
-                })
-                .map_err(|error| {
-                    ParseError::new(ParseErrorKind::NumericTokenOutOfRange, error.to_string())
-                });
-        }
-
-        let (left, verse_token) = split_coordinate(trimmed)?;
-        let (book_token, chapter_token) = split_trailing_number(left, "end chapter")?;
-        let book = if book_token.trim().is_empty() {
-            start.book()
-        } else {
-            self.resolve_book(book_token, language, matches)?
-        };
-        let chapter = parse_number(chapter_token, "end chapter", MAX_CHAPTER_NUMBER)?;
-        let (verse, subdivision) = parse_verse_token(verse_token)?;
-        VerseRef::new(book, chapter, verse)
-            .map(|value| {
-                value
-                    .with_subdivision(subdivision)
-                    .expect("validated subdivision")
-            })
-            .map_err(|error| {
-                ParseError::new(ParseErrorKind::NumericTokenOutOfRange, error.to_string())
-            })
-    }
-
-    fn resolve_book(
-        &self,
-        token: &str,
-        language: Language,
-        matches: &mut Vec<BookMatch>,
-    ) -> Result<Book, ParseError> {
-        let display_token = token.trim();
-        let key = normalize_book_term(display_token);
-        if key.is_empty() {
-            return Err(ParseError::new(
-                ParseErrorKind::EmptyBookToken,
-                "book token is empty after normalization",
-            ));
-        }
-
+    /// Rejects an explicit language that has neither bundled nor configured
+    /// aliases.
+    pub(crate) fn validate_language(&self, language: Language) -> Result<(), ParseError> {
         if !language.is_auto()
             && !language.is_parsing_supported()
             && !self
@@ -778,14 +746,29 @@ impl ReferenceParser {
                 format!("no aliases are registered for language {}", language.code()),
             ));
         }
+        Ok(())
+    }
 
-        let mut candidates = self.collect_candidates(display_token, &key, language);
+    /// Resolves a book token to its candidates, best first.
+    pub(crate) fn resolve_book(
+        &self,
+        token: &str,
+        language: Language,
+    ) -> Result<BookMatch, ParseError> {
+        let display_token = token.trim_matches(' ');
+        let mut candidates = self.lookup(display_token, language);
         if candidates.is_empty() {
-            // `II Cor`, `2nd Cor` and `Second Corinthians` all name `2 Cor`.
-            if let Some(numbered) = leading_ordinal_term(display_token) {
-                candidates =
-                    self.collect_candidates(&numbered, &normalize_book_term(&numbered), language);
-            }
+            return Err(ParseError::new(
+                ParseErrorKind::UnknownBook,
+                if language.is_auto() {
+                    format!("book token {display_token:?} did not match a known book")
+                } else {
+                    format!(
+                        "book token {display_token:?} is unknown for language {}",
+                        language.code()
+                    )
+                },
+            ));
         }
 
         let language_priority = self.language_priority();
@@ -799,20 +782,6 @@ impl ReferenceParser {
             });
             (custom_rank, language_rank, candidate.book)
         });
-        deduplicate_candidates(&mut candidates);
-        let Some(selected) = candidates.first().cloned() else {
-            return Err(ParseError::new(
-                ParseErrorKind::UnknownBook,
-                if language.is_auto() {
-                    format!("book token {display_token:?} did not match a known book")
-                } else {
-                    format!(
-                        "book token {display_token:?} is unknown for language {}",
-                        language.code()
-                    )
-                },
-            ));
-        };
 
         let ambiguity_candidates = if candidates.iter().any(|candidate| candidate.custom) {
             candidates
@@ -840,80 +809,99 @@ impl ReferenceParser {
             ));
         }
 
-        matches.push(BookMatch {
+        let mut candidates = candidates.into_iter();
+        let selected = candidates.next().expect("candidates are not empty");
+        Ok(BookMatch {
             token: display_token.to_owned(),
-            selected: selected.clone(),
-            alternatives: candidates.into_iter().skip(1).collect(),
-        });
-        Ok(selected.book)
+            selected,
+            alternatives: candidates.collect(),
+        })
     }
 
-    fn collect_candidates(&self, token: &str, key: &str, language: Language) -> Vec<BookCandidate> {
-        let mut candidates = Vec::new();
-        for alias in self.aliases.iter().filter(|alias| alias.normalized == key) {
-            candidates.push(BookCandidate {
-                book: alias.book,
-                alias: Arc::clone(&alias.alias),
-                language: None,
-                custom: true,
-            });
+    /// Returns the candidates for a book token that `language` allows.
+    ///
+    /// The spellings of the token are tried from the most to the least exact
+    /// (as typed, without periods, without spaces); the first one with an
+    /// accepted candidate wins, so a language's compact alias (`2Esd`) is
+    /// still found when another language spells the token exactly (`2 Esd`).
+    fn lookup(&self, token: &str, language: Language) -> Vec<BookCandidate> {
+        let normalized = normalize_alias(token);
+        if normalized.is_empty() {
+            return Vec::new();
         }
-
-        if language.is_auto() {
-            self.collect_auto_candidates(key, &mut candidates);
-        } else {
-            self.collect_language_candidates(language, key, &mut candidates);
+        let direct = self.lookup_normalized(&normalized, language);
+        if !direct.is_empty() {
+            return direct;
         }
+        // `II Cor`, `2nd Cor` and `Second Corinthians` all name `2 Cor`.
+        match leading_ordinal_term(&normalized) {
+            Some(numbered) => self.lookup_normalized(&numbered, language),
+            None => Vec::new(),
+        }
+    }
 
-        // A token ending in whitespace and a number, such as `Ps 2`, reads as
-        // a book followed by a chapter. It matches only aliases spelled with
+    fn lookup_normalized(&self, normalized: &str, language: Language) -> Vec<BookCandidate> {
+        let without_periods = normalized.replace('.', "");
+        // A token ending in a space and a number, such as `Ps 2`, reads as a
+        // book followed by a chapter. It matches only aliases spelled with
         // that space (`Psalm 151`), never a compact alias such as `PS2`.
-        if let Some(spaced) = trailing_spaced_number_term(token) {
-            candidates.retain(|candidate| spaced_book_term(&candidate.alias) == spaced);
-        }
-        candidates
-    }
-
-    fn collect_auto_candidates(&self, key: &str, candidates: &mut Vec<BookCandidate>) {
-        let mut languages = self.language_priority();
-        for language in self
-            .aliases_by_language
-            .iter()
-            .map(|(language, _)| *language)
-        {
-            if !language.is_auto() && !languages.contains(&language) {
-                languages.push(language);
+        let compact =
+            (!ends_with_spaced_number(&without_periods)).then(|| without_periods.replace(' ', ""));
+        let keys = [
+            Some(normalized),
+            Some(without_periods.as_str()),
+            compact.as_deref(),
+        ];
+        for key in keys.into_iter().flatten() {
+            let candidates = self.candidates_for_key(key, language);
+            if !candidates.is_empty() {
+                return candidates;
             }
         }
+        Vec::new()
+    }
 
-        // Configuration is intentional and therefore ranks ahead of every
-        // bundled alias, while language priority still breaks custom ties.
-        for &language in &languages {
-            for (_, alias) in self
-                .aliases_by_language
-                .iter()
-                .filter(|(alias_language, alias)| {
-                    *alias_language == language && alias.normalized == key
-                })
-            {
+    fn candidates_for_key(&self, key: &str, language: Language) -> Vec<BookCandidate> {
+        let explicit = (!language.is_auto()).then_some(language);
+        let mut candidates = Vec::new();
+        for alias in &self.aliases {
+            if alias.keys.iter().any(|alias_key| alias_key == key) {
                 candidates.push(BookCandidate {
                     book: alias.book,
                     alias: Arc::clone(&alias.alias),
-                    language: Some(language),
+                    language: None,
                     custom: true,
                 });
             }
         }
-        for &language in &languages {
-            if let Some(records) = bundled_index().get(key) {
-                candidates.extend(
-                    records
-                        .iter()
-                        .filter(|candidate| candidate.language == Some(language))
-                        .cloned(),
-                );
+        for (alias_language, alias) in &self.aliases_by_language {
+            if explicit.is_none_or(|language| language == *alias_language)
+                && alias.keys.iter().any(|alias_key| alias_key == key)
+            {
+                candidates.push(BookCandidate {
+                    book: alias.book,
+                    alias: Arc::clone(&alias.alias),
+                    language: Some(*alias_language),
+                    custom: true,
+                });
             }
         }
+        if let Some(records) = bundled_index().get(key) {
+            candidates.extend(
+                records
+                    .iter()
+                    .filter(|candidate| {
+                        explicit.is_none_or(|language| candidate.language == Some(language))
+                    })
+                    .cloned(),
+            );
+        }
+        // The first alias registered for a book and language names it.
+        let mut seen = HashSet::new();
+        candidates.retain(|candidate| {
+            seen.insert((candidate.book, candidate.language, candidate.custom))
+        });
+        candidates
     }
 
     fn language_priority(&self) -> Vec<Language> {
@@ -932,112 +920,173 @@ impl ReferenceParser {
         }
         languages
     }
+}
 
-    fn collect_language_candidates(
-        &self,
-        language: Language,
-        key: &str,
-        candidates: &mut Vec<BookCandidate>,
-    ) {
-        for (_, alias) in self
-            .aliases_by_language
-            .iter()
-            .filter(|(alias_language, alias)| {
-                *alias_language == language && alias.normalized == key
+/// Input prepared for the grammar: normalized, trimmed, and with every run
+/// of whitespace collapsed to one space.
+pub(crate) struct ParsingText {
+    pub(crate) text: String,
+}
+
+/// Byte ranges of the book, chapter and verse of one matched reference.
+#[derive(Clone, Debug)]
+struct VerseParts {
+    book: std::ops::Range<usize>,
+    chapter: std::ops::Range<usize>,
+    verse: std::ops::Range<usize>,
+}
+
+/// A matched range: its start and the text after the dash.
+#[derive(Clone, Debug)]
+struct RangeParts {
+    start: VerseParts,
+    end: std::ops::Range<usize>,
+}
+
+/// A matched `chapter:verse` tail and the offset just past it.
+#[derive(Clone, Debug)]
+struct Tail {
+    chapter: std::ops::Range<usize>,
+    verse: std::ops::Range<usize>,
+    end: usize,
+}
+
+impl ParsingText {
+    pub(crate) fn new(input: &str) -> Result<Self, ParseError> {
+        let text = normalize_for_parsing(input);
+        if text.is_empty() {
+            return Err(ParseError::new(
+                ParseErrorKind::EmptyReference,
+                "reference must not be empty",
+            ));
+        }
+        Ok(Self { text })
+    }
+
+    /// Matches `book chapter:verse`, the shortest book first.
+    fn match_verse(&self) -> Option<VerseParts> {
+        match_book_and_tail(&self.text)
+    }
+
+    /// Matches `book chapter:verse - end`, the shortest book first.
+    fn match_range(&self) -> Option<RangeParts> {
+        let source = self.text.as_bytes();
+        book_ends(&self.text).find_map(|book_end| {
+            let tail = match_tail(source, book_end)?;
+            let dash = skip_spaces(source, tail.end);
+            if source.get(dash) != Some(&b'-') {
+                return None;
+            }
+            let end = skip_spaces(source, dash + 1);
+            (end < source.len()).then_some(RangeParts {
+                start: VerseParts {
+                    book: 0..book_end,
+                    chapter: tail.chapter,
+                    verse: tail.verse,
+                },
+                end: end..source.len(),
             })
-        {
-            candidates.push(BookCandidate {
-                book: alias.book,
-                alias: Arc::clone(&alias.alias),
-                language: Some(language),
-                custom: true,
-            });
-        }
-
-        if let Some(records) = bundled_index().get(key) {
-            candidates.extend(
-                records
-                    .iter()
-                    .filter(|candidate| candidate.language == Some(language))
-                    .cloned(),
-            );
-        }
+        })
     }
 }
 
-fn checked_normalized_input(input: &str) -> Result<String, ParseError> {
-    let normalized = normalize_for_parsing(input);
-    if normalized.is_empty() {
-        return Err(ParseError::new(
-            ParseErrorKind::EmptyReference,
-            "reference must not be empty",
-        ));
-    }
-    Ok(normalized)
-}
-
-fn find_range_separator(input: &str) -> Option<usize> {
-    input
-        .match_indices('-')
-        .find_map(|(index, _)| split_coordinate(&input[..index]).is_ok().then_some(index))
-}
-
-fn split_coordinate(input: &str) -> Result<(&str, &str), ParseError> {
-    let separator = input
-        .char_indices()
-        .rev()
-        .find(|(_, character)| matches!(character, ':' | '.'))
-        .map(|(index, character)| (index, character.len_utf8()))
-        .ok_or_else(|| {
-            ParseError::new(
-                ParseErrorKind::MissingNumericToken,
-                "reference is missing a chapter/verse separator",
-            )
-        })?;
-    let left = &input[..separator.0];
-    let right = input[separator.0 + separator.1..].trim();
-    if right.is_empty() {
-        return Err(ParseError::new(
-            ParseErrorKind::MissingNumericToken,
-            "reference is missing a verse number",
-        ));
-    }
-    if !is_verse_token(right) {
-        return Err(ParseError::new(
-            ParseErrorKind::InvalidNumericToken,
-            format!("verse token {right:?} is not an integer"),
-        ));
-    }
-    Ok((left, right))
-}
-
-fn split_trailing_number<'a>(
-    input: &'a str,
-    component: &str,
-) -> Result<(&'a str, &'a str), ParseError> {
-    let trimmed = input.trim_end();
-    let digit_start = trimmed
-        .char_indices()
-        .rev()
-        .take_while(|(_, character)| character.is_ascii_digit())
-        .last()
+/// The offsets at which a book of at least one character may end. The
+/// chapter after it is a whole number, so a book never ends inside a number:
+/// `12:3` has no book.
+fn book_ends(text: &str) -> impl Iterator<Item = usize> + '_ {
+    let source = text.as_bytes();
+    text.char_indices()
+        .skip(1)
         .map(|(index, _)| index)
-        .ok_or_else(|| {
-            ParseError::new(
-                ParseErrorKind::MissingNumericToken,
-                format!("reference is missing a {component} number"),
-            )
-        })?;
-    Ok((&trimmed[..digit_start], &trimmed[digit_start..]))
+        .filter(|&index| !(source[index - 1].is_ascii_digit() && source[index].is_ascii_digit()))
 }
 
-fn parse_number(token: &str, component: &str, maximum: u16) -> Result<u16, ParseError> {
-    let value = token.parse::<u32>().map_err(|_| {
-        ParseError::new(
+fn skip_spaces(source: &[u8], mut index: usize) -> usize {
+    while source.get(index) == Some(&b' ') {
+        index += 1;
+    }
+    index
+}
+
+fn skip_digits(source: &[u8], mut index: usize) -> usize {
+    while source.get(index).is_some_and(u8::is_ascii_digit) {
+        index += 1;
+    }
+    index
+}
+
+/// Matches optional spaces, a chapter, `:` or `.`, and a verse with an
+/// optional subdivision letter, starting at `start`.
+fn match_tail(source: &[u8], start: usize) -> Option<Tail> {
+    if !source
+        .get(start)
+        .is_some_and(|byte| *byte == b' ' || byte.is_ascii_digit())
+    {
+        return None;
+    }
+    let chapter_start = skip_spaces(source, start);
+    let chapter_end = skip_digits(source, chapter_start);
+    if chapter_end == chapter_start {
+        return None;
+    }
+    let separator = skip_spaces(source, chapter_end);
+    if !matches!(source.get(separator), Some(b':' | b'.')) {
+        return None;
+    }
+    let verse_start = skip_spaces(source, separator + 1);
+    let mut verse_end = skip_digits(source, verse_start);
+    if verse_end == verse_start {
+        return None;
+    }
+    if source.get(verse_end).is_some_and(u8::is_ascii_alphabetic) {
+        verse_end += 1;
+    }
+    Some(Tail {
+        chapter: chapter_start..chapter_end,
+        verse: verse_start..verse_end,
+        end: verse_end,
+    })
+}
+
+/// Matches a whole `book chapter:verse` in `text`, the shortest book first.
+fn match_book_and_tail(text: &str) -> Option<VerseParts> {
+    let source = text.as_bytes();
+    book_ends(text).find_map(|book_end| {
+        match_tail(source, book_end)
+            .filter(|tail| tail.end == source.len())
+            .map(|tail| VerseParts {
+                book: 0..book_end,
+                chapter: tail.chapter,
+                verse: tail.verse,
+            })
+    })
+}
+
+fn checked_verse(
+    book: Book,
+    chapter: u16,
+    verse: u16,
+    subdivision: Option<char>,
+) -> Result<VerseRef, ParseError> {
+    VerseRef::new(book, chapter, verse)
+        .map(|value| {
+            value
+                .with_subdivision(subdivision)
+                .expect("validated subdivision")
+        })
+        .map_err(|error| ParseError::new(ParseErrorKind::NumericTokenOutOfRange, error.to_string()))
+}
+
+pub(crate) fn parse_number(token: &str, component: &str, maximum: u16) -> Result<u16, ParseError> {
+    if token.is_empty() || !token.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(ParseError::new(
             ParseErrorKind::InvalidNumericToken,
             format!("{component} token {token:?} is not an integer"),
-        )
-    })?;
+        ));
+    }
+    // A run of digits too long for an integer is still a number, only too
+    // large.
+    let value = token.parse::<u32>().unwrap_or(u32::MAX);
     if value == 0 {
         return Err(ParseError::new(
             ParseErrorKind::NonPositiveNumericToken,
@@ -1047,60 +1096,62 @@ fn parse_number(token: &str, component: &str, maximum: u16) -> Result<u16, Parse
     if value > u32::from(maximum) {
         return Err(ParseError::new(
             ParseErrorKind::NumericTokenOutOfRange,
-            format!("{component} {value} exceeds the sanity limit {maximum}"),
+            format!("{component} token {token:?} exceeds the sanity limit {maximum}"),
         ));
     }
     Ok(value as u16)
 }
 
-fn normalize_book_term(term: &str) -> String {
-    normalize_syntax(term)
+/// Lowercase spelling of a book term with single spaces.
+fn normalize_alias(term: &str) -> String {
+    normalize_for_parsing(term)
         .chars()
         .flat_map(char::to_lowercase)
-        .filter(|character| !character.is_whitespace() && *character != '.')
         .collect()
 }
 
-/// Case-folded, period-free form of a book term that keeps single spaces.
-fn spaced_book_term(term: &str) -> String {
-    normalize_syntax(term)
-        .chars()
-        .flat_map(char::to_lowercase)
-        .filter(|character| *character != '.')
-        .collect::<String>()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
+/// The spellings under which an alias is registered: as written, without
+/// periods, and without periods or spaces.
+fn alias_keys(normalized: &str) -> Vec<String> {
+    let without_periods = normalized.replace('.', "");
+    let compact = without_periods.replace(' ', "");
+    let mut keys = vec![normalized.to_owned()];
+    for key in [without_periods, compact] {
+        if !keys.contains(&key) {
+            keys.push(key);
+        }
+    }
+    keys
 }
 
-/// Returns the spaced form of `token` when it ends in a space and a number.
-fn trailing_spaced_number_term(token: &str) -> Option<String> {
-    let spaced = spaced_book_term(token);
-    let (name, number) = spaced.rsplit_once(' ')?;
-    (!name.is_empty()
-        && !number.is_empty()
-        && number.chars().all(|character| character.is_ascii_digit()))
-    .then_some(spaced)
+/// Whether `term` ends in a space followed by a number.
+fn ends_with_spaced_number(term: &str) -> bool {
+    let name = term.trim_end_matches(|character: char| character.is_ascii_digit());
+    name.len() < term.len() && name.ends_with(' ')
 }
 
 /// Rewrites a spelled-out, ordinal, or Roman leading book number as a digit.
-fn leading_ordinal_term(token: &str) -> Option<String> {
-    let spaced = spaced_book_term(token);
-    let (prefix, name) = spaced.split_once(' ')?;
-    let number = match prefix {
-        "first" | "1st" | "i" => 1,
-        "second" | "2nd" | "ii" => 2,
-        "third" | "3rd" | "iii" => 3,
-        "fourth" | "4th" | "iv" => 4,
-        _ => return None,
-    };
-    Some(format!("{number} {name}"))
-}
-
-fn deduplicate_candidates(candidates: &mut Vec<BookCandidate>) {
-    let mut seen = HashSet::new();
-    candidates
-        .retain(|candidate| seen.insert((candidate.book, candidate.language, candidate.custom)));
+fn leading_ordinal_term(normalized: &str) -> Option<String> {
+    const ORDINALS: &[(&str, u8)] = &[
+        ("first", 1),
+        ("second", 2),
+        ("third", 3),
+        ("fourth", 4),
+        ("1st", 1),
+        ("2nd", 2),
+        ("3rd", 3),
+        ("4th", 4),
+        ("iii", 3),
+        ("ii", 2),
+        ("iv", 4),
+        ("i", 1),
+    ];
+    ORDINALS.iter().find_map(|&(prefix, number)| {
+        let rest = normalized.strip_prefix(prefix)?;
+        let rest = rest.strip_prefix('.').unwrap_or(rest);
+        let name = rest.trim_start_matches(' ');
+        (name.len() < rest.len() && !name.is_empty()).then(|| format!("{number} {name}"))
+    })
 }
 
 /// Return every bundled automatic-detection alias that can resolve to
@@ -1120,7 +1171,8 @@ pub fn auto_language_collisions() -> &'static BTreeMap<String, Vec<Book>> {
                 .collect::<Vec<_>>();
             books.sort_unstable();
             books.dedup();
-            if books.len() > 1 {
+            // Each collision is listed once, under its compact spelling.
+            if books.len() > 1 && !alias.contains([' ', '.']) {
                 collisions.insert(alias.clone(), books);
             }
         }
@@ -1140,12 +1192,15 @@ fn longest_bundled_alias() -> usize {
     *LONGEST.get_or_init(|| {
         bundled_index()
             .keys()
-            .map(|key| key.chars().count())
+            .map(|key| significant_len(key))
             .max()
             .unwrap_or(0)
     })
 }
 
+/// Every bundled alias under each of its spellings, in registration order:
+/// English names, codes and aliases, then each language's names and
+/// abbreviations.
 fn bundled_index() -> &'static HashMap<String, Vec<BookCandidate>> {
     static INDEX: OnceLock<HashMap<String, Vec<BookCandidate>>> = OnceLock::new();
     INDEX.get_or_init(|| {
@@ -1177,15 +1232,25 @@ fn register_bundled_alias(
     book: Book,
     language: Language,
 ) {
-    index
-        .entry(normalize_book_term(alias))
-        .or_default()
-        .push(BookCandidate {
-            book,
-            alias: Arc::from(alias),
-            language: Some(language),
-            custom: false,
-        });
+    let normalized = normalize_alias(alias);
+    if normalized.is_empty() {
+        return;
+    }
+    for key in alias_keys(&normalized) {
+        let candidates = index.entry(key).or_default();
+        // The first alias registered for a book and language names it.
+        if !candidates
+            .iter()
+            .any(|existing| existing.book == book && existing.language == Some(language))
+        {
+            candidates.push(BookCandidate {
+                book,
+                alias: Arc::from(alias),
+                language: Some(language),
+                custom: false,
+            });
+        }
+    }
 }
 
 // Common English names and abbreviations supplement the compact codes. This

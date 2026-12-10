@@ -5,17 +5,28 @@ skip may hide a failed contract case. Native suites supplement these fixtures.
 
 Errors normalize to stable existing codes for empty input, unknown books,
 numeric bounds and descending ranges. Identifier parser errors use the existing
-identifier codes. Malformed syntax can have component-specific diagnostic
-precedence; fixtures use an `invalid_reference` semantic category when exact
-codes legitimately differ. This category requires failure, never a success.
+identifier codes. Fixtures may use an `invalid_reference` semantic category,
+which requires failure, never a success.
+
+The cross-package parity check (tools/parity) runs the same generated inputs
+through every package and requires identical results, including error codes,
+metadata and extraction spans. No package is the reference; a difference is
+resolved by deciding the rule, writing it in reference-format.md, adding
+fixtures and changing every package that disagrees.
 
 Source spans use native offsets: UTF-16 units in Dart, TypeScript, C# and Kotlin, Unicode
 code points in Python, UTF-8 bytes in Rust. Shared extraction cases compare exact source text
 and parsed passages, avoiding artificial offset conversions. Native tests cover
-offset correctness.
+offset correctness. The extractor's search windows count the same native unit,
+except in Rust, where they count characters so that a window reaches equally
+far in every script; windows therefore differ between packages only for text
+with characters outside the Basic Multilingual Plane. Rust strings cannot hold
+unpaired surrogates, so the parity check skips such inputs for Rust.
 
-Existing Python/Rust extra aliases and punctuation are preserved; a common alias
-must retain its documented resolution. Rust accepts underscore locale tags,
+Every package accepts the same book names and abbreviations: the aliases that
+only Python used to accept are part of the shared data, except the Arabic
+short forms `مر` for Lamentations and `يو` for Joel, which collided with Mark
+and John and were dropped (`مرا` and `يؤ` remain). Rust accepts underscore locale tags,
 offers FromStr/convenience parsing and a hyphenated CLI, and gates JSON behind
 serde. Dart legacy helpers retain their older grammar. These conventions are
 intentional. Pre-migration Python/Rust do not support Dart 1.2 subdivisions or

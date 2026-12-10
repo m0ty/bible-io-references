@@ -7,12 +7,12 @@ and shared compatibility fixtures.
 
 | Language | Package | Version | Shared spec | Shared cases |
 | --- | --- | --- | --- | --- |
-| [Dart](packages/dart/README.md) | `bible_io_references` | 2.0.0 | 1.0.0 | 547 passing |
-| [Python](packages/python/README.md) | `bible-io-references` | 2.0.0 | 1.0.0 | 547 passing |
-| [Rust](packages/rust/README.md) | `bible-io-references` | 2.0.0 | 1.0.0 | 547 passing |
-| [TypeScript](packages/typescript/README.md) | `bible-io-references` (npm) | 2.0.0 | 1.0.0 | 547 passing |
-| [C#](packages/csharp/README.md) | `BibleIO.References` (NuGet) | 2.0.0 | 1.0.0 | 547 passing |
-| [Kotlin](packages/kotlin/README.md) | `io.github.m0ty:bible-io-references` (Maven Central) | 2.0.0 | 1.0.0 | 547 passing |
+| [Dart](packages/dart/README.md) | `bible_io_references` | 2.0.0 | 1.0.0 | 580 passing |
+| [Python](packages/python/README.md) | `bible-io-references` | 2.0.0 | 1.0.0 | 580 passing |
+| [Rust](packages/rust/README.md) | `bible-io-references` | 2.0.0 | 1.0.0 | 580 passing |
+| [TypeScript](packages/typescript/README.md) | `bible-io-references` (npm) | 2.0.0 | 1.0.0 | 580 passing |
+| [C#](packages/csharp/README.md) | `BibleIO.References` (NuGet) | 2.0.0 | 1.0.0 | 580 passing |
+| [Kotlin](packages/kotlin/README.md) | `io.github.m0ty:bible-io-references` (Maven Central) | 2.0.0 | 1.0.0 | 580 passing |
 
 Dart, Python and Rust versions and registry identities are preserved from the
 original repositories. The TypeScript package is new in this monorepo and has
@@ -60,7 +60,7 @@ without enforcing any particular canon or versification.
 Start with [development](docs/development.md) and [agent instructions](AGENTS.md).
 Changes to shared behavior require a [specification](spec/README.md) update,
 [fixtures](tests/README.md), and matching native implementations. Existing native
-tests are preserved. The 547 shared cases execute against the actual public
+tests are preserved. The 580 shared cases execute against the actual public
 libraries in each language, including JSON round trips and stable error semantics.
 
 Canonical book/language data lives in [data/](data/README.md); checked-in native

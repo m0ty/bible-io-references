@@ -65,11 +65,11 @@ public sealed class ReferenceParser
     private const string VerseToken = "[0-9]+[a-zA-Z]?";
 
     private static readonly Regex VersePattern = new Regex(
-        $@"^{S}*({Any}+?){S}*([0-9]+){S}*[:.]{S}*({VerseToken}){S}*\z",
+        $@"^{S}*({Any}+?){S}*(?<![0-9])([0-9]+){S}*[:.]{S}*({VerseToken}){S}*\z",
         RegexOptions.CultureInvariant);
 
     private static readonly Regex FlexibleRangePattern = new Regex(
-        $@"^{S}*({Any}+?){S}*([0-9]+){S}*[:.]{S}*({VerseToken}){S}*{Dash}{S}*({Any}+?){S}*\z",
+        $@"^{S}*({Any}+?){S}*(?<![0-9])([0-9]+){S}*[:.]{S}*({VerseToken}){S}*{Dash}{S}*({Any}+?){S}*\z",
         RegexOptions.CultureInvariant);
 
     private static readonly Regex SameChapterRangeEnd = new Regex(
@@ -81,7 +81,7 @@ public sealed class ReferenceParser
         RegexOptions.CultureInvariant);
 
     private static readonly Regex CrossBookRangeEnd = new Regex(
-        $@"^({Any}+?){S}*([0-9]+){S}*[:.]{S}*({VerseToken})\z",
+        $@"^({Any}+?){S}*(?<![0-9])([0-9]+){S}*[:.]{S}*({VerseToken})\z",
         RegexOptions.CultureInvariant);
 
     private static readonly Lazy<ReferenceParser> StandardParser =
@@ -330,7 +330,7 @@ public sealed class ReferenceParser
 
         ReferenceBookCandidate selected = filtered[0];
         filtered.RemoveAll(candidate => candidate.Equals(selected));
-        match = new ReferenceBookTokenMatch(Text.Trim(input), selected, filtered);
+        match = new ReferenceBookTokenMatch(Text.CollapseWhitespace(Text.Trim(input)), selected, filtered);
         return null;
     }
 

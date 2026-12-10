@@ -4,6 +4,8 @@
 // rather than general Unicode NFKD normalization. It keeps letter case and
 // whitespace runs unchanged.
 
+import { trim } from "./text.js";
+
 /** A half-open UTF-16 source span `[start, end)`. */
 export interface ReferenceInputSpan {
   /** Inclusive UTF-16 start offset. */
@@ -30,14 +32,14 @@ export function normalizeReferenceInput(input: string): string {
 const LINE_WHITESPACE = /[\t-\r\u0085\u2028\u2029]/g;
 
 /**
- * Normalizes `input` for parsing: every whitespace character becomes a plain
- * space, so the grammar only ever sees U+0020. The result has the same length
- * as the normalized text.
+ * Normalizes `input` for parsing: surrounding whitespace is removed and every
+ * other whitespace character becomes a plain space, so the grammar only ever
+ * sees U+0020.
  *
  * @internal
  */
 export function normalizeForParsing(input: string): string {
-  return normalizeReferenceInput(input).replace(LINE_WHITESPACE, " ");
+  return trim(normalizeReferenceInput(input).replace(LINE_WHITESPACE, " "));
 }
 
 /**

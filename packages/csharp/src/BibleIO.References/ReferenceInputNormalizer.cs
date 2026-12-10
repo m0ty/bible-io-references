@@ -173,11 +173,11 @@ public static class ReferenceInputNormalizer
     }
 
     /// <summary>
-    /// Normalizes <paramref name="input"/> for parsing: every whitespace
-    /// character becomes a plain space, so the grammar only ever sees U+0020.
-    /// The result has the same length as the normalized text.
+    /// Normalizes <paramref name="input"/> for parsing: surrounding whitespace
+    /// is removed and every other whitespace character becomes a plain space,
+    /// so the grammar only ever sees U+0020.
     /// </summary>
-    internal static string NormalizeForParsing(string input) => LineWhitespaceToSpace(Normalize(input));
+    internal static string NormalizeForParsing(string input) => Text.Trim(LineWhitespaceToSpace(Normalize(input)));
 
     /// <summary>Replaces tabs, line breaks and the other whitespace that normalization keeps.</summary>
     internal static string LineWhitespaceToSpace(string value)

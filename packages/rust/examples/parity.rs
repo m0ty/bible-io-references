@@ -114,6 +114,11 @@ fn evaluate(case: &Value, parsers: &mut HashMap<String, ReferenceParser>) -> Val
             let mut extractor =
                 ReferenceExtractor::from_parser(PassageParser::from_reference_parser(parser))
                     .with_include_bare_books(case["bare"].as_bool().unwrap());
+            // Windows count characters here and UTF-16 units elsewhere; the
+            // two differ only for characters outside the basic plane.
+            if case["behind"].is_u64() && text.chars().any(|character| character.len_utf16() > 1) {
+                return json!({"skip": "search windows count characters, not UTF-16 units"});
+            }
             if let Some(behind) = case["behind"].as_u64() {
                 extractor = extractor
                     .with_max_lookbehind(behind as usize)

@@ -11,7 +11,7 @@ use crate::{
     Book, BookMatch, Language, ParseError, ParseErrorKind, ParseMetadata, Parsed, Reference,
     ReferenceParser, VerseRange, VerseRef,
     normalize::normalize_for_parsing,
-    parser::significant_len,
+    parser::{parse_number, significant_len},
     reference::{MAX_CHAPTER_NUMBER, MAX_VERSE_NUMBER},
 };
 
@@ -894,18 +894,37 @@ fn parse_verse_selection(
         ));
     }
 
-    let (start_chapter, start_verse, start_subdivision) =
-        parse_selection_endpoint(start_text, default_chapter, "start")?;
+    // The whole selection must be well formed before any number is judged.
+    let mismatch = || {
+        ParseError::new(
+            ParseErrorKind::PatternMismatch,
+            format!("verse selection {input:?} does not match expected format"),
+        )
+    };
+    let (start_chapter_token, start_verse_token) =
+        split_selection_endpoint(start_text).ok_or_else(mismatch)?;
+    let end_tokens = end_text
+        .map(|end_text| split_selection_endpoint(end_text).ok_or_else(mismatch))
+        .transpose()?;
+
+    let start_chapter = match start_chapter_token {
+        Some(token) => parse_number(token, "start chapter", MAX_CHAPTER_NUMBER)?,
+        None => default_chapter,
+    };
+    let (start_verse, start_subdivision) = crate::parser::parse_verse_token(start_verse_token)?;
     let start = VerseRef::new(book, start_chapter, start_verse)
         .expect("parsed chapter and verse coordinates are valid")
         .with_subdivision(start_subdivision)
         .expect("validated subdivision");
 
-    let Some(end_text) = end_text else {
+    let Some((end_chapter_token, end_verse_token)) = end_tokens else {
         return Ok(Reference::Verse(start));
     };
-    let (end_chapter, end_verse, end_subdivision) =
-        parse_selection_endpoint(end_text, start_chapter, "end")?;
+    let end_chapter = match end_chapter_token {
+        Some(token) => parse_number(token, "end chapter", MAX_CHAPTER_NUMBER)?,
+        None => start_chapter,
+    };
+    let (end_verse, end_subdivision) = crate::parser::parse_verse_token(end_verse_token)?;
     let end = VerseRef::new(book, end_chapter, end_verse)
         .expect("parsed chapter and verse coordinates are valid")
         .with_subdivision(end_subdivision)
@@ -919,56 +938,12 @@ fn parse_verse_selection(
     Ok(Reference::Range(range))
 }
 
-fn parse_selection_endpoint(
-    input: &str,
-    default_chapter: u16,
-    position: &str,
-) -> Result<(u16, u16, Option<char>), ParseError> {
+/// Splits `16`, `16a` or `3:16` into its optional chapter and verse tokens.
+fn split_selection_endpoint(input: &str) -> Option<(Option<&str>, &str)> {
     if let Some((chapter, verse)) = split_coordinate_once(input) {
-        if verse.contains([':', '.']) || !crate::parser::is_verse_token(verse) {
-            return Err(ParseError::new(
-                ParseErrorKind::PatternMismatch,
-                format!("verse selection endpoint {input:?} does not match expected format"),
-            ));
-        }
-        let (verse, subdivision) = crate::parser::parse_verse_token(verse)?;
-        return Ok((
-            parse_number(chapter, &format!("{position} chapter"), MAX_CHAPTER_NUMBER)?,
-            verse,
-            subdivision,
-        ));
+        return crate::parser::is_verse_token(verse).then_some((Some(chapter), verse));
     }
-
-    if !crate::parser::is_verse_token(input) {
-        return Err(ParseError::new(
-            ParseErrorKind::PatternMismatch,
-            format!("verse selection endpoint {input:?} does not match expected format"),
-        ));
-    }
-    let (verse, subdivision) = crate::parser::parse_verse_token(input)?;
-    Ok((default_chapter, verse, subdivision))
-}
-
-fn parse_number(token: &str, component: &str, maximum: u16) -> Result<u16, ParseError> {
-    let value = token.parse::<u32>().map_err(|_| {
-        ParseError::new(
-            ParseErrorKind::InvalidNumericToken,
-            format!("{component} token {token:?} is not an integer"),
-        )
-    })?;
-    if value == 0 {
-        return Err(ParseError::new(
-            ParseErrorKind::NonPositiveNumericToken,
-            format!("{component} must be greater than zero"),
-        ));
-    }
-    if value > u32::from(maximum) {
-        return Err(ParseError::new(
-            ParseErrorKind::NumericTokenOutOfRange,
-            format!("{component} {value} exceeds the sanity limit {maximum}"),
-        ));
-    }
-    Ok(value as u16)
+    crate::parser::is_verse_token(input).then_some((None, input))
 }
 
 fn format_compact_selection(

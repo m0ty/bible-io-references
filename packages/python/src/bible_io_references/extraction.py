@@ -8,6 +8,7 @@ then mapped back to the exact original source slice before it is returned.
 from __future__ import annotations
 
 import re
+import unicodedata
 import warnings
 from bisect import bisect_right
 from collections.abc import Callable
@@ -847,7 +848,12 @@ def _is_automatic_language(language: Language) -> bool:
 def _forms_word_continuation(left: str, right: str) -> bool:
     if _is_east_asian(left) or _is_east_asian(right):
         return False
-    return (left.isalnum() or left == "_") and (right.isalnum() or right == "_")
+    return _is_word_character(left) and _is_word_character(right)
+
+
+def _is_word_character(character: str) -> bool:
+    # Letters, marks and numbers of every script, and the underscore.
+    return character == "_" or unicodedata.category(character)[0] in "LMN"
 
 
 def _is_east_asian(character: str) -> bool:
