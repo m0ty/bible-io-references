@@ -8,6 +8,8 @@ pytest and Vitest expose each fixture ID as a native test name. Failures show or
 expected values/errors and actual values. No language allowlists are used.
 C# `tests/BibleIO.References.Tests/CompatibilityTests.cs` runs the same cases,
 one xUnit test per fixture ID.
+Kotlin `src/test/kotlin/CompatibilityTest.kt` runs them as one JUnit dynamic
+test per fixture ID.
 
 Fixtures are JSON arrays conforming to schemas/fixture.schema.json (JSON Schema
 2020-12). Each case has a globally unique id, operation, input object, exactly

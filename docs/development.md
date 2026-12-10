@@ -17,6 +17,12 @@ Windows and runs its tests on .NET 8 and .NET 10, plus once against the
 fetches the test dependencies; the library itself has no dependencies on
 .NET 8 and only System.Text.Json on .NET Standard 2.0.
 
+The Kotlin package needs JDK 17 or later to run its Gradle build (CI uses 21);
+the Gradle wrapper in packages/kotlin downloads Gradle and the Kotlin compiler.
+The library is compiled for Java 8 and checked against the Android API level 21
+signatures, and its only dependency is the Kotlin standard library. CI builds
+it on Linux and Windows and also runs the tests on a Java 8 runtime.
+
 From the repository root:
 
 ```sh
@@ -42,10 +48,12 @@ Keep constructors, imports, registry names, old wire shapes and language-specifi
 aliases compatible. Breaking changes require a deliberate versioned contract.
 
 For data changes edit data/reference-data.json (or a justified native override),
-run `python tools/generate_data.py`, then validate and run all five suites.
+run `python tools/generate_data.py`, then validate and run all six suites.
 Do not edit generated language maps or enum/identifier regions manually; that
 includes everything under packages/typescript/src/generated/ and the `*.g.cs`
-files under packages/csharp.
+files under packages/csharp, plus the marked region of
+packages/kotlin/src/main/kotlin/BibleBook.kt and everything under
+packages/kotlin/src/main/kotlin/generated/.
 The generator requires the SDK/formatter versions stated above. Use
 `python tools/generate_data.py --check` before committing.
 

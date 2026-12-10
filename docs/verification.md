@@ -173,3 +173,23 @@ generated references, passages, prose extraction (including bare books,
 custom parsers and look-around bounds), normalization spans, OSIS/USFM
 identifiers, verse labels and language names. It compares values, error
 codes, parse metadata and UTF-16 offsets.
+
+## Kotlin package (added 2026-12-10)
+
+Verified on Linux with OpenJDK 21, Gradle 9.9.3 (wrapper), Kotlin 2.3.21,
+Dart 3.11.4 and Python 3.13. The Java 8 test run and Windows are configured in
+CI but were not run locally (no JDK 8 was available). The release workflow's
+signing and upload to the Central Portal have not been run.
+
+| Working directory | Command | Result |
+| --- | --- | --- |
+| root | `python tools/generate_data.py --check` | 75 embedded data files verified |
+| root | `python tools/validate_shared.py` | 547 unique cases; six packages declare spec 1.0.0 |
+| root | `python -m unittest discover -s tools -p 'test_*.py'` | 3 tooling regression tests passed |
+| root | `python tools/check_release.py kotlin kotlin-v2.0.0` | Tag and version verified |
+| packages/kotlin | `./gradlew clean build centralBundle` | ktlint clean; 0 warnings (warnings are errors); **599 tests passed**, including all **547 shared cases** and the Java API test; Android API 21 signature check passed; Javadoc built with no undocumented public members |
+| root | `python tools/verify_packages.py kotlin` | Maven artifacts inspected (Java 8 class files, Kotlin standard library as the one dependency); a Java application outside the checkout resolved the staged module and verified 12 localized packs |
+| packages/kotlin | parity commands in testing.md, seed 1, then seeds 2 and 3 at size 3 | **364,696 observations, 0 differences** from Dart 2.0.0 |
+
+The parity corpus is the one described for C# above. The Android signature
+check was confirmed to fail on a deliberate use of `java.util.Optional`.

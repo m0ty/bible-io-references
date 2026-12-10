@@ -20,7 +20,7 @@ canonical terms; the validator rejects lost aliases. Empty overrides mean no
 divergence. These are explicit compatibility exceptions, not alternate canons.
 
 Run `python tools/generate_data.py` from the configured development environment
-to generate 61 native source files/regions; use `--check` to detect drift without
+to generate 75 native source files/regions; use `--check` to detect drift without
 writing. The generator needs Dart 3.11.4 and the pinned Ruff in
 tools/requirements.txt for reproducible formatting. The CI checks regeneration.
 Edit data here, preserve order, regenerate, run native and shared suites, and
@@ -28,6 +28,10 @@ review behavioral changes.
 
 Generated C# tables (packages/csharp/src/BibleIO.References/Generated/, 14
 files, canonical tables without overrides) are checked in like the others.
+Generated Kotlin tables (the enum region in
+packages/kotlin/src/main/kotlin/BibleBook.kt and 13 files under
+packages/kotlin/src/main/kotlin/generated/, canonical tables without overrides)
+are checked in the same way.
 Generated Dart constants, Python tuples/dictionaries, Rust static arrays, and
 TypeScript modules (packages/typescript/src/generated/, 14 files, canonical
 tables without overrides) are checked in and included in package builds. There is no runtime JSON loading

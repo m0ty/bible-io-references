@@ -1,7 +1,7 @@
 # BibleIO References
 
 Parse, format, serialize, and extract multilingual Bible references and rich
-passage expressions in Dart, Python, Rust, TypeScript, and C#. This monorepo keeps independent
+passage expressions in Dart, Python, Rust, TypeScript, C#, and Kotlin. This monorepo keeps independent
 native packages aligned through one behavioral specification, canonical data,
 and shared compatibility fixtures.
 
@@ -12,6 +12,7 @@ and shared compatibility fixtures.
 | [Rust](packages/rust/README.md) | `bible-io-references` | 2.0.0 | 1.0.0 | 547 passing |
 | [TypeScript](packages/typescript/README.md) | `bible-io-references` (npm) | 2.0.0 | 1.0.0 | 547 passing |
 | [C#](packages/csharp/README.md) | `BibleIO.References` (NuGet) | 2.0.0 | 1.0.0 | 547 passing |
+| [Kotlin](packages/kotlin/README.md) | `io.github.m0ty:bible-io-references` (Maven Central) | 2.0.0 | 1.0.0 | 547 passing |
 
 Dart, Python and Rust versions and registry identities are preserved from the
 original repositories. The TypeScript package is new in this monorepo and has
@@ -22,6 +23,10 @@ differ from this checkout. Select new package versions before releasing.
 The C# package is also new in this monorepo and has **not yet been published**
 to NuGet; it targets .NET Standard 2.0 and .NET 8, and its command line tool is
 the separate `BibleIO.References.Cli` package.
+The Kotlin package is new in this monorepo too and has **not yet been
+published** to Maven Central; it runs on the JVM (Java 8 and later) and on
+Android (API level 21 and later), is callable from Java, and has no command
+line tool.
 
 ## Install
 
@@ -33,6 +38,9 @@ npm install bible-io-references
 dotnet add package BibleIO.References
 ```
 
+For Kotlin or Java with Gradle, add
+`implementation("io.github.m0ty:bible-io-references:2.0.0")`.
+
 For the migrated source, use `dart pub get` in `packages/dart`,
 `python -m pip install -e ./packages/python` from the root, or a Cargo path
 dependency on `packages/rust`, or `npm ci && npm run build` in
@@ -40,10 +48,10 @@ dependency on `packages/rust`, or `npm ci && npm run build` in
 calls remain compatible. Rust JSON serialization uses the optional `serde`
 feature.
 
-All five packages support 83 ordered book identifiers, English and 12 localized
+All six packages support 83 ordered book identifiers, English and 12 localized
 language packs, verses/subdivisions, ascending ranges, rich passages, Unicode
-normalization, localized formatting, OSIS/USFM identifiers, extraction and a
-batch CLI. The TypeScript package runs in browsers, Node.js, Deno and Bun.
+normalization, localized formatting, OSIS/USFM identifiers and extraction; all
+but Kotlin include a batch CLI. The TypeScript package runs in browsers, Node.js, Deno and Bun.
 Validation is edition-neutral: coordinates use broad 1..999 limits,
 without enforcing any particular canon or versification.
 
@@ -68,7 +76,7 @@ indefinitely pending required checks.
 
 Each package is independently versioned. [compatibility.json](compatibility.json)
 declares compatibility with [spec/VERSION](spec/VERSION). Namespaced tags use
-`dart-vX.Y.Z`, `python-vX.Y.Z`, `rust-vX.Y.Z`, `typescript-vX.Y.Z`, and `csharp-vX.Y.Z`. Prepared release workflows test,
+`dart-vX.Y.Z`, `python-vX.Y.Z`, `rust-vX.Y.Z`, `typescript-vX.Y.Z`, `csharp-vX.Y.Z`, and `kotlin-vX.Y.Z`. Prepared release workflows test,
 build and inspect packages; publication is disabled until explicitly enabled
 and registry/environment settings are configured. See [releasing](docs/releasing.md).
 
