@@ -1,10 +1,22 @@
 part of '../references.dart';
 
 final _verseRefPattern =
-    RegExp(r'^\s*(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*$');
+    RegExp(r'^\s*(.+?)\s*(?<![0-9])(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*$');
+
+/// Tabs, line breaks and the other whitespace that normalization keeps.
+final _lineWhitespacePattern = RegExp('[\\t-\\r\\u0085\\u2028\\u2029]');
+
+/// Normalizes [input] for parsing: surrounding whitespace is removed and
+/// every other whitespace character becomes a plain space, so the grammar
+/// below only ever sees U+0020.
+String _normalizeForParsing(String input) =>
+    ReferenceInputNormalizer.normalize(input)
+        .replaceAll(_lineWhitespacePattern, ' ')
+        .trim();
 
 /// Compiled once: parsing collapses whitespace several times per input.
 final _whitespaceRunPattern = RegExp(r'\s+');
+final _digitsPattern = RegExp(r'^[0-9]+$');
 final _verseTokenPattern = RegExp(r'^(\d+)([a-zA-Z]?)$');
 final _verseSubdivisionPattern = RegExp(r'^[a-z]$');
 
@@ -47,6 +59,13 @@ int _parseReferenceNumber(
   required int maximum,
 }) {
   final parsed = int.tryParse(value);
+  if (parsed == null && _digitsPattern.hasMatch(value)) {
+    // A run of digits too long for an int is still a number, only too large.
+    throw ParseVerseRefError.typed(
+      code: ReferenceParseErrorCode.numericTokenOutOfRange,
+      details: '$component token "$value" exceeds the sanity limit $maximum',
+    );
+  }
   if (parsed == null) {
     throw ParseVerseRefError.typed(
       code: ReferenceParseErrorCode.invalidNumericToken,

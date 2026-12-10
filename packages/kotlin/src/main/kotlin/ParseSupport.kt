@@ -5,8 +5,6 @@ package io.github.m0ty.bibleio.references
  * instead of throwing it, because the extractor rejects very many candidates.
  */
 internal object ParseSupport {
-    private const val INT64_MAX = "9223372036854775807"
-
     /** The value returned with a failure. */
     const val FAILED: Int = -1
 
@@ -86,8 +84,8 @@ internal object ParseSupport {
     fun letterOf(packed: Int): Char? = if (packed and 0xff == 0) null else (packed and 0xff).toChar()
 
     /**
-     * Whether [value] is a run of ASCII digits that fits in 64 bits, which is
-     * what the reference implementation accepts as an integer.
+     * Whether [value] is a run of ASCII digits. A run too long for any integer
+     * type is still a number, only too large.
      */
     private fun isInteger(value: String): Boolean {
         if (value.isEmpty()) {
@@ -98,13 +96,7 @@ internal object ParseSupport {
                 return false
             }
         }
-        var first = 0
-        while (first < value.length - 1 && value[first] == '0') {
-            first++
-        }
-        val length = value.length - first
-        return length < INT64_MAX.length ||
-            (length == INT64_MAX.length && value.substring(first) <= INT64_MAX)
+        return true
     }
 }
 

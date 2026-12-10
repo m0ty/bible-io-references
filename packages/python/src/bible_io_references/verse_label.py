@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from .bible_book_enums import BibleBookEnum
-from .normalization import normalize_for_parsing
+from .normalization import _parser_text, normalize_for_parsing
 from .parser import (
     ParseFailure,
     ParseResult,
@@ -29,7 +29,7 @@ class VerseLabel:
     end_subdivision: str | None
 
     def __init__(self, source: str) -> None:
-        normalized = normalize_for_parsing(source)
+        normalized = _parser_text(source)
         if not normalized:
             raise ParseVerseRefError(code="empty_reference")
         match = re.fullmatch(

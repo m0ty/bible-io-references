@@ -30,11 +30,7 @@ def test_builtin_language_tables_have_no_blocking_quality_issues():
     assert {
         (issue.language_code, issue.key) for issue in report.documented_collisions
     } == set(DOCUMENTED_LANGUAGE_TERM_COLLISIONS)
-    assert {issue.normalization for issue in report.documented_collisions} == {
-        "direct",
-        "no_period",
-        "compact",
-    }
+    assert report.documented_collisions == ()
     assert report.empty_terms == ()
     assert report.non_canonical_whitespace_terms == ()
     assert report.missing_name_entries == ()

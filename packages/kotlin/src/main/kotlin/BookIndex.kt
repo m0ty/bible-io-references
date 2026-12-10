@@ -54,33 +54,72 @@ internal class BookIndex(
     val longestTokenLength: Int
         get() = longestAlias * 2 + 8
 
-    /** Returns the candidates for a book token; the list must not be modified. */
-    fun lookup(input: String): List<ReferenceBookCandidate> {
+    /**
+     * Returns the candidates for a book token that [explicitLanguage] allows
+     * (every candidate when it is `null`).
+     *
+     * The spellings of the token are tried from the most to the least exact
+     * (as typed, without periods, without spaces); the first one with an
+     * accepted candidate wins, so a language's compact alias (`2Esd`) is
+     * still found when another language spells the token exactly (`2 Esd`).
+     */
+    fun lookup(
+        input: String,
+        explicitLanguage: BibleLanguage?,
+    ): ArrayList<ReferenceBookCandidate> {
         val normalized = normalizeAlias(input)
         if (normalized.isEmpty()) {
-            return emptyList()
+            return ArrayList()
         }
-        val direct = lookupNormalized(normalized)
+        val direct = lookupNormalized(normalized, explicitLanguage)
         if (direct.isNotEmpty()) {
             return direct
         }
         // `II Cor`, `2nd Cor`, and `Second Corinthians` all name `2 Cor`.
         val ordinal = leadingOrdinal.matcher(normalized)
         if (!ordinal.lookingAt()) {
-            return emptyList()
+            return ArrayList()
         }
         val number = leadingOrdinalNumbers.getValue(ordinal.group(1))
-        return lookupNormalized("$number ${normalized.substring(ordinal.end())}")
+        return lookupNormalized("$number ${normalized.substring(ordinal.end())}", explicitLanguage)
     }
 
-    private fun lookupNormalized(normalized: String): List<ReferenceBookCandidate> {
-        candidatesByKey[normalized]?.let { return it }
-        val withoutPeriods = Text.without(normalized, '.')
-        candidatesByKey[withoutPeriods]?.let { return it }
-        if (!endsWithSpacedNumber(withoutPeriods)) {
-            candidatesByKey[Text.without(withoutPeriods, ' ')]?.let { return it }
+    private fun lookupNormalized(
+        normalized: String,
+        explicitLanguage: BibleLanguage?,
+    ): ArrayList<ReferenceBookCandidate> {
+        var accepted = accepted(candidatesByKey[normalized], explicitLanguage)
+        if (accepted.isNotEmpty()) {
+            return accepted
         }
-        return emptyList()
+        val withoutPeriods = Text.without(normalized, '.')
+        accepted = accepted(candidatesByKey[withoutPeriods], explicitLanguage)
+        if (accepted.isNotEmpty()) {
+            return accepted
+        }
+        if (!endsWithSpacedNumber(withoutPeriods)) {
+            return accepted(candidatesByKey[Text.without(withoutPeriods, ' ')], explicitLanguage)
+        }
+        return accepted
+    }
+
+    private fun accepted(
+        candidates: List<ReferenceBookCandidate>?,
+        explicitLanguage: BibleLanguage?,
+    ): ArrayList<ReferenceBookCandidate> {
+        val result = ArrayList<ReferenceBookCandidate>(candidates?.size ?: 0)
+        if (candidates == null) {
+            return result
+        }
+        for (candidate in candidates) {
+            if (explicitLanguage == null ||
+                candidate.language == explicitLanguage ||
+                (candidate.isCustom && candidate.language == null)
+            ) {
+                result.add(candidate)
+            }
+        }
+        return result
     }
 
     private fun register(
@@ -164,7 +203,7 @@ internal class BookIndex(
         }
 
         private fun normalizeAlias(value: String): String =
-            Text.toLower(Text.collapseWhitespace(Text.trim(ReferenceInputNormalizer.normalize(value))))
+            Text.toLower(Text.collapseWhitespace(Text.trim(ReferenceInputNormalizer.normalizeForParsing(value))))
 
         // A token ending in whitespace and a number, such as `Ps 2`, reads as a
         // book followed by a chapter. It therefore matches only aliases spelled

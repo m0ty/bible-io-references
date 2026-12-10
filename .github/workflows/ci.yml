@@ -5,9 +5,17 @@ on:
   pull_request:
   workflow_call:
   workflow_dispatch:
+  schedule:
+    # Nightly, so that the cross-package parity check also tries new inputs.
+    - cron: '17 2 * * *'
 
 permissions:
   contents: read
+
+env:
+  # Corpus seed for the cross-package parity check (tools/parity/README.md):
+  # fixed for pushes and pull requests, new every night.
+  PARITY_SEED: ${{ github.event_name == 'schedule' && github.run_id || '1' }}
 
 jobs:
   shared:
@@ -54,6 +62,19 @@ jobs:
       - run: dart pub publish --dry-run
       - run: python tools/verify_packages.py dart
         working-directory: .
+      - name: Parity corpus
+        if: matrix.os == 'ubuntu-latest'
+        run: python tools/parity/corpus.py "$RUNNER_TEMP/corpus.jsonl" "$PARITY_SEED"
+        working-directory: .
+      - name: Parity answers
+        if: matrix.os == 'ubuntu-latest'
+        run: dart run tool/parity.dart "$RUNNER_TEMP/corpus.jsonl" "$RUNNER_TEMP/dart.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: parity-dart
+          path: ${{ runner.temp }}/dart.jsonl
+          retention-days: 7
 
   dart-min-sdk:
     name: Dart 3.0 (minimum SDK)
@@ -105,6 +126,19 @@ jobs:
       - run: python -m build --no-isolation packages/python
       - run: python tools/verify_packages.py python
         if: matrix.python == '3.14'
+      - name: Parity corpus
+        if: matrix.python == '3.14' && matrix.os == 'ubuntu-latest'
+        run: python tools/parity/corpus.py "$RUNNER_TEMP/corpus.jsonl" "$PARITY_SEED"
+        working-directory: .
+      - name: Parity answers
+        if: matrix.python == '3.14' && matrix.os == 'ubuntu-latest'
+        run: python packages/python/tools/parity/run.py "$RUNNER_TEMP/corpus.jsonl" "$RUNNER_TEMP/python.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.14' && matrix.os == 'ubuntu-latest'
+        with:
+          name: parity-python
+          path: ${{ runner.temp }}/python.jsonl
+          retention-days: 7
 
   rust:
     name: Rust / ${{ matrix.os }}
@@ -137,6 +171,19 @@ jobs:
       - run: cargo package --locked
       - run: python tools/verify_packages.py rust
         working-directory: .
+      - name: Parity corpus
+        if: matrix.os == 'ubuntu-latest'
+        run: python tools/parity/corpus.py "$RUNNER_TEMP/corpus.jsonl" "$PARITY_SEED"
+        working-directory: .
+      - name: Parity answers
+        if: matrix.os == 'ubuntu-latest'
+        run: cargo run --release --locked --features serde --example parity -- "$RUNNER_TEMP/corpus.jsonl" "$RUNNER_TEMP/rust.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: parity-rust
+          path: ${{ runner.temp }}/rust.jsonl
+          retention-days: 7
 
   rust-msrv:
     name: Rust MSRV 1.85
@@ -179,6 +226,19 @@ jobs:
       - run: npm pack
       - run: python tools/verify_packages.py typescript
         working-directory: .
+      - name: Parity corpus
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        run: python tools/parity/corpus.py "$RUNNER_TEMP/corpus.jsonl" "$PARITY_SEED"
+        working-directory: .
+      - name: Parity answers
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        run: node tools/parity/run.mjs "$RUNNER_TEMP/corpus.jsonl" "$RUNNER_TEMP/typescript.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        with:
+          name: parity-typescript
+          path: ${{ runner.temp }}/typescript.jsonl
+          retention-days: 7
 
   typescript-runtimes:
     name: TypeScript on Node 18, Deno and Bun
@@ -241,6 +301,19 @@ jobs:
       - run: dotnet pack -c Release -o artifacts
       - run: python tools/verify_packages.py csharp
         working-directory: .
+      - name: Parity corpus
+        if: matrix.os == 'ubuntu-latest'
+        run: python tools/parity/corpus.py "$RUNNER_TEMP/corpus.jsonl" "$PARITY_SEED"
+        working-directory: .
+      - name: Parity answers
+        if: matrix.os == 'ubuntu-latest'
+        run: dotnet run --project tools/parity/Runner -c Release -- "$RUNNER_TEMP/corpus.jsonl" "$RUNNER_TEMP/csharp.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: parity-csharp
+          path: ${{ runner.temp }}/csharp.jsonl
+          retention-days: 7
 
   kotlin:
     name: Kotlin / ${{ matrix.os }}
@@ -272,15 +345,72 @@ jobs:
       - run: ./gradlew centralBundle
       - run: python tools/verify_packages.py kotlin
         working-directory: .
+      - name: Parity corpus
+        if: matrix.os == 'ubuntu-latest'
+        run: python tools/parity/corpus.py "$RUNNER_TEMP/corpus.jsonl" "$PARITY_SEED"
+        working-directory: .
+      - name: Parity answers
+        if: matrix.os == 'ubuntu-latest'
+        run: ./gradlew parity "-Pcorpus=$RUNNER_TEMP/corpus.jsonl" "-Presults=$RUNNER_TEMP/kotlin.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: parity-kotlin
+          path: ${{ runner.temp }}/kotlin.jsonl
+          retention-days: 7
+
+  parity:
+    name: Cross-package parity
+    needs: [dart, python, rust, typescript, csharp, kotlin]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: parity-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/parity
+      - run: python tools/parity/corpus.py "$RUNNER_TEMP/corpus.jsonl" "$PARITY_SEED"
+      # Every package must agree with every other. compare.py can list a
+      # package's differences without failing (--report-only NAME); nothing
+      # uses that now, and a new difference should be fixed, not excused.
+      - name: Compare every package with every other
+        run: |
+          echo "Corpus seed: $PARITY_SEED"
+          dir="$RUNNER_TEMP/parity"
+          python tools/parity/compare.py "$RUNNER_TEMP/corpus.jsonl" \
+            dart="$dir/dart.jsonl" python="$dir/python.jsonl" rust="$dir/rust.jsonl" \
+            typescript="$dir/typescript.jsonl" csharp="$dir/csharp.jsonl" \
+            kotlin="$dir/kotlin.jsonl" \
+            --details "$RUNNER_TEMP/parity-differences.jsonl" | tee "$RUNNER_TEMP/parity.txt"
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### Cross-package parity (seed '"$PARITY_SEED"')'
+            echo '```'
+            tail -n 12 "$RUNNER_TEMP/parity.txt" || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity-differences
+          path: ${{ runner.temp }}/parity-differences.jsonl
+          if-no-files-found: ignore
+          retention-days: 14
 
   required:
     name: Required checks
     if: always()
-    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv, typescript, typescript-runtimes, csharp, kotlin]
+    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv, typescript, typescript-runtimes, csharp, kotlin, parity]
     runs-on: ubuntu-latest
     steps:
       - name: Require every language and shared check
         env:
           RESULTS: ${{ join(needs.*.result, ',') }}
         run: |
-          test "$RESULTS" = 'success,success,success,success,success,success,success,success,success,success'
+          test "$RESULTS" = 'success,success,success,success,success,success,success,success,success,success,success'

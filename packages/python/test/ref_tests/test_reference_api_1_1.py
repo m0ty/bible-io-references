@@ -140,8 +140,9 @@ def test_language_registry_and_locale_identifiers_are_explicit() -> None:
     assert not BibleLanguageEnum.GREEK.is_parsing_supported
     assert BibleLanguageEnum.parse("pt_BR") is BibleLanguageEnum.PORTUGUESE
     assert BibleLanguageEnum.parse("spa-rva-1602") is BibleLanguageEnum.SPANISH
+    assert BibleLanguageEnum.parse("Spanish-MX") is BibleLanguageEnum.SPANISH
     with pytest.raises(ValueError):
-        BibleLanguageEnum.parse("Spanish-not-a-locale")
+        BibleLanguageEnum.parse("not-a-language")
 
 
 def test_nonthrowing_apis_capture_malformed_language_strings() -> None:

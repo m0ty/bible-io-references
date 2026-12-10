@@ -4,6 +4,8 @@
 // rather than general Unicode NFKD normalization. It keeps letter case and
 // whitespace runs unchanged.
 
+import { trim } from "./text.js";
+
 /** A half-open UTF-16 source span `[start, end)`. */
 export interface ReferenceInputSpan {
   /** Inclusive UTF-16 start offset. */
@@ -25,6 +27,19 @@ export interface ReferenceInputSpan {
  */
 export function normalizeReferenceInput(input: string): string {
   return isAlreadyNormalized(input) ? input : normalizeReferenceInputDetailed(input).normalizedText;
+}
+
+const LINE_WHITESPACE = /[\t-\r\u0085\u2028\u2029]/g;
+
+/**
+ * Normalizes `input` for parsing: surrounding whitespace is removed and every
+ * other whitespace character becomes a plain space, so the grammar only ever
+ * sees U+0020.
+ *
+ * @internal
+ */
+export function normalizeForParsing(input: string): string {
+  return trim(normalizeReferenceInput(input).replace(LINE_WHITESPACE, " "));
 }
 
 /**
@@ -236,6 +251,7 @@ const isDash = (value: number): boolean =>
 
 const isSpace = (value: number): boolean =>
   value === 0x00a0 ||
+  value === 0x1680 ||
   (value >= 0x2000 && value <= 0x200a) ||
   value === 0x202f ||
   value === 0x205f ||

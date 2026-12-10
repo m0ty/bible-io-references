@@ -20,6 +20,18 @@
 - `Ps 23` no longer parses as Psalm 151 chapter 3. A number after a space is a chapter unless an alias is spelled with that space, and a passage is never split between two digits. A few aliases that end in a number change with this: `Sal 151` and `Mzm 151` are now Psalms chapter 151, where `Sal151` and `Psalm 151` still name the book.
 - Extraction now matches the Dart package on three edge cases: a lowercase common word (`is`, `am`, `mark`) is no longer read as the end book of a cross-book range (`Gen 1:1 - is.1.3`); with bare books enabled, a book directly before `:` or ` - ` followed by a reference is still found (`Isaiah - 1Pet.1.1`); and a cross-book range with a dotted end (`John 1.2 - Jean 3.4`) parses instead of failing with a range error.
 
+### Aligned with the other packages
+
+The six packages are now compared with each other on generated input (tools/parity in the repository) and give the same answer for every case. Reaching that changed these behaviors:
+
+- The Arabic, German and Korean names and abbreviations that only this package accepted are now shared data and accepted by every package. Two Arabic short forms were dropped because they collided: `مر` is Mark only (Lamentations is `مرا`) and `يو` is John only (Joel is `يؤ`). `DOCUMENTED_LANGUAGE_TERM_COLLISIONS` is empty, and `data/python-overrides.json` no longer adds terms.
+- Language names with a region or edition suffix are accepted: `BibleLanguageEnum.parse("Spanish-MX")` is Spanish, as `es-MX` already was.
+- U+001C to U+001F are no longer whitespace. Whitespace is the Unicode White_Space set; U+1680 is normalized to a space.
+- With an explicit language, a book is found by its compact spelling even when only another language spells it with a space.
+- Extraction treats combining marks as part of a word, so a bare book is not found directly in front of a number after a vowel sign (`फिले16`).
+- Error codes: parsing a single verse from range syntax and malformed labels or selections are `pattern_mismatch` before any number is judged; a passage whose book token ends in a dash is an `unknown_book`.
+- The parser splits book and coordinates only at ASCII digits.
+
 ### Deprecated
 
 These still work, emit a `DeprecationWarning`, and will be removed in a future major version. They are the names the Dart package deprecated in 2.0.0.

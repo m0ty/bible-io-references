@@ -55,28 +55,19 @@ def test_parse_arabic_book_abbreviations(expected_book):
 
 
 @pytest.mark.parametrize(
-    "alias, expected_books",
+    "alias, expected_book",
     [
-        ("مر", {BibleBookEnum.Lamentations, BibleBookEnum.Mark}),
-        ("يو", {BibleBookEnum.Joel, BibleBookEnum.John}),
+        ("مر", BibleBookEnum.Mark),
+        ("يو", BibleBookEnum.John),
+        ("مرا", BibleBookEnum.Lamentations),
+        ("يؤ", BibleBookEnum.Joel),
     ],
 )
-def test_documented_arabic_ambiguities_are_visible_in_metadata(alias, expected_books):
-    parsed = ReferenceParser().parse_verse_detailed(f"{alias} 1:1", language=LANGUAGE)
+def test_arabic_short_forms_are_unambiguous(alias, expected_book):
+    parsed = ReferenceParser(
+        ambiguity_policy=ReferenceAmbiguityPolicy.REJECT
+    ).parse_verse_detailed(f"{alias} 1:1", language=LANGUAGE)
 
     match = parsed.metadata.book_matches[0]
-    assert {match.selected.book, *(item.book for item in match.alternatives)} == (
-        expected_books
-    )
-    assert match.is_ambiguous
-
-
-@pytest.mark.parametrize("alias", ["مر", "يو"])
-def test_documented_arabic_ambiguities_can_be_rejected(alias):
-    result = ReferenceParser(
-        ambiguity_policy=ReferenceAmbiguityPolicy.REJECT
-    ).parse_verse_result(f"{alias} 1:1", language=LANGUAGE)
-
-    assert not result.is_success
-    assert result.error_or_none is not None
-    assert result.error_or_none.error_code is ReferenceParseErrorCode.AMBIGUOUS_BOOK
+    assert match.selected.book is expected_book
+    assert not match.is_ambiguous

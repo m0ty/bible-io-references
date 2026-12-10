@@ -13,7 +13,7 @@ import {
   type Passage,
   type Reference,
 } from "./models.js";
-import { normalizeReferenceInput } from "./normalizer.js";
+import { normalizeForParsing } from "./normalizer.js";
 import {
   parseFailure,
   parseSuccess,
@@ -259,6 +259,22 @@ function capture<T>(operation: () => Parsed<T>): ParseResult<T> {
 
 const VERSE = /^\s*(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*$/;
 const FLEXIBLE_RANGE = /^\s*(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)\s*[-–—―]\s*(.+?)\s*$/;
+
+/**
+ * Runs a pattern whose first two groups are the book and the chapter, and
+ * rejects a match that splits a number between them: the chapter is a whole
+ * number, so `12:3` has no book. (A lookbehind would say the same, but older
+ * Safari cannot compile one.)
+ */
+function matchBookAndChapter(pattern: RegExp, normalized: string): RegExpExecArray | null {
+  const match = pattern.exec(normalized);
+  if (match === null) return null;
+  const book = match[1] as string;
+  const splitsNumber =
+    /[0-9]$/.test(book) && normalized.startsWith(book + (match[2] as string), match.index);
+  return splitsNumber ? null : match;
+}
+
 const SAME_CHAPTER_RANGE_END = /^(\d+[a-zA-Z]?)$/;
 const CROSS_CHAPTER_RANGE_END = /^(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)$/;
 const CROSS_BOOK_RANGE_END = /^(.+?)\s*(\d+)\s*[:.]\s*(\d+[a-zA-Z]?)$/;
@@ -299,10 +315,10 @@ function parseReference(
   text: string,
   language: LanguageInput | null | undefined,
 ): Parsed<Reference> {
-  const normalized = normalizeReferenceInput(text);
+  const normalized = normalizeForParsing(text);
   ensureReferenceIsNotEmpty(normalized);
   // Hand the normalized text and range match on, so neither is redone.
-  const rangeMatch = FLEXIBLE_RANGE.exec(normalized);
+  const rangeMatch = matchBookAndChapter(FLEXIBLE_RANGE, normalized);
   if (rangeMatch !== null) return parseRange(state, text, language, normalized, rangeMatch);
   return parseVerse(state, text, language, normalized);
 }
@@ -313,10 +329,16 @@ function parseVerse(
   languageInput: LanguageInput | null | undefined,
   normalizedText?: string,
 ): Parsed<VerseRef> {
-  const normalized = normalizedText ?? normalizeReferenceInput(text);
+  const normalized = normalizedText ?? normalizeForParsing(text);
   ensureReferenceIsNotEmpty(normalized);
   const language = validateLanguage(state, languageInput);
-  const match = VERSE.exec(normalized);
+  if (matchBookAndChapter(FLEXIBLE_RANGE, normalized) !== null) {
+    throw new ReferenceParseError(
+      "pattern_mismatch",
+      "expected a single verse, found range syntax",
+    );
+  }
+  const match = matchBookAndChapter(VERSE, normalized);
   if (match === null) {
     throw new ReferenceParseError(
       "pattern_mismatch",
@@ -342,10 +364,10 @@ function parseRange(
   normalizedText?: string,
   normalizedMatch?: RegExpExecArray,
 ): Parsed<VerseRangeRef> {
-  const normalized = normalizedText ?? normalizeReferenceInput(text);
+  const normalized = normalizedText ?? normalizeForParsing(text);
   ensureReferenceIsNotEmpty(normalized);
   const language = validateLanguage(state, languageInput);
-  const match = normalizedMatch ?? FLEXIBLE_RANGE.exec(normalized);
+  const match = normalizedMatch ?? matchBookAndChapter(FLEXIBLE_RANGE, normalized);
   if (match === null) {
     throw new ReferenceParseError(
       "pattern_mismatch",
@@ -425,15 +447,14 @@ function resolveBookToken(
   input: string,
   language: BibleLanguage | null,
 ): ReferenceBookTokenMatch {
-  const candidates = state.bookIndex.lookup(input);
   const explicit = language !== null && language !== Languages.auto ? language : null;
-  const filtered =
-    explicit === null
-      ? candidates
-      : candidates.filter(
-          (candidate) =>
-            candidate.language === explicit || (candidate.isCustom && candidate.language === null),
-        );
+  const filtered = state.bookIndex.lookup(
+    input,
+    (candidate) =>
+      explicit === null ||
+      candidate.language === explicit ||
+      (candidate.isCustom && candidate.language === null),
+  );
 
   if (filtered.length === 0) {
     const scope = explicit === null ? "known books" : `language ${explicit.code}`;
@@ -471,7 +492,7 @@ function resolveBookToken(
 
   const selected = filtered[0] as ReferenceBookCandidate;
   return new ReferenceBookTokenMatch({
-    input: trim(input),
+    input: collapseWhitespace(trim(input)),
     selected,
     alternatives: filtered.filter((candidate) => !candidate.equals(selected)),
   });
@@ -560,7 +581,7 @@ export class PassageParser {
 
   #parse(text: string, languageInput: LanguageInput | null | undefined): Parsed<Passage> {
     const state = stateOf(this.referenceParser);
-    const normalized = normalizeReferenceInput(text);
+    const normalized = normalizeForParsing(text);
     ensureReferenceIsNotEmpty(normalized);
     const language = validateLanguage(state, languageInput);
 

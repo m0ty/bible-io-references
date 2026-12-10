@@ -97,7 +97,7 @@ public sealed class VerseLabel : IEquatable<VerseLabel>
             throw new ArgumentNullException(nameof(label));
         }
 
-        string normalized = Text.CollapseWhitespace(Text.Trim(ReferenceInputNormalizer.Normalize(label)));
+        string normalized = Text.CollapseWhitespace(Text.Trim(ReferenceInputNormalizer.NormalizeForParsing(label)));
         if (normalized.Length == 0)
         {
             return Fail(ReferenceParseErrorCode.EmptyReference, "verse label is empty");

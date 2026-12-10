@@ -44,6 +44,32 @@ shared specification 1.0.0, now maintained in the BibleIO References monorepo.
   and with bare books enabled a book directly before punctuation and a number
   (`Zephaniah:1 Kings 1:1`) is extracted.
 
+### Aligned with the other packages
+
+The six packages are now compared with each other on generated input
+(tools/parity in the repository) and give the same answer for every case.
+Reaching that changed these behaviors:
+
+- Reference parsing follows the shared grammar exactly. Malformed input
+  reports the shared error codes: `pattern_mismatch` where this crate used to
+  report `missing_numeric_token` or `invalid_numeric_token`, and
+  `numeric_token_out_of_range` for a run of digits too long for an integer.
+  An unsupported language is reported before the syntax is judged.
+- A book token is looked up as typed, then without periods, then without
+  spaces, and the first spelling that names a book wins. Parse metadata
+  therefore reports the alias as registered (`1 Kgs`, not `1kgs`) and lists
+  only the alternatives of that spelling.
+- More Arabic, German and Korean book names and abbreviations are accepted
+  (142 terms that only the Python package knew).
+- `ReferenceExtractor` search windows (`max_lookbehind`, `max_lookahead`)
+  count characters of the normalized text instead of bytes, so a window
+  reaches equally far in every script.
+- Extraction treats U+0085, U+2028 and U+2029 as whitespace, a cross-book
+  continuation may span a line break, and word boundaries use Unicode general
+  categories (letters, marks and numbers; table generated from shared data).
+- `auto_language_collisions` still lists each collision once, under its
+  compact spelling.
+
 ### Deprecated
 
 These still work and will be removed in a future major version.

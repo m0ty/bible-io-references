@@ -151,7 +151,8 @@ ranges use the crate's reversible extension, for example `JHN-ACT 21:25-1:2`.
 ## Extraction
 
 Extraction reports Rust-native UTF-8 byte ranges and preserves exact source
-text:
+text. The search windows (`max_lookbehind`, `max_lookahead`) count characters
+of the normalized text, so they reach equally far in every script:
 
 ```rust
 use bible_io_references::ReferenceExtractor;
@@ -214,15 +215,14 @@ errors.
 - Passage lists use commas and sequences use semicolons; prose words such as
   `and` are not grammar separators.
 
-## Upstream Parity
+## Cross-package parity
 
-The Dart package is the authoritative behavioral upstream. The pinned commit,
-parity evidence, and intentionally allowed Rust differences are documented in
-[UPSTREAM.md](UPSTREAM.md). Check a local Dart checkout with:
-
-```powershell
-pwsh tools/parity/check.ps1 -DartCheckout PATH
-```
+The shared fixtures in the monorepo are the contract. In addition, CI compares
+this crate's answers on a large generated corpus with every other package's;
+no package is the reference. `examples/parity.rs` is this crate's runner. See
+[tools/parity/README.md](https://github.com/m0ty/bible-io-references/blob/main/tools/parity/README.md)
+for how to run the comparison, and [UPSTREAM.md](UPSTREAM.md) for the history
+of the Dart baseline and intentionally allowed Rust differences.
 
 ## Development
 

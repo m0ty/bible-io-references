@@ -1,6 +1,10 @@
 """Write a deterministic corpus of parity cases as JSON Lines.
 
-Usage: python tools/parity/corpus.py OUTPUT [SEED] [SCALE]
+Usage, from the repository root:
+    python tools/parity/corpus.py OUTPUT [SEED] [SCALE]
+
+Every package runner reads the same corpus and writes one JSON result per
+case; tools/parity/compare.py then compares the packages with each other.
 """
 
 import json
@@ -9,7 +13,7 @@ import random
 import re
 import sys
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[2]
 LANGUAGES = [
     ("auto", "Auto", "auto", ["all", "global"]),
     ("ar", "Arabic", "arb", []),
@@ -422,6 +426,19 @@ def main():
                 + (space() if chance(0.1) else ""),
             }
         )
+    # Small alphabets reach the corners of the grammar that realistic text
+    # rarely does: no book, a number at either edge, dangling separators.
+    pieces = ["John", "Jn", "1", "2", "12", "0", "999", "1000", "3a", "b"]
+    pieces += [" ", " ", ":", ":", ".", "-", "-", ",", ";", "\t", "\u0085", "\u3000"]
+    for _ in range(int(4000 * scale)):
+        text = "".join(pick(pieces) for _ in range(integer(1, 9)))
+        operation = pick(["ref", "ref", "verse", "range", "passage", "passage", "book"])
+        add({"op": operation, "text": text, "language": pick([None, None, "en", "es"])})
+        if chance(0.2):
+            add({"op": "label", "text": text})
+        if chance(0.3):
+            add({"op": "extract", "text": text, "language": None, "bare": chance(0.5)})
+
     add({"op": "ref", "text": "", "language": None})
     add({"op": "passage", "text": " ; ", "language": None})
     add({"op": "label", "text": ""})

@@ -131,6 +131,36 @@ public object ReferenceInputNormalizer {
     public fun normalize(input: String): String = if (isAlreadyNormalized(input)) input else normalizeDetailed(input).normalizedText
 
     /**
+     * Normalizes [input] for parsing: surrounding whitespace is removed and
+     * every other whitespace character becomes a plain space, so the grammar
+     * only ever sees U+0020.
+     */
+    internal fun normalizeForParsing(input: String): String = Text.trim(lineWhitespaceToSpace(normalize(input)))
+
+    /** Replaces tabs, line breaks and the other whitespace that normalization keeps. */
+    internal fun lineWhitespaceToSpace(value: String): String {
+        var first = -1
+        for (index in value.indices) {
+            if (isLineWhitespace(value[index])) {
+                first = index
+                break
+            }
+        }
+        if (first < 0) {
+            return value
+        }
+        val buffer = value.toCharArray()
+        for (index in first until buffer.size) {
+            if (isLineWhitespace(buffer[index])) {
+                buffer[index] = ' '
+            }
+        }
+        return String(buffer)
+    }
+
+    private fun isLineWhitespace(value: Char): Boolean = value in '\t'..'\r' || value == '\u0085' || value == '\u2028' || value == '\u2029'
+
+    /**
      * Normalizes [input] and keeps the UTF-16 source span of every output
      * code unit, so that a position in the normalized text can be mapped back.
      */
@@ -280,6 +310,7 @@ public object ReferenceInputNormalizer {
 
     private fun isSpace(value: Int): Boolean =
         value == 0x00a0 ||
+            value == 0x1680 ||
             (value in 0x2000..0x200a) ||
             value == 0x202f ||
             value == 0x205f ||

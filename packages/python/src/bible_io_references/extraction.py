@@ -8,6 +8,7 @@ then mapped back to the exact original source slice before it is returned.
 from __future__ import annotations
 
 import re
+import unicodedata
 import warnings
 from bisect import bisect_right
 from collections.abc import Callable
@@ -17,6 +18,7 @@ from typing import TypeAlias
 from .bible_book_enums import BibleBookEnum
 from .language_enums import BibleLanguageEnum
 from .normalization import (
+    _SEPARATORS_AS_CONTROL,
     NormalizedInput,
     SourceSpan,
     normalize_reference_input_detailed,
@@ -203,7 +205,7 @@ class ReferenceExtractor:
             return []
 
         normalization = normalize_reference_input_detailed(source)
-        search_text = normalization.normalized_text
+        search_text = normalization.normalized_text.translate(_SEARCH_TRANSLATION)
         candidates: dict[tuple[int, int], PassageMatch] = {}
         parse_cache = _SearchCache()
         anchors = _numeric_anchors(search_text)
@@ -647,6 +649,14 @@ class ReferenceExtractor:
         return parsed
 
 
+# Line breaks and tabs act as plain spaces, as they do in the parsers; the
+# information separators are not whitespace (see normalization.py).
+_SEARCH_TRANSLATION = {
+    **_SEPARATORS_AS_CONTROL,
+    **{code: 0x20 for code in (0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x85, 0x2028, 0x2029)},
+}
+
+
 def _warn_deprecated(name: str, replacement: str) -> None:
     warnings.warn(
         f"{name} is deprecated; use {replacement}",
@@ -756,7 +766,7 @@ def _has_numeric_continuation(source: str, end: int, allow_spaced_period: bool) 
     # extraction quadratic in its length.
     length = len(source)
     index = end
-    while index < length and source[index].isspace():
+    while index < length and source[index] <= " ":
         index += 1
     if index >= length or source[index] not in ":.-":
         return False
@@ -766,10 +776,10 @@ def _has_numeric_continuation(source: str, end: int, allow_spaced_period: bool) 
         delimiter == "."
         and not allow_spaced_period
         and index < length
-        and source[index].isspace()
+        and source[index] <= " "
     ):
         return False
-    while index < length and source[index].isspace():
+    while index < length and source[index] <= " ":
         index += 1
     return index < length and _is_ascii_digit(source[index])
 
@@ -838,7 +848,12 @@ def _is_automatic_language(language: Language) -> bool:
 def _forms_word_continuation(left: str, right: str) -> bool:
     if _is_east_asian(left) or _is_east_asian(right):
         return False
-    return (left.isalnum() or left == "_") and (right.isalnum() or right == "_")
+    return _is_word_character(left) and _is_word_character(right)
+
+
+def _is_word_character(character: str) -> bool:
+    # Letters, marks and numbers of every script, and the underscore.
+    return character == "_" or unicodedata.category(character)[0] in "LMN"
 
 
 def _is_east_asian(character: str) -> bool:

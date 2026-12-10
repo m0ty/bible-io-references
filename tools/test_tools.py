@@ -77,8 +77,17 @@ class ToolingTests(unittest.TestCase):
                 "typescript-runtimes",
                 "csharp",
                 "kotlin",
+                "parity",
             },
         )
+        # Every package with a parity runner takes part in the comparison.
+        self.assertEqual(
+            set(ci["jobs"]["parity"]["needs"]),
+            {"dart", "python", "rust", "typescript", "csharp", "kotlin"},
+        )
+        compare = ci["jobs"]["parity"]["steps"][4]["run"]
+        for language in ci["jobs"]["parity"]["needs"]:
+            self.assertIn(f'{language}="$dir/{language}.jsonl"', compare)
         for language in ["dart", "python", "rust", "typescript", "csharp", "kotlin"]:
             workflow = yaml.load(
                 (ROOT / f".github/workflows/release-{language}.yml").read_text(),

@@ -9,7 +9,7 @@ import {
   bookNamesByLanguage,
   supportedParsingLanguages,
 } from "./languages.js";
-import { normalizeReferenceInput } from "./normalizer.js";
+import { normalizeForParsing } from "./normalizer.js";
 import { ReferenceBookCandidate } from "./parse-result.js";
 import { collapseWhitespace, trim } from "./text.js";
 
@@ -102,23 +102,39 @@ export class ParserBookIndex {
     }
   }
 
-  lookup(input: string): ReferenceBookCandidate[] {
+  /**
+   * Returns the candidates for `input` that `accept` allows.
+   *
+   * The spellings of `input` are tried from the most to the least exact (as
+   * typed, without periods, without spaces); the first one with an accepted
+   * candidate wins, so a language's compact alias (`2Esd`) is still found
+   * when another language spells the token exactly (`2 Esd`).
+   */
+  lookup(
+    input: string,
+    accept: (candidate: ReferenceBookCandidate) => boolean,
+  ): ReferenceBookCandidate[] {
     const normalized = normalizeParserAlias(input);
     if (normalized.length === 0) return [];
-    const direct = this.#lookupNormalized(normalized);
+    const direct = this.#lookupNormalized(normalized, accept);
     if (direct.length > 0) return direct;
 
     // `II Cor`, `2nd Cor`, and `Second Corinthians` all name `2 Cor`.
     const ordinal = LEADING_ORDINAL.exec(normalized);
     if (ordinal === null) return [];
     const number = LEADING_ORDINAL_NUMBERS[ordinal[1] as string] as number;
-    return this.#lookupNormalized(`${number} ${normalized.substring(ordinal[0].length)}`);
+    return this.#lookupNormalized(`${number} ${normalized.substring(ordinal[0].length)}`, accept);
   }
 
-  #lookupNormalized(normalized: string): ReferenceBookCandidate[] {
+  #lookupNormalized(
+    normalized: string,
+    accept: (candidate: ReferenceBookCandidate) => boolean,
+  ): ReferenceBookCandidate[] {
     for (const key of parserLookupKeys(normalized)) {
       const candidates = this.#candidatesByKey.get(key);
-      if (candidates !== undefined && candidates.length > 0) return [...candidates];
+      if (candidates === undefined) continue;
+      const accepted = candidates.filter(accept);
+      if (accepted.length > 0) return accepted;
     }
     return [];
   }
@@ -141,7 +157,7 @@ export function buildLanguagePriority(preferred: Iterable<BibleLanguage>): Bible
 }
 
 function normalizeParserAlias(value: string): string {
-  return collapseWhitespace(trim(normalizeReferenceInput(value))).toLowerCase();
+  return collapseWhitespace(trim(normalizeForParsing(value))).toLowerCase();
 }
 
 /** A spelled-out, ordinal, or Roman book number in front of a book name. */

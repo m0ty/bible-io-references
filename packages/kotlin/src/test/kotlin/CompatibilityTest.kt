@@ -14,7 +14,7 @@ class CompatibilityTest {
     @Test
     fun `shared fixture collection is complete in a monorepo checkout`() {
         val fixtures = fixtures ?: return
-        assertTrue(fixtures.size >= 547, "only ${fixtures.size} shared fixtures were found")
+        assertTrue(fixtures.size >= 580, "only ${fixtures.size} shared fixtures were found")
     }
 
     @TestFactory

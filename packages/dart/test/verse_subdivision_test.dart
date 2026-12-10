@@ -172,7 +172,7 @@ void main() {
         ('1000a', ReferenceParseErrorCode.numericTokenOutOfRange),
         (
           '9999999999999999999999999a',
-          ReferenceParseErrorCode.invalidNumericToken
+          ReferenceParseErrorCode.numericTokenOutOfRange
         ),
       ]) {
         expect(Reference.parseResult('John 1:$token').errorOrNull?.errorCode,

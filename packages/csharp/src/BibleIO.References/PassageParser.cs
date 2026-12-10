@@ -237,7 +237,7 @@ public sealed class PassageParser
     private ParseResult<Passage> Core(string text, BibleLanguage? language)
     {
         ReferenceParser parser = ReferenceParser;
-        string normalized = ReferenceInputNormalizer.Normalize(text);
+        string normalized = ReferenceInputNormalizer.NormalizeForParsing(text);
         ReferenceParseException? error = ParseSupport.EnsureNotEmpty(normalized) ?? parser.ValidateLanguage(language);
         if (error is not null)
         {

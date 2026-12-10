@@ -108,7 +108,7 @@ public class VerseLabel private constructor(
         /** Parses a label into an explicit success or failure value. */
         @JvmStatic
         public fun parseDetailed(label: String): ParseResult<VerseLabel> {
-            val normalized = Text.collapseWhitespace(Text.trim(ReferenceInputNormalizer.normalize(label)))
+            val normalized = Text.collapseWhitespace(Text.trim(ReferenceInputNormalizer.normalizeForParsing(label)))
             if (normalized.isEmpty()) {
                 return fail(ReferenceParseErrorCode.EMPTY_REFERENCE, "verse label is empty")
             }

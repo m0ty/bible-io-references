@@ -14,6 +14,7 @@ pub mod parser;
 pub mod passage;
 pub mod reference;
 pub mod verse_label;
+mod word_characters;
 pub use verse_label::VerseLabel;
 #[cfg(feature = "serde")]
 mod serde_impl;

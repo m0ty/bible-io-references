@@ -21,18 +21,23 @@ impl VerseLabel {
                 "empty verse label",
             ));
         }
-        let mut parts = normalized.split('-');
-        let start = crate::parser::parse_verse_token(parts.next().unwrap().trim())?;
-        let end = parts
-            .next()
-            .map(|token| crate::parser::parse_verse_token(token.trim()))
-            .transpose()?;
-        if parts.next().is_some() {
+        // The whole label must be well formed before any number is judged.
+        let mut parts = normalized.split('-').map(str::trim);
+        let start_token = parts.next().unwrap_or_default();
+        let end_token = parts.next();
+        if parts.next().is_some()
+            || !crate::parser::is_verse_token(start_token)
+            || end_token.is_some_and(|token| !crate::parser::is_verse_token(token))
+        {
             return Err(ParseError::new(
                 ParseErrorKind::PatternMismatch,
                 "invalid verse label",
             ));
         }
+        let start = crate::parser::parse_verse_token(start_token)?;
+        let end = end_token
+            .map(crate::parser::parse_verse_token)
+            .transpose()?;
         if end.is_some_and(|end| start >= end) {
             return Err(ParseError::new(
                 ParseErrorKind::SameBookRangeNotAscending,

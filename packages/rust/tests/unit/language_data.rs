@@ -35,16 +35,16 @@ fn every_localized_pack_contains_every_book_once() {
 }
 
 #[test]
-fn localized_term_counts_match_dart_1_1_contract() {
+fn localized_term_counts_match_the_shared_data() {
     const EXPECTED_COUNTS: &[(Language, usize, usize)] = &[
-        (Language::Arabic, 226, 314),
+        (Language::Arabic, 230, 354),
         (Language::Chinese, 335, 166),
         (Language::French, 323, 338),
-        (Language::German, 147, 343),
+        (Language::German, 223, 343),
         (Language::Hebrew, 230, 286),
         (Language::Hindi, 180, 218),
         (Language::Indonesian, 145, 430),
-        (Language::Korean, 111, 416),
+        (Language::Korean, 135, 416),
         (Language::Portuguese, 180, 335),
         (Language::Russian, 193, 160),
         (Language::Spanish, 191, 443),
@@ -71,7 +71,7 @@ fn localized_term_counts_match_dart_1_1_contract() {
         total_terms += name_count + abbreviation_count;
     }
 
-    assert_eq!(total_terms, 6_040);
+    assert_eq!(total_terms, 6_184);
 }
 
 #[test]

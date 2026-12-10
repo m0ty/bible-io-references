@@ -56,7 +56,7 @@ class ParserTest {
         assertEquals(ReferenceParseErrorCode.UNKNOWN_BOOK, code("Nope 3:16"))
         assertEquals(ReferenceParseErrorCode.NON_POSITIVE_NUMERIC_TOKEN, code("John 0:1"))
         assertEquals(ReferenceParseErrorCode.NUMERIC_TOKEN_OUT_OF_RANGE, code("John 1000:1"))
-        assertEquals(ReferenceParseErrorCode.INVALID_NUMERIC_TOKEN, code("John 99999999999999999999:1"))
+        assertEquals(ReferenceParseErrorCode.NUMERIC_TOKEN_OUT_OF_RANGE, code("John 99999999999999999999:1"))
         assertEquals(ReferenceParseErrorCode.SAME_BOOK_RANGE_NOT_ASCENDING, code("John 3:16-15"))
         assertEquals(ReferenceParseErrorCode.CROSS_BOOK_RANGE_NOT_ASCENDING, code("John 3:16-Matthew 1:1"))
         val error = assertFailsWith<ReferenceParseException> { Reference.parse("Nope 3:16") }

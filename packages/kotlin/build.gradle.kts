@@ -73,8 +73,8 @@ ktlint {
     }
 }
 
-// A source set for the tool that compares this package with the Dart
-// reference; see docs/testing.md in the repository.
+// A source set for this package's runner in the cross-package parity check;
+// see tools/parity/README.md in the repository.
 val parity =
     sourceSets.create("parity") {
         kotlin.srcDir("tools/parity/runner")

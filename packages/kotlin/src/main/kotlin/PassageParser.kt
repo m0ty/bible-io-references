@@ -64,7 +64,7 @@ public class PassageParser
             text: String,
             language: BibleLanguage,
         ): ParseResult<Passage> {
-            val normalized = ReferenceInputNormalizer.normalize(text)
+            val normalized = ReferenceInputNormalizer.normalizeForParsing(text)
             (ParseSupport.emptyError(normalized) ?: referenceParser.validateLanguage(language))?.let {
                 return ParseResult(it)
             }

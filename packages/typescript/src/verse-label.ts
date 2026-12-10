@@ -1,7 +1,7 @@
 import type { BibleBook } from "./book.js";
 import { ReferenceFormatError, ReferenceParseError } from "./errors.js";
 import { VerseRangeRef, VerseRef, type Reference } from "./models.js";
-import { normalizeReferenceInput } from "./normalizer.js";
+import { normalizeForParsing } from "./normalizer.js";
 import {
   parseFailure,
   parseSuccess,
@@ -15,7 +15,7 @@ const CONSTRUCT = Symbol("VerseLabel");
 const LABEL = /^([0-9]+[a-zA-Z]?)(?:\s*-\s*([0-9]+[a-zA-Z]?))?$/;
 
 const normalizeLabel = (label: string): string =>
-  collapseWhitespace(trim(normalizeReferenceInput(label)));
+  collapseWhitespace(trim(normalizeForParsing(label)));
 
 /**
  * The verse label of one text entry in a Bible translation.

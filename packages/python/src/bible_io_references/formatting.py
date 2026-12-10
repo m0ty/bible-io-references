@@ -25,27 +25,6 @@ class BookNameStyle(str, Enum):
         return self.value
 
 
-# Python retains several useful legacy aliases beyond the authoritative Dart
-# tables.  These explicit display choices prevent those supplements from
-# changing canonical cross-language output (especially when an extra alias is
-# shorter than the upstream abbreviation).
-_CANONICAL_TERM_OVERRIDES = {
-    (BibleLanguageEnum.ARABIC, BookNameStyle.SHORT, BibleBookEnum.Lamentations): (
-        "مراثي"
-    ),
-    (BibleLanguageEnum.ARABIC, BookNameStyle.SHORT, BibleBookEnum.Joel): "يوئيل",
-    (BibleLanguageEnum.ARABIC, BookNameStyle.SHORT, BibleBookEnum.Mark): "مرقس",
-    (BibleLanguageEnum.ARABIC, BookNameStyle.SHORT, BibleBookEnum.John): "يوحنا",
-    (BibleLanguageEnum.GERMAN, BookNameStyle.LONG, BibleBookEnum.Ruth): "Ruth",
-    (BibleLanguageEnum.GERMAN, BookNameStyle.LONG, BibleBookEnum.Esther): "Esther",
-    (BibleLanguageEnum.GERMAN, BookNameStyle.LONG, BibleBookEnum.Tobit): "Tobias",
-    (BibleLanguageEnum.GERMAN, BookNameStyle.LONG, BibleBookEnum.Judith): "Judith",
-    (BibleLanguageEnum.GERMAN, BookNameStyle.LONG, BibleBookEnum.Sirach): (
-        "Jesus Sirach"
-    ),
-}
-
-
 def _language(value: BibleLanguageEnum | str | None) -> BibleLanguageEnum:
     if value is None:
         return BibleLanguageEnum.ENGLISH
@@ -91,11 +70,6 @@ class ReferenceFormatter:
         """Return the preferred localized name for ``book``."""
         if not isinstance(book, BibleBookEnum):
             raise TypeError("book must be a BibleBookEnum")
-        canonical_override = _CANONICAL_TERM_OVERRIDES.get(
-            (self.language, self.book_name_style, book)
-        )
-        if canonical_override is not None:
-            return canonical_override
         if (
             self.language
             not in (

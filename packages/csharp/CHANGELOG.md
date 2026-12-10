@@ -34,6 +34,30 @@ packages, and implement shared specification 1.0.0.
 - Targets .NET Standard 2.0 and .NET 8, with nullable annotations, XML
   documentation, and trimming and native AOT compatibility.
 
+### Aligned with the other packages
+
+The six packages are now compared with each other on generated input
+(tools/parity in the repository) and give the same answer for every case.
+Reaching that changed these behaviors:
+
+- More Arabic, German and Korean book names and abbreviations are accepted
+  (142 terms that only the Python package knew, such as `Erstes Buch Mose`).
+- With an explicit language, a book is found by its compact spelling even
+  when only another language spells it with a space: `1 John 1:1` now parses
+  as Spanish, which lists `1John`.
+- U+1680 is normalized to a space. Parsing and extraction treat U+0085,
+  U+2028 and U+2029 as whitespace, like tabs and line breaks, and ignore
+  whitespace around the input.
+- Extraction no longer starts or ends a match inside a word of any script:
+  `sus` (Susanna) is not found in `Jésus`. Letters, marks and numbers count;
+  Chinese, Japanese and Korean text still needs no spaces.
+- Error codes: a run of digits too long for an integer is
+  `numeric_token_out_of_range` (was `invalid_numeric_token`), `VerseRef.Parse` given range
+  syntax is a `pattern_mismatch`, and input with no book such as `12:3` is a
+  `pattern_mismatch` (was `unknown_book`).
+- The `input` of a book match in parse metadata has its whitespace runs
+  collapsed, like `normalizedInput`.
+
 ### Notes
 
 - Jonah's compact code is `jon` and John's is `jo`. Stored data that still

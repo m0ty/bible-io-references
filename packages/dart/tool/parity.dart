@@ -1,8 +1,8 @@
-// Evaluates a parity corpus with the Dart reference implementation.
+// Evaluates a cross-package parity corpus with this package and writes one
+// JSON result per corpus line in the shared result shape
+// (tools/parity/README.md at the repository root).
 //
-// Usage, from packages/typescript:
-//   dart --packages=../dart/.dart_tool/package_config.json \
-//     tools/parity/dart_ts_parity.dart CORPUS OUTPUT
+// Usage, from packages/dart: dart run tool/parity.dart CORPUS OUTPUT
 // ignore_for_file: avoid_dynamic_calls
 
 import 'dart:convert';
@@ -44,9 +44,7 @@ Object? outcome(ParseResult<Object> result) {
   final value = result.valueOrNull;
   if (value == null) return {'error': result.errorOrNull!.code};
   return {
-    'value': value is Reference
-        ? value.toJson()
-        : (value as Passage).toJson(),
+    'value': value is Reference ? value.toJson() : (value as Passage).toJson(),
     'display': value.toString(),
     'meta': result.metadataOrNull!.toJson(),
   };
@@ -146,9 +144,8 @@ Object? evaluate(Map<String, dynamic> c) {
       return {
         'display': label.displayString,
         'combined': label.isCombined,
-        'reference': label
-            .toReference(book: BibleBookEnum.john, chapter: 1)
-            .toJson(),
+        'reference':
+            label.toReference(book: BibleBookEnum.john, chapter: 1).toJson(),
         'normalized': result.metadataOrNull!.normalizedInput,
       };
     default:

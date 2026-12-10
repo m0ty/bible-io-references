@@ -68,7 +68,7 @@ describe("Reference parsing", () => {
     expect(codeOf(() => Reference.parse("John 0:1"))).toBe("non_positive_numeric_token");
     expect(codeOf(() => Reference.parse("John 1000:1"))).toBe("numeric_token_out_of_range");
     expect(codeOf(() => Reference.parse("John 99999999999999999999:1"))).toBe(
-      "invalid_numeric_token",
+      "numeric_token_out_of_range",
     );
     expect(codeOf(() => Reference.parse("John 3:17-16"))).toBe("same_book_range_not_ascending");
     expect(codeOf(() => Reference.parse("Acts 1:1-John 1:1"))).toBe(

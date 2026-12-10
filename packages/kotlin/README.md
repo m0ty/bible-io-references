@@ -310,8 +310,9 @@ The tests run every shared fixture under `tests/fixtures`, and a Java test
 calls the API the way a Java project does. The book tables under
 `src/main/kotlin/generated` and the entries of `BibleBook` are written by
 `python tools/generate_data.py` from `data/`; do not edit them by hand. See
-[docs/testing.md](https://github.com/m0ty/bible-io-references/blob/main/docs/testing.md)
-for the parity check against the Dart package.
+[tools/parity/README.md](https://github.com/m0ty/bible-io-references/blob/main/tools/parity/README.md)
+for the cross-package parity check, which compares this package's answers with
+every other package's; `./gradlew parity` runs its runner here.
 
 ## License
 

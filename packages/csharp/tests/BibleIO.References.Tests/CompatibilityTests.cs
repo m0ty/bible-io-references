@@ -31,7 +31,7 @@ public class CompatibilityTests
     {
         if (Fixtures.Value is not null)
         {
-            Assert.True(Fixtures.Value.Count >= 547, $"only {Fixtures.Value.Count} shared fixtures were found");
+            Assert.True(Fixtures.Value.Count >= 580, $"only {Fixtures.Value.Count} shared fixtures were found");
         }
     }
 

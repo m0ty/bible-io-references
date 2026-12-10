@@ -104,7 +104,8 @@ public class ReferenceExtractor
                 return emptyList()
             }
             val normalization = ReferenceInputNormalizer.normalizeDetailed(source)
-            val searchText = normalization.normalizedText
+            // Line breaks and tabs act as plain spaces, as they do in the parsers.
+            val searchText = ReferenceInputNormalizer.lineWhitespaceToSpace(normalization.normalizedText)
             val candidates = HashMap<Long, PassageMatch>()
             val search = Search(parser, language)
             val anchors = numericAnchors(searchText)
@@ -507,10 +508,10 @@ public class ReferenceExtractor
                     return false
                 }
                 val current = source[index]
-                if (isLowSurrogate(current) || isEdgeDelimiter(current)) {
+                if (splitsSurrogatePair(source, index) || isEdgeDelimiter(current)) {
                     return false
                 }
-                return index == 0 || !(isAsciiWord(source[index - 1]) && isAsciiWord(current))
+                return index == 0 || !formsWordContinuation(source, index)
             }
 
             private fun canEndAt(
@@ -520,7 +521,7 @@ public class ReferenceExtractor
                 if (index <= 0 || index > source.length) {
                     return false
                 }
-                if (index < source.length && isLowSurrogate(source[index])) {
+                if (index < source.length && splitsSurrogatePair(source, index)) {
                     return false
                 }
                 return !isEdgeDelimiter(source[index - 1])
@@ -572,10 +573,10 @@ public class ReferenceExtractor
                 start: Int,
                 end: Int,
             ): Boolean {
-                if (start > 0 && isAsciiWord(source[start - 1]) && isAsciiWord(source[start])) {
+                if (start > 0 && formsWordContinuation(source, start)) {
                     return false
                 }
-                return !(end < source.length && isAsciiWord(source[end - 1]) && isAsciiWord(source[end]))
+                return !(end < source.length && formsWordContinuation(source, end))
             }
 
             private fun looksLikeCommonWord(
@@ -620,7 +621,67 @@ public class ReferenceExtractor
                 return false
             }
 
-            private fun isAsciiWord(unit: Char): Boolean = Text.isAsciiDigit(unit) || Text.isAsciiLetter(unit) || unit == '_'
+            /**
+             * Whether the characters before and at [index] belong to one word,
+             * so that a match may neither start nor end between them.
+             *
+             * Letters, marks and numbers of every script count, so `sus` is not found
+             * inside `Jésus`. Chinese, Japanese and Korean text is written
+             * without spaces, so a character of those scripts never continues
+             * a word.
+             */
+            private fun formsWordContinuation(
+                source: String,
+                index: Int,
+            ): Boolean {
+                val left = Character.codePointBefore(source, index)
+                val right = Character.codePointAt(source, index)
+                if (isEastAsian(left) || isEastAsian(right)) {
+                    return false
+                }
+                return isWordCodePoint(left) && isWordCodePoint(right)
+            }
+
+            private fun isWordCodePoint(codePoint: Int): Boolean {
+                if (codePoint < 0x80) {
+                    val unit = codePoint.toChar()
+                    return Text.isAsciiDigit(unit) || Text.isAsciiLetter(unit) || unit == '_'
+                }
+                // An unpaired surrogate is not a character of any script.
+                if (codePoint in 0xd800..0xdfff) {
+                    return false
+                }
+                if (Character.isLetter(codePoint)) {
+                    return true
+                }
+                val type = Character.getType(codePoint)
+                return type == Character.NON_SPACING_MARK.toInt() ||
+                    type == Character.COMBINING_SPACING_MARK.toInt() ||
+                    type == Character.ENCLOSING_MARK.toInt() ||
+                    type == Character.DECIMAL_DIGIT_NUMBER.toInt() ||
+                    type == Character.LETTER_NUMBER.toInt() ||
+                    type == Character.OTHER_NUMBER.toInt()
+            }
+
+            private fun isEastAsian(codePoint: Int): Boolean =
+                codePoint in 0x1100..0x11ff ||
+                    codePoint in 0x2e80..0x2fff ||
+                    codePoint in 0x3040..0x30ff ||
+                    codePoint in 0x3130..0x318f ||
+                    codePoint in 0x3400..0x4dbf ||
+                    codePoint in 0x4e00..0x9fff ||
+                    codePoint in 0xac00..0xd7af ||
+                    codePoint in 0xf900..0xfaff ||
+                    codePoint in 0x20000..0x2fa1f
+
+            /**
+             * Whether [index] lies between the two code units of one
+             * character. An unpaired surrogate is a character of its own.
+             */
+            private fun splitsSurrogatePair(
+                source: String,
+                index: Int,
+            ): Boolean = index > 0 && Character.isLowSurrogate(source[index]) && Character.isHighSurrogate(source[index - 1])
 
             private fun isEdgeDelimiter(unit: Char): Boolean {
                 if (unit <= ' ' || unit == '\u007f') {

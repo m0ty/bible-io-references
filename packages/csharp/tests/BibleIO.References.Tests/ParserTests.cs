@@ -36,7 +36,7 @@ public class ParserTests
     [InlineData("Nobody 3:16", ReferenceParseErrorCode.UnknownBook)]
     [InlineData("John 0:1", ReferenceParseErrorCode.NonPositiveNumericToken)]
     [InlineData("John 1000:1", ReferenceParseErrorCode.NumericTokenOutOfRange)]
-    [InlineData("John 3:99999999999999999999", ReferenceParseErrorCode.InvalidNumericToken)]
+    [InlineData("John 3:99999999999999999999", ReferenceParseErrorCode.NumericTokenOutOfRange)]
     [InlineData("John 3:16-15", ReferenceParseErrorCode.SameBookRangeNotAscending)]
     [InlineData("Acts 1:1-John 1:1", ReferenceParseErrorCode.CrossBookRangeNotAscending)]
     public void Reports_stable_error_codes(string text, ReferenceParseErrorCode code)

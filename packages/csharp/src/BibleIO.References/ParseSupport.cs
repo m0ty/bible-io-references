@@ -91,8 +91,9 @@ internal static class ParseSupport
     }
 
     /// <summary>
-    /// Reads a run of ASCII digits, or returns <see langword="null"/> when it
-    /// is not a number that fits in 64 bits, as the reference implementation does.
+    /// Reads a run of ASCII digits, or returns <see langword="null"/> when the
+    /// text is not one. A run too long for 64 bits is still a number, only
+    /// too large, and reads as <see cref="long.MaxValue"/>.
     /// </summary>
     private static long? TryParseInteger(string value)
     {
@@ -119,7 +120,7 @@ internal static class ParseSupport
         if (length > Int64Max.Length
             || (length == Int64Max.Length && string.CompareOrdinal(value, first, Int64Max, 0, length) > 0))
         {
-            return null;
+            return long.MaxValue;
         }
 
         long result = 0;

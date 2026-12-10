@@ -136,6 +136,7 @@ abstract final class ReferenceInputNormalizer {
 
   static bool _isSpace(int value) =>
       value == 0x00a0 ||
+      value == 0x1680 ||
       (value >= 0x2000 && value <= 0x200a) ||
       value == 0x202f ||
       value == 0x205f ||

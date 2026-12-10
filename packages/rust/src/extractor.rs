@@ -10,12 +10,13 @@ use crate::{
     Book, Language, ParseMetadata, Parsed,
     normalize::{NormalizedInput, SourceSpan, normalize_detailed},
     passage::{Passage, PassageParser},
+    word_characters::is_word_character,
 };
 
-/// Default normalized-byte search distance before a numeric anchor.
+/// Default search distance, in normalized characters, before a numeric anchor.
 pub const DEFAULT_MAX_LOOKBEHIND: usize = 96;
 
-/// Default normalized-byte search distance after a numeric anchor.
+/// Default search distance, in normalized characters, after a numeric anchor.
 pub const DEFAULT_MAX_LOOKAHEAD: usize = 256;
 
 /// Smallest accepted lookbehind or lookahead window.
@@ -159,7 +160,7 @@ impl fmt::Display for ExtractorConfigError {
     fn fmt(&self, output: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             output,
-            "{} must be between {MIN_LOOKAROUND} and {MAX_LOOKAROUND} bytes (got {})",
+            "{} must be between {MIN_LOOKAROUND} and {MAX_LOOKAROUND} characters (got {})",
             self.window, self.value
         )
     }
@@ -191,7 +192,7 @@ impl ReferenceExtractorBuilder {
         self
     }
 
-    /// Set the normalized-byte search distance before numeric anchors.
+    /// Set the search distance, in normalized characters, before numeric anchors.
     ///
     /// The value is checked by [`Self::build`].
     #[must_use]
@@ -200,7 +201,7 @@ impl ReferenceExtractorBuilder {
         self
     }
 
-    /// Set the normalized-byte search distance after numeric anchors.
+    /// Set the search distance, in normalized characters, after numeric anchors.
     ///
     /// The value is checked by [`Self::build`].
     #[must_use]
@@ -294,13 +295,13 @@ impl ReferenceExtractor {
         self.include_bare_books
     }
 
-    /// Return the normalized-byte search distance before numeric anchors.
+    /// Return the search distance, in normalized characters, before numeric anchors.
     #[must_use]
     pub const fn max_lookbehind(&self) -> usize {
         self.max_lookbehind
     }
 
-    /// Return the normalized-byte search distance after numeric anchors.
+    /// Return the search distance, in normalized characters, after numeric anchors.
     #[must_use]
     pub const fn max_lookahead(&self) -> usize {
         self.max_lookahead
@@ -511,10 +512,8 @@ impl ReferenceExtractor {
         let numeric_starts = self.numeric_candidate_starts(search_text, &anchors, &mut search);
 
         for &(anchor_start, anchor_end) in &anchors {
-            let minimum_start = anchor_start.saturating_sub(self.max_lookbehind);
-            let maximum_end = anchor_end
-                .saturating_add(self.max_lookahead)
-                .min(search_text.len());
+            let minimum_start = characters_back(search_text, anchor_start, self.max_lookbehind);
+            let maximum_end = characters_ahead(search_text, anchor_end, self.max_lookahead);
             self.search_window(
                 search_text,
                 &normalization,
@@ -586,8 +585,9 @@ impl ReferenceExtractor {
                 continue;
             }
 
+            let furthest_anchor = characters_ahead(search_text, start, self.max_lookbehind);
             for &(anchor_start, _) in &anchors[first_anchor..] {
-                if anchor_start > start + self.max_lookbehind {
+                if anchor_start > furthest_anchor {
                     break;
                 }
                 let mut book_prefix = search_text[start..anchor_start].trim();
@@ -627,12 +627,7 @@ impl ReferenceExtractor {
             if !can_start_at(search_text, start) {
                 continue;
             }
-            let maximum_end = previous_char_boundary(
-                search_text,
-                start
-                    .saturating_add(self.max_lookahead)
-                    .min(search_text.len()),
-            );
+            let maximum_end = characters_ahead(search_text, start, self.max_lookahead);
             for (index, character) in search_text[start..maximum_end].char_indices() {
                 if matches!(character, ':' | ',' | ';') {
                     break;
@@ -725,10 +720,7 @@ impl ReferenceExtractor {
         output: &mut BTreeMap<(usize, usize), PassageMatch>,
     ) {
         for &start in candidate_starts {
-            let maximum_end = start
-                .saturating_add(self.max_lookahead)
-                .min(search_text.len());
-            let maximum_end = previous_char_boundary(search_text, maximum_end);
+            let maximum_end = characters_ahead(search_text, start, self.max_lookahead);
             let mut ends = search_text[start..maximum_end]
                 .char_indices()
                 .filter_map(|(index, character)| {
@@ -755,19 +747,13 @@ impl ReferenceExtractor {
         end: usize,
         search: &mut ExtractionSearch<'_>,
     ) -> bool {
-        let maximum = previous_char_boundary(
-            source,
-            end.saturating_add(self.max_lookahead).min(source.len()),
-        );
+        let maximum = characters_ahead(source, end, self.max_lookahead);
         let Some(tail) = source[end..maximum].trim_start().strip_prefix('-') else {
             return false;
         };
         let tail = tail.trim_start();
         // The shortest book text followed by `chapter [:.] verse`.
-        for (index, character) in tail.char_indices().skip(1) {
-            if is_line_terminator(character) {
-                return false;
-            }
+        for (index, _) in tail.char_indices().skip(1) {
             if starts_with_chapter_and_verse(&tail[index..]) {
                 return search.is_book(&tail[..index]);
             }
@@ -954,6 +940,26 @@ fn numeric_anchors(source: &str) -> Vec<(usize, usize)> {
     anchors
 }
 
+/// The offset `count` characters after `index`, or the end of `source`.
+fn characters_ahead(source: &str, index: usize, count: usize) -> usize {
+    source[index..]
+        .char_indices()
+        .nth(count)
+        .map_or(source.len(), |(offset, _)| index + offset)
+}
+
+/// The offset `count` characters before `index`, or the start of `source`.
+fn characters_back(source: &str, index: usize, count: usize) -> usize {
+    if count == 0 {
+        return index;
+    }
+    source[..index]
+        .char_indices()
+        .rev()
+        .nth(count - 1)
+        .map_or(0, |(offset, _)| offset)
+}
+
 fn previous_char_boundary(source: &str, mut index: usize) -> usize {
     index = index.min(source.len());
     while index > 0 && !source.is_char_boundary(index) {
@@ -1045,7 +1051,12 @@ fn can_numeric_end_at(source: &str, end: usize) -> bool {
 }
 
 fn has_numeric_continuation(source: &str, end: usize, allow_spaced_period: bool) -> bool {
-    let remaining = source[end..].trim_start();
+    // Control characters separate as whitespace does here, as they do at the
+    // edges of a match.
+    let is_gap = |character: char| {
+        character <= ' ' || matches!(character, '\u{85}' | '\u{2028}' | '\u{2029}')
+    };
+    let remaining = source[end..].trim_start_matches(is_gap);
     let Some(punctuation) = remaining.chars().next() else {
         return false;
     };
@@ -1053,14 +1064,13 @@ fn has_numeric_continuation(source: &str, end: usize, allow_spaced_period: bool)
         return false;
     }
     let after = &remaining[punctuation.len_utf8()..];
-    if punctuation == '.' && !allow_spaced_period && after.starts_with(char::is_whitespace) {
+    // A period followed by whitespace can end a sentence before another number.
+    if punctuation == '.' && !allow_spaced_period && after.starts_with(is_gap) {
         return false;
     }
-    after.trim_start().starts_with(|c: char| c.is_ascii_digit())
-}
-
-fn is_line_terminator(character: char) -> bool {
-    matches!(character, '\n' | '\r' | '\u{2028}' | '\u{2029}')
+    after
+        .trim_start_matches(is_gap)
+        .starts_with(|c: char| c.is_ascii_digit())
 }
 
 /// Whether `text` begins with optional whitespace, a chapter number, `:` or
@@ -1145,7 +1155,8 @@ fn forms_word_continuation(left: char, right: char) -> bool {
     if is_east_asian(left) || is_east_asian(right) {
         return false;
     }
-    (left.is_alphanumeric() || left == '_') && (right.is_alphanumeric() || right == '_')
+    let is_word = |character: char| character == '_' || is_word_character(character);
+    is_word(left) && is_word(right)
 }
 
 fn is_east_asian(character: char) -> bool {
@@ -1172,6 +1183,8 @@ fn is_bidi_control(character: char) -> bool {
 
 fn is_edge_delimiter(character: char) -> bool {
     character <= '\u{20}'
+        // Next line and the line and paragraph separators act as plain spaces.
+        || matches!(character, '\u{85}' | '\u{2028}' | '\u{2029}')
         || character == '\u{7f}'
         || is_bidi_control(character)
         || matches!(

@@ -99,7 +99,7 @@ For only the shared cases use `dart test test/compatibility_test.dart`,
 `python -m pytest packages/python/test/test_compatibility.py`,
 `cargo test --all-features --test compatibility -- --nocapture`, and
 `npx vitest run test/compatibility.test.ts` in the appropriate
-package/root directories. The Rust adapter prints its 547 case count, while
+package/root directories. The Rust adapter prints its 580 case count, while
 the other frameworks count individual fixture IDs. Rust's default tests omit
 the serde-based shared adapter; CI runs both feature configurations.
 
@@ -109,51 +109,19 @@ a monorepo checkout. Standalone archives retain native tests without needing
 repository-only shared assets. Source offsets remain natively tested in their
 own UTF-16/code-point/UTF-8 units.
 
-To compare TypeScript with the Dart reference on generated input, build the
-TypeScript package and run, from packages/typescript with Dart packages
-resolved in packages/dart:
-
-```sh
-node tools/parity/corpus.mjs corpus.jsonl 1
-node tools/parity/run.mjs corpus.jsonl ts.jsonl
-dart --packages=../dart/.dart_tool/package_config.json tools/parity/dart_ts_parity.dart corpus.jsonl dart.jsonl
-node tools/parity/compare.mjs corpus.jsonl dart.jsonl ts.jsonl
-```
-
-The arguments after the corpus path are a seed and an optional size multiplier.
-Write the three files to a temporary directory, not into the repository.
+The cross-package parity check runs every package on the same generated
+corpus and compares each package's answers with every other package's; no
+package is the reference. CI runs it on every push and pull request (seed 1)
+and nightly with a new seed. Commands, the result format and how to read the
+report are in [tools/parity/README.md](../tools/parity/README.md).
 
 For only the shared cases in C# use
 `dotnet test -c Release --filter FullyQualifiedName~CompatibilityTests`. C#
 offsets are UTF-16 units, as in Dart.
 
-To compare C# with the Dart reference on generated input, run from
-packages/csharp with Dart packages resolved in packages/dart:
-
-```sh
-python tools/parity/corpus.py corpus.jsonl 1
-dart --packages=../dart/.dart_tool/package_config.json tools/parity/dart_csharp_parity.dart corpus.jsonl dart.jsonl
-dotnet run --project tools/parity/Runner -c Release -- corpus.jsonl csharp.jsonl
-python tools/parity/compare.py corpus.jsonl dart.jsonl csharp.jsonl
-```
-
-The arguments are the same as for the TypeScript comparison above.
-
 For only the shared cases in Kotlin use
 `./gradlew test --tests '*CompatibilityTest'`. Kotlin offsets are UTF-16
 units, as in Dart.
-
-To compare Kotlin with the Dart reference on generated input, run from
-packages/kotlin with Dart packages resolved in packages/dart:
-
-```sh
-python tools/parity/corpus.py corpus.jsonl 1
-dart --packages=../dart/.dart_tool/package_config.json tools/parity/dart_kotlin_parity.dart corpus.jsonl dart.jsonl
-./gradlew parity -Pcorpus=corpus.jsonl -Presults=kotlin.jsonl
-python tools/parity/compare.py corpus.jsonl dart.jsonl kotlin.jsonl
-```
-
-Give the Gradle task absolute paths if the files are outside packages/kotlin.
 
 See verification.md for commands actually run and their results; configured
 GitHub matrices are distinct from locally executed evidence.
