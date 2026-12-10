@@ -242,14 +242,45 @@ jobs:
       - run: python tools/verify_packages.py csharp
         working-directory: .
 
+  kotlin:
+    name: Kotlin / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: packages/kotlin
+    steps:
+      - uses: actions/checkout@v4
+      # Gradle runs on the last version listed; the tests also run on Java 8.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      # Format check, compilation with warnings as errors, the tests and the
+      # Android API level 21 signature check.
+      - run: ./gradlew build
+      - run: ./gradlew test -PtestJdk=8 "-Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64"
+      - run: ./gradlew centralBundle
+      - run: python tools/verify_packages.py kotlin
+        working-directory: .
+
   required:
     name: Required checks
     if: always()
-    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv, typescript, typescript-runtimes, csharp]
+    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv, typescript, typescript-runtimes, csharp, kotlin]
     runs-on: ubuntu-latest
     steps:
       - name: Require every language and shared check
         env:
           RESULTS: ${{ join(needs.*.result, ',') }}
         run: |
-          test "$RESULTS" = 'success,success,success,success,success,success,success,success,success'
+          test "$RESULTS" = 'success,success,success,success,success,success,success,success,success,success'

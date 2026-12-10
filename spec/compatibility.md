@@ -9,7 +9,7 @@ identifier codes. Malformed syntax can have component-specific diagnostic
 precedence; fixtures use an `invalid_reference` semantic category when exact
 codes legitimately differ. This category requires failure, never a success.
 
-Source spans use native offsets: UTF-16 units in Dart, TypeScript and C#, Unicode
+Source spans use native offsets: UTF-16 units in Dart, TypeScript, C# and Kotlin, Unicode
 code points in Python, UTF-8 bytes in Rust. Shared extraction cases compare exact source text
 and parsed passages, avoiding artificial offset conversions. Native tests cover
 offset correctness.
@@ -39,6 +39,19 @@ only for older callers: the deprecated aliases and Dart's legacy
 `verseRefFromStr` helpers and their grammar. Case folding of characters outside
 the bundled data follows each platform's Unicode tables, so a custom alias with
 a character such as U+0130 can match differently than in Dart.
+
+Kotlin is a port of the C# package with Kotlin naming and entry points that
+read naturally from Java. Offsets are UTF-16 units. Values have value equality
+(verse references are also comparable), parsing offers `parse`,
+`parseOrNull` and `parseDetailed`,
+and failures are `ReferenceParseException` or `ReferenceFormatException`, both
+derived from `IllegalArgumentException`. JSON uses `toJson`/`fromJson` for text
+and `toMap`/`fromMap` for plain maps, with no JSON library dependency; a
+document of the wrong shape is a `ReferenceFormatException`. Enum constants use
+upper snake case (`BibleBook.FIRST_SAMUEL`). Kotlin has no command line tool,
+and like C# it omits the deprecated aliases and Dart's legacy `verseRefFromStr`
+helpers and their grammar. The same note on case folding of characters outside
+the bundled data applies.
 
 Python retains its historical three-component numeric `sort_key` property.
 Comparing VerseRef values directly includes the optional subdivision, preserving
