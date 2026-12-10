@@ -1,9 +1,10 @@
 # Shared compatibility tests
 
 All 547 cases under fixtures/ are run by Dart `test/compatibility_test.dart`,
-Python `test/test_compatibility.py`, and Rust `tests/compatibility.rs` with serde.
-Rust reports the number of cases inside one native integration test. Dart and
-pytest expose each fixture ID as a native test name. Failures show original IDs,
+Python `test/test_compatibility.py`, Rust `tests/compatibility.rs` with serde,
+and TypeScript `test/compatibility.test.ts`.
+Rust reports the number of cases inside one native integration test. Dart,
+pytest and Vitest expose each fixture ID as a native test name. Failures show original IDs,
 expected values/errors and actual values. No language allowlists are used.
 C# `tests/BibleIO.References.Tests/CompatibilityTests.cs` runs the same cases,
 one xUnit test per fixture ID.

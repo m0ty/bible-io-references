@@ -216,6 +216,127 @@ void main() {
     )
 
 
+def verify_typescript(temp):
+    version = package_version("typescript")
+    source = ROOT / "packages/typescript"
+    artifact = source / f"bible-io-references-{version}.tgz"
+    if not artifact.exists():
+        raise ValueError("Run `npm pack` in packages/typescript first")
+    with tarfile.open(artifact) as archive:
+        names = archive.getnames()
+        for name in [
+            "package.json",
+            "README.md",
+            "LICENSE",
+            "CHANGELOG.md",
+            "dist/index.js",
+            "dist/index.d.ts",
+            "dist/bin.js",
+            "dist/generated/hebrew.js",
+            "dist/browser/bible-io-references.min.js",
+            "dist/browser/bible-io-references.global.min.js",
+        ]:
+            assert f"package/{name}" in names, name
+        assert not [n for n in names if "/src/" in n or "/test/" in n or "/tools/" in n]
+        manifest = json.load(archive.extractfile("package/package.json"))
+        assert manifest["name"] == "bible-io-references"
+        assert manifest["version"] == version
+        assert "dependencies" not in manifest
+    npm = shutil.which("npm")
+    if not npm:
+        raise RuntimeError("npm missing")
+    consumer = temp / "consumer"
+    consumer.mkdir()
+    (consumer / "package.json").write_text(
+        '{"name": "smoke", "private": true, "type": "module"}\n'
+    )
+    run(
+        npm,
+        "install",
+        "--offline",
+        "--no-audit",
+        "--no-fund",
+        "--ignore-scripts",
+        artifact,
+        cwd=consumer,
+    )
+    installed = consumer / "node_modules/bible-io-references"
+    smoke = """
+import * as b from 'bible-io-references';
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+assert(b.version === VERSION, 'version');
+assert(b.BibleBook.values.length === 83, 'books');
+const v = b.Reference.parse('John 1:5a');
+assert(v.type === 'verse' && v.subdivision === 'a', 'subdivision');
+assert(b.referenceFromOsisIdentifier(v.osisIdentifier).equals(v), 'osis');
+assert(b.referenceFromUsfmIdentifier(v.usfmIdentifier).equals(v), 'usfm');
+assert(b.Reference.fromJSON(JSON.parse(JSON.stringify(v))).equals(v), 'json');
+assert(String(b.VerseLabel.parse('5A\u20135b')) === '5a-5b', 'label');
+assert(new b.ReferenceExtractor().extract('Read John 1:5a.')[0].sourceText === 'John 1:5a', 'extract');
+assert(b.Passage.parse('Jn 3:16,18-20; Jon 1').displayString === 'John 3:16,18-20; Jonah 1', 'passage');
+const tables = Object.entries(b.bookNamesByLanguage);
+assert(tables.length === 12, 'languages');
+for (const [code, table] of tables) {
+  assert(b.Reference.parse(table.john[0] + ' 1:5a', { language: code }).equals(v), code);
+}
+console.log('ok');
+""".replace("VERSION", json.dumps(version))
+    (consumer / "smoke.mjs").write_text(smoke, encoding="utf8")
+    runtimes = {"node": ["node", "smoke.mjs"]}
+    if shutil.which("deno"):
+        runtimes["deno"] = ["deno", "run", "--allow-read", "smoke.mjs"]
+    if shutil.which("bun"):
+        runtimes["bun"] = ["bun", "smoke.mjs"]
+    for name, command in runtimes.items():
+        output = run(shutil.which(command[0]), *command[1:], cwd=consumer)
+        assert output.splitlines()[-1] == "ok", (name, output)
+    node = shutil.which("node")
+    output = run(
+        node, installed / "dist/bin.js", "--format=json", "John 1:5a", cwd=temp
+    )
+    assert json.loads(output)["subdivision"] == "a"
+    # The classic-script bundle defines one global and needs no module loader.
+    run(
+        node,
+        "-e",
+        "const vm=require('node:vm'),fs=require('node:fs');"
+        "const context={};vm.createContext(context);"
+        "vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),context);"
+        "const text=vm.runInContext(\"BibleIO.Reference.parse('Jn 3:16').format({language:'es'})\",context);"
+        "if(text!=='Juan 3:16')throw new Error(text)",
+        installed / "dist/browser/bible-io-references.global.min.js",
+        cwd=temp,
+    )
+    # Type declarations resolve for a TypeScript consumer.
+    (consumer / "check.ts").write_text(
+        "import { Reference, type VerseRef } from 'bible-io-references';\n"
+        "const reference = Reference.parse('John 3:16');\n"
+        "const verse: VerseRef | null = reference.type === 'verse' ? reference : null;\n"
+        "export const chapter: number | undefined = verse?.chapter;\n",
+        encoding="utf8",
+    )
+    (consumer / "tsconfig.json").write_text(
+        json.dumps(
+            {
+                "compilerOptions": {
+                    "noEmit": True,
+                    "strict": True,
+                    "module": "nodenext",
+                    "moduleResolution": "nodenext",
+                    "target": "es2022",
+                    "types": [],
+                },
+                "files": ["check.ts"],
+            }
+        )
+    )
+    run(node, source / "node_modules/typescript/bin/tsc", "-p", ".", cwd=consumer)
+    print(
+        f"TypeScript {version}: npm tarball installed and exercised independently"
+        f" with {', '.join(runtimes)}; CLI, browser bundle and type declarations verified"
+    )
+
+
 def verify_csharp(temp):
     version = package_version("csharp")
     artifacts = ROOT / "packages/csharp/artifacts"
@@ -329,7 +450,9 @@ foreach (var language in languages)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("language", choices=["python", "rust", "dart", "csharp"])
+    parser.add_argument(
+        "language", choices=["python", "rust", "dart", "typescript", "csharp"]
+    )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="bible-io-install-") as directory:
         globals()["verify_" + args.language](Path(directory))

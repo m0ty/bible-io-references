@@ -148,6 +148,67 @@ jobs:
           toolchain: '1.85'
       - run: cargo check --manifest-path packages/rust/Cargo.toml --all-targets --all-features --locked
 
+  typescript:
+    name: TypeScript / Node ${{ matrix.node }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: ['22', '24', '26']
+        include:
+          - os: windows-latest
+            node: '24'
+    defaults:
+      run:
+        working-directory: packages/typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: packages/typescript/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm pack
+      - run: python tools/verify_packages.py typescript
+        working-directory: .
+
+  typescript-runtimes:
+    name: TypeScript on Node 18, Deno and Bun
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: packages/typescript/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: npm ci
+        working-directory: packages/typescript
+      - run: npm pack
+        working-directory: packages/typescript
+      # The packed library is then run as a consumer would run it, on the
+      # oldest supported Node.js and on the other JavaScript runtimes.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: oven-sh/setup-bun@v2
+      - run: node --version && deno --version && bun --version
+      - run: python tools/verify_packages.py typescript
+
   csharp:
     name: C# / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -184,11 +245,11 @@ jobs:
   required:
     name: Required checks
     if: always()
-    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv, csharp]
+    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv, typescript, typescript-runtimes, csharp]
     runs-on: ubuntu-latest
     steps:
       - name: Require every language and shared check
         env:
           RESULTS: ${{ join(needs.*.result, ',') }}
         run: |
-          test "$RESULTS" = 'success,success,success,success,success,success,success'
+          test "$RESULTS" = 'success,success,success,success,success,success,success,success,success'

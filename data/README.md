@@ -20,7 +20,7 @@ canonical terms; the validator rejects lost aliases. Empty overrides mean no
 divergence. These are explicit compatibility exceptions, not alternate canons.
 
 Run `python tools/generate_data.py` from the configured development environment
-to generate 47 native source files/regions; use `--check` to detect drift without
+to generate 61 native source files/regions; use `--check` to detect drift without
 writing. The generator needs Dart 3.11.4 and the pinned Ruff in
 tools/requirements.txt for reproducible formatting. The CI checks regeneration.
 Edit data here, preserve order, regenerate, run native and shared suites, and
@@ -28,8 +28,9 @@ review behavioral changes.
 
 Generated C# tables (packages/csharp/src/BibleIO.References/Generated/, 14
 files, canonical tables without overrides) are checked in like the others.
-Generated Dart constants, Python tuples/dictionaries, and Rust static arrays
-are checked in and included in package builds. There is no runtime JSON loading
+Generated Dart constants, Python tuples/dictionaries, Rust static arrays, and
+TypeScript modules (packages/typescript/src/generated/, 14 files, canonical
+tables without overrides) are checked in and included in package builds. There is no runtime JSON loading
 or dependency on this directory. The inventory does not assert universal canon
 membership. No authoritative edition-specific chapter/verse counts or
 versification mappings exist in these sources; none have been invented.

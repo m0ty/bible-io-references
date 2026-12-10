@@ -44,6 +44,37 @@ The Rust all-feature breakdown is 85 library tests, 11 CLI tests, 13 integration
 tests and 6 doctests. Its single shared integration test executes 547 fixture
 cases internally; these are not reported as 547 additional native test functions.
 
+## TypeScript package (added 2026-12-09)
+
+Verified on Linux with Node.js 22.23.5, npm 10.9.9, TypeScript 5.9.3, Vitest
+5.1.2, Dart 3.11.4, Deno 2.9.9, Bun 1.4.5 and Chromium 158. Windows and the
+other Node.js versions are configured in CI but were not run locally.
+
+| Working directory | Command | Result |
+| --- | --- | --- |
+| root | `python tools/generate_data.py --check` | 47 embedded data files verified |
+| root | `python tools/validate_shared.py` | 547 unique cases; four packages declare spec 1.0.0 |
+| root | `python -m unittest discover -s tools -p 'test_*.py'` | 3 tooling regression tests passed |
+| packages/typescript | `npm run format:check` | Passed |
+| packages/typescript | `npm run typecheck` | No errors (strict) |
+| packages/typescript | `npm test` | **623 passed**, including all **547 shared cases** |
+| packages/typescript | `npm pack` | Tarball built: 70 files |
+| root | `python tools/verify_packages.py typescript` | Tarball installed outside the checkout and exercised on Node.js, Deno and Bun; CLI JSON, the classic-script bundle and a TypeScript consumer verified |
+| packages/typescript | parity commands in testing.md, seed 1, then seeds 2 and 3 at size 3 | **364,945 observations, 0 differences** from Dart 2.0.0 |
+
+The parity corpus covers every registered alias in every language as a book,
+reference and passage, formatting of every book in every language and style,
+generated references, passages, prose extraction (including bare books,
+custom parsers and look-around bounds), normalization spans, OSIS/USFM
+identifiers, verse labels and language names. It compares values, error
+codes, parse metadata and UTF-16 offsets.
+
+Both browser bundles and the unbundled ES modules were loaded in headless
+Chromium from a local server: parsing, localized formatting and the README's
+text-node linking example ran without console errors. The minified bundle is
+about 207 kB, 42 kB gzipped. Extraction of 10 kB of prose took about 0.2 s and
+20,000 reference parses about 0.1 s on the verification machine.
+
 ## Distributables and independent installs
 
 | Command | Result |
@@ -125,8 +156,8 @@ Verified on Linux with .NET SDK 10.0.115 and 8.0.134, Dart 3.11.4 and Python
 
 | Working directory | Command | Result |
 | --- | --- | --- |
-| root | `python tools/generate_data.py --check` | 47 embedded data files verified |
-| root | `python tools/validate_shared.py` | 547 unique cases; four packages declare spec 1.0.0 |
+| root | `python tools/generate_data.py --check` | 61 embedded data files verified |
+| root | `python tools/validate_shared.py` | 547 unique cases; five packages declare spec 1.0.0 |
 | root | `python -m unittest discover -s tools -p 'test_*.py'` | 3 tooling regression tests passed |
 | packages/csharp | `dotnet format --verify-no-changes --no-restore` | Passed |
 | packages/csharp | `dotnet build -c Release --no-restore` | 0 warnings, 0 errors (warnings are errors) |
