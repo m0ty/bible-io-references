@@ -449,6 +449,8 @@ foreach (var language in languages)
 
 
 def verify_kotlin(temp):
+    # Gradle cannot manage its lock files under a Windows 8.3 short path.
+    temp = Path(os.path.realpath(temp))
     version = package_version("kotlin")
     package = ROOT / "packages/kotlin"
     staging = package / "build/staging"
