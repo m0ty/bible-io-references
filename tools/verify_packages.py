@@ -133,6 +133,16 @@ def verify_rust(temp):
             assert f"bible-io-references-{version}/{suffix}" in names, suffix
         archive.extractall(temp, filter="data")
     package = temp / f"bible-io-references-{version}"
+    # The release job only runs `cargo package`, which never downloads optional
+    # dependencies such as serde, so fetch the crate's full lockfile first.
+    run(
+        "cargo",
+        "fetch",
+        "--locked",
+        "--manifest-path",
+        package / "Cargo.toml",
+        cwd=temp,
+    )
     output = run(
         "cargo",
         "run",
