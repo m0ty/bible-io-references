@@ -71,4 +71,4 @@ export type { BookAliasTable, PassageParserOptions, ReferenceParserOptions } fro
 export { VerseLabel } from "./verse-label.js";
 
 /** The version of this package. */
-export const version = "2.0.0";
+export const version = "2.0.1";

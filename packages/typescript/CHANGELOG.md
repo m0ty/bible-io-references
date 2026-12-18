@@ -2,6 +2,11 @@
 
 All notable changes to the TypeScript package are documented in this file.
 
+## 2.0.1
+
+No code changes. This release is the first one published by the release
+workflow through npm trusted publishing; 2.0.0 was published by hand.
+
 ## 2.0.0
 
 First release of the TypeScript package. It starts at 2.0.0 because it follows

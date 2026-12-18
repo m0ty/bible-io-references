@@ -63,13 +63,14 @@ and [npm trusted publishers](https://docs.npmjs.com/trusted-publishers)
 when connecting registry identities. Remote registry permissions and environment
 protection have not been inspected or changed by this local migration.
 
-The npm package name `bible-io-references` was unclaimed on 2026-12-09 and has
-never been published. npm adds a trusted publisher from an existing package's
-settings page, so the first version may have to be published by hand from a
-maintainer account (`npm publish` in packages/typescript after the checks
-above) before the workflow can take over. A trusted publisher created after
-2026-09-03 allows only staged publishing unless direct `npm publish` is also
-allowed, and it expires unless its first publish succeeds within two days.
+The npm package `bible-io-references` was created on 2026-12-18: 2.0.0 was
+published by hand from the maintainer account `m0tyf`, because npm adds a
+trusted publisher from an existing package's settings page. npm also listed a
+`0.0.0-stage` version, a placeholder it creates when a new package is set up
+for staged publishing; it is not built from this repository. The trusted
+publisher (workflow `release-typescript.yml`, environment `npm`) allows direct
+`npm publish`. A trusted publisher expires unless its first publish succeeds
+within two days, so 2.0.1 exists to validate it through the workflow.
 Trusted publishing needs npm 11.5.1 or later, which the workflow installs.
 
 NuGet uses [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing):

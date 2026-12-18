@@ -1,6 +1,6 @@
 {
   "name": "bible-io-references",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Parse, format, serialize, and extract multilingual Bible references and rich passage expressions in browsers, Node.js, Deno and Bun.",
   "license": "AGPL-3.0-only",
   "author": "m0ty",
