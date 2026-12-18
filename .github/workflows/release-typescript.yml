@@ -54,4 +54,6 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@latest
-      - run: npm publish dist/bible-io-references-*.tgz --access public
+      # The ./ prefix keeps npm 12 from reading dist/<file>.tgz as a GitHub
+      # shorthand (EALLOWGIT).
+      - run: npm publish ./dist/bible-io-references-*.tgz --access public
