@@ -92,11 +92,13 @@ two parts as `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`. Central
 create a key, publish its public half to a key server such as
 keys.openpgp.org, and store the ASCII-armored private key as
 `MAVEN_SIGNING_KEY` and its passphrase as `MAVEN_SIGNING_PASSWORD`. The
-workflow uploads the signed bundle with publishing type `USER_MANAGED`, so the
-deployment is validated by the Portal and then waits: review it under
-Deployments on central.sonatype.com and press Publish (or Drop). A published
-version can never be changed or removed. The upload step has not been run
-against the real Portal yet, so watch the first release closely.
+workflow uploads the signed bundle with publishing type `AUTOMATIC`: the
+Portal validates the deployment and, if it passes, publishes it to Maven
+Central with no manual step. The job then polls the deployment's status and
+fails if the Portal rejects it (the errors are printed in the log and shown
+under Deployments on central.sonatype.com). If the `maven-central` environment
+requires a reviewer, that approval is the last chance to stop a release. A published
+version can never be changed or removed.
 
 After authorization: commit the package's new version/changelog, run the local
 verification commands, push the reviewed monorepo commit, then push only the

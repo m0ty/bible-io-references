@@ -67,8 +67,9 @@ jobs:
             done
           (cd bundle && zip -q -r ../signed-bundle.zip .)
           rm -rf "$GNUPGHOME"
-      # The deployment is validated by the Central Portal and then waits there
-      # for a person to press Publish.
+      # The Central Portal validates the deployment and, if it passes, publishes
+      # it to Maven Central on its own (publishingType AUTOMATIC). The job then
+      # follows the deployment and fails if the Portal rejects it.
       - name: Upload to the Central Portal
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
@@ -80,4 +81,39 @@ jobs:
           curl --fail-with-body --silent --show-error --request POST \
             --header "Authorization: Bearer $token" \
             --form bundle=@signed-bundle.zip \
-            "https://central.sonatype.com/api/v1/publisher/upload?name=$RELEASE_TAG&publishingType=USER_MANAGED"
+            "https://central.sonatype.com/api/v1/publisher/upload?name=$RELEASE_TAG&publishingType=AUTOMATIC" \
+            > deployment-id.txt
+          deployment="$(tr -d '[:space:]' < deployment-id.txt)"
+          if [ -z "$deployment" ]; then
+            echo "::error::The Central Portal returned no deployment id"
+            exit 1
+          fi
+          echo "Deployment $deployment uploaded"
+          # Validation usually takes minutes; publishing to Maven Central can
+          # take longer. Wait up to 45 minutes for PUBLISHED.
+          state=""
+          for _ in $(seq 1 180); do
+            sleep 15
+            curl --fail-with-body --silent --show-error --request POST \
+              --header "Authorization: Bearer $token" \
+              "https://central.sonatype.com/api/v1/publisher/status?id=$deployment" \
+              > status.json
+            state="$(jq -r '.deploymentState' status.json)"
+            echo "Deployment state: $state"
+            case "$state" in
+              PUBLISHED)
+                exit 0
+                ;;
+              FAILED)
+                jq '.errors' status.json
+                echo "::error::The Central Portal rejected deployment $deployment"
+                exit 1
+                ;;
+            esac
+          done
+          if [ "$state" = PUBLISHING ]; then
+            echo "::warning::Deployment $deployment passed validation and is still publishing; check central.sonatype.com"
+            exit 0
+          fi
+          echo "::error::Deployment $deployment did not finish (last state: $state)"
+          exit 1
