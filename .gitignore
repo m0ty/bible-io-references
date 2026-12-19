@@ -9,3 +9,6 @@
 *.log
 .migration/
 *.egg-info/
+
+**/.build/
+/.swiftpm/

@@ -29,7 +29,15 @@ class ToolingTests(unittest.TestCase):
                 validator.validate([case])
 
     def test_release_tags_are_language_and_version_specific(self):
-        for language in ["python", "rust", "dart", "typescript", "csharp", "kotlin"]:
+        for language in [
+            "python",
+            "rust",
+            "dart",
+            "typescript",
+            "csharp",
+            "kotlin",
+            "swift",
+        ]:
             tag = f"{language}-v{package_version(language)}"
             result = subprocess.run(
                 [sys.executable, str(ROOT / "tools/check_release.py"), language, tag],
@@ -44,6 +52,8 @@ class ToolingTests(unittest.TestCase):
                 "typescript-v999.0.0",
                 "csharp-v999.0.0",
                 "kotlin-v999.0.0",
+                "swift-v999.0.0",
+                "2.0.0",
                 tag + "-extra",
             ]:
                 result = subprocess.run(
@@ -77,18 +87,29 @@ class ToolingTests(unittest.TestCase):
                 "typescript-runtimes",
                 "csharp",
                 "kotlin",
+                "swift",
+                "swift-macos",
+                "swift-min",
                 "parity",
             },
         )
         # Every package with a parity runner takes part in the comparison.
         self.assertEqual(
             set(ci["jobs"]["parity"]["needs"]),
-            {"dart", "python", "rust", "typescript", "csharp", "kotlin"},
+            {"dart", "python", "rust", "typescript", "csharp", "kotlin", "swift"},
         )
         compare = ci["jobs"]["parity"]["steps"][4]["run"]
         for language in ci["jobs"]["parity"]["needs"]:
             self.assertIn(f'{language}="$dir/{language}.jsonl"', compare)
-        for language in ["dart", "python", "rust", "typescript", "csharp", "kotlin"]:
+        for language in [
+            "dart",
+            "python",
+            "rust",
+            "typescript",
+            "csharp",
+            "kotlin",
+            "swift",
+        ]:
             workflow = yaml.load(
                 (ROOT / f".github/workflows/release-{language}.yml").read_text(),
                 Loader=yaml.BaseLoader,

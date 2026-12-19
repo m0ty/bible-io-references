@@ -16,6 +16,8 @@ src/index.ts equal to it (the build fails otherwise). The C# package uses `cshar
 in packages/csharp/Directory.Build.props and applies to both NuGet packages.
 The Kotlin package uses `kotlin-vX.Y.Z`; its version is the `version` line in
 packages/kotlin/gradle.properties.
+The Swift package uses `swift-vX.Y.Z`; its version is
+`bibleIOReferencesVersion` in packages/swift/Sources/BibleIOReferences/Version.swift.
 No actual release or publication was created during migration.
 
 Every release invokes the full CI workflow, including native/shared suites,
@@ -30,6 +32,11 @@ and publishes those same files.
 Kotlin builds the Maven artifacts once (jar, sources, javadoc, POM and Gradle
 module metadata), verifies them, and the publish job signs and uploads those
 same files.
+Swift has no registry upload: Swift Package Manager and the Swift Package
+Index read versions from plain semantic version tags at the repository root
+(prefixed tags such as `swift-v2.0.0` are ignored). After CI and
+`verify_packages.py swift` pass, the publish job creates the tag `X.Y.Z` on
+the commit the `swift-vX.Y.Z` tag names. It never moves an existing tag.
 The reusable Dart publisher uses stable SDK because its maintained archive
 transport may need newer SDK flags than the pinned development formatter.
 
@@ -37,7 +44,7 @@ Publication jobs are disabled unless the corresponding repository variable
 ENABLE_DART_PUBLISH, ENABLE_PYTHON_PUBLISH, ENABLE_RUST_PUBLISH or
 ENABLE_TYPESCRIPT_PUBLISH equals `true`.
 The C# job is gated the same way by ENABLE_CSHARP_PUBLISH, and the Kotlin job
-by ENABLE_KOTLIN_PUBLISH.
+by ENABLE_KOTLIN_PUBLISH, and the Swift job by ENABLE_SWIFT_PUBLISH.
 Before enabling any of them, configure the dedicated environments below with
 required reviewers and appropriate tag restrictions, then explicitly authorize
 the intended package release. If environment protection is unavailable, keep
@@ -51,8 +58,9 @@ the enable variable off until a separately reviewed release action is approved.
 | npm | New bible-io-references package: trusted publisher owner `m0ty`, repository `bible-io-references`, workflow `release-typescript.yml`, environment `npm`, with direct `npm publish` allowed |
 | NuGet | New BibleIO.References and BibleIO.References.Cli packages: trusted publishing policy with owner `m0ty`, repository `bible-io-references`, workflow file `release-csharp.yml`, environment `nuget`; repository variable `NUGET_USER` set to the nuget.org profile name that owns the policy |
 | Maven Central | New `io.github.m0ty:bible-io-references` component: verified namespace `io.github.m0ty` on the Central Portal, environment `maven-central` holding the secrets `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_SIGNING_KEY` and `MAVEN_SIGNING_PASSWORD` |
+| Swift Package Index | Environment `swift`; the job uses the workflow's own token with `contents: write` to create the plain version tag. Add `https://github.com/m0ty/bible-io-references` once at swiftpackageindex.com/add-a-package |
 
-All publish jobs except Kotlin's request short-lived OIDC credentials; no
+All registry publish jobs except Kotlin's request short-lived OIDC credentials; no
 tokens are invented or stored by these workflows. Maven Central has no OIDC
 publishing, so the Kotlin job reads the four secrets above from its protected
 environment. Follow the official
@@ -99,6 +107,11 @@ fails if the Portal rejects it (the errors are printed in the log and shown
 under Deployments on central.sonatype.com). If the `maven-central` environment
 requires a reviewer, that approval is the last chance to stop a release. A published
 version can never be changed or removed.
+
+The Swift Package Index finds new versions by itself once the repository has
+been added; it reads `.spi.yml` at the root to build the documentation of the
+`BibleIOReferences` target. A plain version tag, once consumers have resolved
+it, must never be deleted or moved.
 
 After authorization: commit the package's new version/changelog, run the local
 verification commands, push the reviewed monorepo commit, then push only the

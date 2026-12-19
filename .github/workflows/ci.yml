@@ -359,9 +359,56 @@ jobs:
           path: ${{ runner.temp }}/kotlin.jsonl
           retention-days: 7
 
+  swift:
+    name: Swift / Linux
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update -qq && apt-get install -y -qq python3
+      - run: swift --version
+      - run: swift format lint --strict --recursive Package.swift packages/swift
+      # The library also builds in the Swift 6 language mode, with complete
+      # concurrency checking, without warnings.
+      - run: swift build --target BibleIOReferences -Xswiftc -swift-version -Xswiftc 6 -Xswiftc -warnings-as-errors
+      - run: swift build -Xswiftc -warnings-as-errors
+      - run: swift test
+      - run: python3 tools/verify_packages.py swift
+      - name: Parity corpus
+        run: python3 tools/parity/corpus.py "$RUNNER_TEMP/corpus.jsonl" "$PARITY_SEED"
+      - name: Parity answers
+        run: swift run -c release BibleIOReferencesParity "$RUNNER_TEMP/corpus.jsonl" "$RUNNER_TEMP/swift.jsonl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parity-swift
+          path: ${{ runner.temp }}/swift.jsonl
+          retention-days: 7
+
+  swift-macos:
+    name: Swift / macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: swift --version
+      - run: swift build -Xswiftc -warnings-as-errors
+      - run: swift test
+      - run: python tools/verify_packages.py swift
+
+  swift-min:
+    name: Swift 5.9 (minimum)
+    runs-on: ubuntu-latest
+    container: swift:5.9-jammy
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build
+      - run: swift test
+
   parity:
     name: Cross-package parity
-    needs: [dart, python, rust, typescript, csharp, kotlin]
+    needs: [dart, python, rust, typescript, csharp, kotlin, swift]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -384,7 +431,7 @@ jobs:
           python tools/parity/compare.py "$RUNNER_TEMP/corpus.jsonl" \
             dart="$dir/dart.jsonl" python="$dir/python.jsonl" rust="$dir/rust.jsonl" \
             typescript="$dir/typescript.jsonl" csharp="$dir/csharp.jsonl" \
-            kotlin="$dir/kotlin.jsonl" \
+            kotlin="$dir/kotlin.jsonl" swift="$dir/swift.jsonl" \
             --details "$RUNNER_TEMP/parity-differences.jsonl" | tee "$RUNNER_TEMP/parity.txt"
       - name: Summary
         if: always()
@@ -406,11 +453,11 @@ jobs:
   required:
     name: Required checks
     if: always()
-    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv, typescript, typescript-runtimes, csharp, kotlin, parity]
+    needs: [shared, dart, dart-min-sdk, python, rust, rust-msrv, typescript, typescript-runtimes, csharp, kotlin, swift, swift-macos, swift-min, parity]
     runs-on: ubuntu-latest
     steps:
       - name: Require every language and shared check
         env:
           RESULTS: ${{ join(needs.*.result, ',') }}
         run: |
-          test "$RESULTS" = 'success,success,success,success,success,success,success,success,success,success,success'
+          test "$RESULTS" = 'success,success,success,success,success,success,success,success,success,success,success,success,success,success'
