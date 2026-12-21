@@ -24,6 +24,13 @@ def package_version(language):
         return re.search(
             r"^version=(\S+)\s*$", (package / "gradle.properties").read_text(), re.M
         )[1]
+    if language == "swift":
+        # SwiftPM reads versions from git tags; the library also states its own.
+        return re.search(
+            r'^public let bibleIOReferencesVersion = "([^"]+)"$',
+            (package / "Sources/BibleIOReferences/Version.swift").read_text(),
+            re.M,
+        )[1]
     if language == "typescript":
         return json.loads((package / "package.json").read_text())["version"]
     path, section = (
@@ -37,7 +44,8 @@ def package_version(language):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "language", choices=["csharp", "dart", "kotlin", "python", "rust", "typescript"]
+        "language",
+        choices=["csharp", "dart", "kotlin", "python", "rust", "swift", "typescript"],
     )
     parser.add_argument("tag")
     args = parser.parse_args()

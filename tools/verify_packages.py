@@ -593,10 +593,78 @@ public final class Main {
     )
 
 
+def verify_swift(temp):
+    version = package_version("swift")
+    manifest = (ROOT / "Package.swift").read_text(encoding="utf8")
+    for expected in [
+        '.library(name: "BibleIOReferences", targets: ["BibleIOReferences"])',
+        'path: "packages/swift/Sources/BibleIOReferences"',
+    ]:
+        assert expected in manifest, expected
+    # SwiftPM checks out the whole repository, but the package must not need
+    # data/, tests/ or another language: copy only its manifest and sources.
+    package = temp / "bible-io-references"
+    package.mkdir()
+    shutil.copy(ROOT / "Package.swift", package)
+    shutil.copy(ROOT / "LICENSE", package)
+    shutil.copytree(
+        ROOT / "packages/swift",
+        package / "packages/swift",
+        ignore=shutil.ignore_patterns(".build", ".swiftpm"),
+    )
+    # The native tests run there; the shared fixtures are absent and skipped.
+    output = run("swift", "test", cwd=package)
+    assert "with 0 failures" in output or "passed" in output, output
+    consumer = temp / "consumer"
+    (consumer / "Sources/Consumer").mkdir(parents=True)
+    (consumer / "Package.swift").write_text(
+        """// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "Consumer",
+    dependencies: [.package(path: "../bible-io-references")],
+    targets: [
+        .executableTarget(
+            name: "Consumer",
+            dependencies: [.product(name: "BibleIOReferences", package: "bible-io-references")]
+        )
+    ]
+)
+""",
+        encoding="utf8",
+    )
+    (consumer / "Sources/Consumer/main.swift").write_text(
+        """import BibleIOReferences
+
+func check(_ condition: Bool, _ message: String) {
+    if !condition {
+        fatalError(message)
+    }
+}
+
+check(bibleIOReferencesVersion == VERSION, "version")
+check(BibleBook.allCases.count == 83, "books")
+let reference = try Reference.parse("Jn 3:16-18")
+check(reference.formatted(language: .spanish) == "Juan 3:16-18", "format")
+check(try Reference.parse("יוחנן 3:16").description == "John 3:16", "hebrew")
+check(try Passage.parse("John 3:16,18-20; Acts 2").usfmIdentifier == "JHN 3:16,18-20; ACT 2", "usfm")
+let matches = ReferenceExtractor().extract(from: "😀 John 3:16 😀 Acts 2:1")
+check(matches.map(\\.utf16Range.lowerBound) == [3, 16], "offsets")
+check(try VerseLabel.parse("3–4").displayString == "3-4", "label")
+print("ok")
+""".replace("VERSION", json.dumps(version)),
+        encoding="utf8",
+    )
+    assert run("swift", "run", "-c", "release", cwd=consumer).endswith("ok")
+    print(f"Swift package {version} built, tested and used outside the checkout")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "language", choices=["python", "rust", "dart", "typescript", "csharp", "kotlin"]
+        "language",
+        choices=["python", "rust", "dart", "typescript", "csharp", "kotlin", "swift"],
     )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="bible-io-install-") as directory:

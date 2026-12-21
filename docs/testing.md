@@ -86,6 +86,24 @@ must be able to find a JDK 8 (see the CI job for how its location is passed).
 `python tools/verify_packages.py kotlin` inspects and resolves into a Java
 consumer outside the checkout.
 
+The Swift package is built from the repository root, because Swift Package
+Manager reads only the root Package.swift (Swift 5.9 or later; CI uses 6.2 on
+Linux and macOS and 5.9 on Linux):
+
+```sh
+swift format lint --strict --recursive Package.swift packages/swift
+swift build --target BibleIOReferences -Xswiftc -swift-version -Xswiftc 6 -Xswiftc -warnings-as-errors
+swift test
+python3 tools/verify_packages.py swift
+```
+
+The second command checks the library in the Swift 6 language mode with
+warnings as errors; the package itself declares Swift 5 mode so that Swift 5.9
+toolchains can use it. `swift format` reads the root .swift-format, which
+requires documentation on every public declaration. `verify_packages.py swift`
+copies the package out of the checkout, tests it there and builds a consumer
+package against the copy.
+
 Set RUSTDOCFLAGS to `-D warnings -D missing_docs` for the strict documentation
 check used by CI. `cargo package` requires a clean commit; during local iteration
 `--allow-dirty` is permitted for packaging verification only. From root run
@@ -122,6 +140,10 @@ offsets are UTF-16 units, as in Dart.
 For only the shared cases in Kotlin use
 `./gradlew test --tests '*CompatibilityTest'`. Kotlin offsets are UTF-16
 units, as in Dart.
+
+For only the shared cases in Swift use
+`swift test --filter CompatibilityTests` from the root. Swift offsets are
+UTF-16 units too.
 
 See verification.md for commands actually run and their results; configured
 GitHub matrices are distinct from locally executed evidence.

@@ -64,6 +64,20 @@ and like C# it omits the deprecated aliases and Dart's legacy `verseRefFromStr`
 helpers and their grammar. The same note on case folding of characters outside
 the bundled data applies.
 
+Swift is a port of the Kotlin package with Swift naming. Offsets are UTF-16
+units (`PassageMatch.utf16Range`, with `range` as `String.Index` bounds), and
+the engine compares text by UTF-16 units, not by Swift's canonical string
+equality, so it matches exactly what the other packages match. `Reference` and
+`Passage` are enums with associated values, constructors that validate are
+throwing initializers, parsing offers `parse` (throwing) and `parseDetailed`
+(a `ParseResult`), and failures are `ReferenceParseError` (with the shared
+snake_case codes) or `ReferenceFormatError`. JSON uses `Codable`; a document of
+the wrong shape is a `DecodingError.dataCorrupted`. Swift has no command line
+tool, omits the deprecated aliases and Dart's legacy `verseRefFromStr` helpers,
+and lowercases like Java's `String.toLowerCase` (full mappings and final
+sigma). Swift strings cannot hold unpaired surrogates, so parity runs skip
+those generated inputs, as Rust does.
+
 Python retains its historical three-component numeric `sort_key` property.
 Comparing VerseRef values directly includes the optional subdivision, preserving
 old property shapes while giving new values their correct ordering.

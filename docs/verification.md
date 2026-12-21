@@ -194,6 +194,25 @@ signing and upload to the Central Portal have not been run.
 The parity corpus is the one described for C# above. The Android signature
 check was confirmed to fail on a deliberate use of `java.util.Optional`.
 
+## Swift package (added 2026-12-19)
+
+Verified on Linux in the official Docker images swift:6.2-noble and
+swift:5.9-jammy, with Dart 3.11.4 and Python 3.13. macOS is configured in CI
+but was not run locally. The release workflow's tag step has not been run.
+
+| Working directory | Command | Result |
+| --- | --- | --- |
+| root | `python tools/generate_data.py --check` | 91 embedded data files verified |
+| root | `python tools/validate_shared.py` | 580 shared fixtures validated |
+| root | `python -m unittest discover -s tools -p 'test_*.py'` | 3 tooling regression tests passed |
+| root | `python tools/check_release.py swift swift-v2.0.0` | Tag and version verified |
+| root | `swift format lint --strict --recursive Package.swift packages/swift` | Clean |
+| root | `swift build --target BibleIOReferences` in Swift 6 language mode with warnings as errors | 0 warnings |
+| root | `swift test` (Swift 6.2) | **39 tests passed**, including all **580 shared cases** |
+| copy of the package | `swift test` (Swift 5.9) | 39 tests, 0 failures (shared cases skipped: no fixtures in the copy) |
+| root | `python tools/verify_packages.py swift` | Package tested outside the checkout; a consumer package built against it and verified the localized packs |
+| root | parity commands in tools/parity/README.md, Swift against Python: seed 1, then seeds 7 and 2026 at size 2 | **349,520 cases, 0 differences** (472, 980 and 954 cases skipped for unpaired surrogates) |
+
 ## Cross-package parity check (2026-12-10)
 
 Run on Linux with Dart 3.11.4, Python 3.13, Rust/Cargo 1.97.0, Node.js 22.23.5,

@@ -1,0 +1,46 @@
+name: Release Swift
+on:
+  push:
+    tags: ['swift-v*']
+permissions:
+  contents: read
+concurrency:
+  group: publish-swift
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  prepare:
+    needs: checks
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update -qq && apt-get install -y -qq python3
+      - name: Verify package tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 tools/check_release.py swift "$RELEASE_TAG"
+      - run: python3 tools/verify_packages.py swift
+  # SwiftPM and the Swift Package Index read versions only from plain semantic
+  # version tags at the repository root, such as 2.0.0. Publishing is creating
+  # that tag on the commit that swift-vX.Y.Z names. A version tag that already
+  # exists is never moved: the API refuses to create it again.
+  publish:
+    if: vars.ENABLE_SWIFT_PUBLISH == 'true'
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: swift
+    permissions:
+      contents: write
+    steps:
+      - name: Create the SwiftPM version tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#swift-v}"
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$version" -f sha="$GITHUB_SHA"
+          echo "Tagged $GITHUB_SHA as $version" >> "$GITHUB_STEP_SUMMARY"

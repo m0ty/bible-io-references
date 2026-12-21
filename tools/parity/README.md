@@ -22,6 +22,7 @@ specification can.
 | TypeScript runner | `packages/typescript/tools/parity/run.mjs` (needs dist/) |
 | C# runner | `packages/csharp/tools/parity/Runner` |
 | Kotlin runner | `packages/kotlin/tools/parity/runner` (`./gradlew parity`) |
+| Swift runner | `packages/swift/Tools/Parity` (executable target `BibleIOReferencesParity` in the root Package.swift) |
 
 A runner reads the corpus and writes exactly one JSON value per corpus line,
 in the same order, using the package's public API only.
@@ -54,7 +55,7 @@ that count code points (Python) or UTF-8 bytes (Rust) convert them.
 Any other exception is answered as `{"crash": message}` and is always a
 failure. A package that cannot represent a case natively answers
 `{"skip": reason}` and is left out of that case; Rust does this for text with
-unpaired UTF-16 surrogates, which cannot be a Rust string.
+unpaired UTF-16 surrogates, which cannot be a Rust string, and Swift does the same for the same reason.
 
 ## Running it
 
@@ -68,10 +69,11 @@ python packages/python/tools/parity/run.py "$TMP/corpus.jsonl" "$TMP/python.json
 (cd packages/typescript && node tools/parity/run.mjs "$TMP/corpus.jsonl" "$TMP/typescript.jsonl")
 (cd packages/csharp && dotnet run --project tools/parity/Runner -c Release -- "$TMP/corpus.jsonl" "$TMP/csharp.jsonl")
 (cd packages/kotlin && ./gradlew parity "-Pcorpus=$TMP/corpus.jsonl" "-Presults=$TMP/kotlin.jsonl")
+swift run -c release BibleIOReferencesParity "$TMP/corpus.jsonl" "$TMP/swift.jsonl"
 python tools/parity/compare.py "$TMP/corpus.jsonl" dart="$TMP/dart.jsonl" \
   python="$TMP/python.jsonl" rust="$TMP/rust.jsonl" \
   typescript="$TMP/typescript.jsonl" csharp="$TMP/csharp.jsonl" \
-  kotlin="$TMP/kotlin.jsonl" \
+  kotlin="$TMP/kotlin.jsonl" swift="$TMP/swift.jsonl" \
   --details "$TMP/differences.jsonl"
 ```
 

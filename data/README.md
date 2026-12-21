@@ -22,13 +22,14 @@ were dropped). Keep them empty; a package-only alias makes the cross-package
 parity check fail.
 
 `unicode-word-ranges.json` lists the code points whose Unicode general category
-is a letter, a mark or a number. Rust has no general-category lookup, so the
-generator embeds these ranges for the extractor's word-boundary rule; the other
+is a letter, a mark or a number. Rust and Swift (which avoids Foundation) have no
+general-category lookup that matches the other runtimes, so the generator
+embeds these ranges for the extractor's word-boundary rule; the other
 packages ask their runtime. Regenerate the file from a newer Unicode version
 only together with the runtimes the other packages are tested on.
 
 Run `python tools/generate_data.py` from the configured development environment
-to generate 76 native source files/regions; use `--check` to detect drift without
+to generate 91 native source files/regions; use `--check` to detect drift without
 writing. The generator needs Dart 3.11.4 and the pinned Ruff in
 tools/requirements.txt for reproducible formatting. The CI checks regeneration.
 Edit data here, preserve order, regenerate, run native and shared suites, and
@@ -39,7 +40,8 @@ files, canonical tables without overrides) are checked in like the others.
 Generated Kotlin tables (the enum region in
 packages/kotlin/src/main/kotlin/BibleBook.kt and 13 files under
 packages/kotlin/src/main/kotlin/generated/, canonical tables without overrides)
-are checked in the same way.
+are checked in the same way, and so are the 15 generated Swift files under
+packages/swift/Sources/BibleIOReferences/Generated/.
 Generated Dart constants, Python tuples/dictionaries, Rust static arrays, and
 TypeScript modules (packages/typescript/src/generated/, 14 files, canonical
 tables without overrides) are checked in and included in package builds. There is no runtime JSON loading

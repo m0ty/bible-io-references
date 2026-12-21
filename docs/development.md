@@ -23,6 +23,12 @@ The library is compiled for Java 8 and checked against the Android API level 21
 signatures, and its only dependency is the Kotlin standard library. CI builds
 it on Linux and Windows and also runs the tests on a Java 8 runtime.
 
+The Swift package needs Swift 5.9 or later (CI uses 6.2 on Linux and macOS and
+5.9 on Linux) and has no dependencies, not even Foundation. Its manifest is the
+root Package.swift, so run `swift` commands from the repository root; build
+output goes to the ignored .build/. On Linux the official `swift` Docker
+images work (`docker run --rm -v "$PWD:/repo" -w /repo swift:6.2-noble swift test`).
+
 From the repository root:
 
 ```sh
@@ -48,12 +54,13 @@ Keep constructors, imports, registry names, old wire shapes and language-specifi
 aliases compatible. Breaking changes require a deliberate versioned contract.
 
 For data changes edit data/reference-data.json (or a justified native override),
-run `python tools/generate_data.py`, then validate and run all six suites.
+run `python tools/generate_data.py`, then validate and run all seven suites.
 Do not edit generated language maps or enum/identifier regions manually; that
 includes everything under packages/typescript/src/generated/ and the `*.g.cs`
 files under packages/csharp, plus the marked region of
 packages/kotlin/src/main/kotlin/BibleBook.kt and everything under
-packages/kotlin/src/main/kotlin/generated/.
+packages/kotlin/src/main/kotlin/generated/, and everything under
+packages/swift/Sources/BibleIOReferences/Generated/.
 The generator requires the SDK/formatter versions stated above. Use
 `python tools/generate_data.py --check` before committing.
 
