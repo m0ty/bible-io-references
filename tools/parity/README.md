@@ -92,6 +92,5 @@ unpaired surrogates, which a Rust string cannot hold, and extraction with
 explicit search windows over text with characters outside the Basic
 Multilingual Plane, where Rust counts characters and the others UTF-16 units.
 
-CI runs the check on every push and pull request with seed 1, and nightly with
-a seed taken from the run, so new inputs are tried every night. A failing
-nightly run prints the seed needed to reproduce it.
+CI runs the check on every push and pull request, always with seed 1. To try
+new inputs, run it locally with another seed.
