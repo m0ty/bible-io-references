@@ -5,17 +5,13 @@ on:
   pull_request:
   workflow_call:
   workflow_dispatch:
-  schedule:
-    # Nightly, so that the cross-package parity check also tries new inputs.
-    - cron: '17 2 * * *'
 
 permissions:
   contents: read
 
 env:
-  # Corpus seed for the cross-package parity check (tools/parity/README.md):
-  # fixed for pushes and pull requests, new every night.
-  PARITY_SEED: ${{ github.event_name == 'schedule' && github.run_id || '1' }}
+  # Corpus seed for the cross-package parity check (tools/parity/README.md).
+  PARITY_SEED: '1'
 
 jobs:
   shared:

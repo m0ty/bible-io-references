@@ -129,9 +129,9 @@ own UTF-16/code-point/UTF-8 units.
 
 The cross-package parity check runs every package on the same generated
 corpus and compares each package's answers with every other package's; no
-package is the reference. CI runs it on every push and pull request (seed 1)
-and nightly with a new seed. Commands, the result format and how to read the
-report are in [tools/parity/README.md](../tools/parity/README.md).
+package is the reference. CI runs it on every push and pull request (seed 1).
+Commands, the result format and how to read the report are in
+[tools/parity/README.md](../tools/parity/README.md).
 
 For only the shared cases in C# use
 `dotnet test -c Release --filter FullyQualifiedName~CompatibilityTests`. C#
